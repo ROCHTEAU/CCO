@@ -1,101 +1,1106 @@
-/**
- * Script Google Apps Script pour l'application CCO
- * Raid Aventure Pays de Vie • Le Poiré-sur-Vie
- *
- * Installation :
- * 1. Créez un Google Sheet vide.
- * 2. Allez dans Extensions > Apps Script et collez ce code.
- * 3. Cliquez sur Déployer > Nouveau déploiement > Application Web.
- * 4. Exécuter en tant que : Moi | Qui a accès : Tout le monde.
- * 5. Copiez l'URL /exec générée et collez-la dans l'application (Admin > Google Sheets & Sécurité).
- */
-
-function getOrCreateSheet(ss, name, headers) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    if (headers && headers.length) {
-      sheet.appendRow(headers);
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCO — Chronométrage Course d'Orientation | Raid Aventure Pays de Vie</title>
+  <!-- Favicon SVG vectoriel fidèle au logo CCO -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='54' r='40' fill='%230B1220'/%3E%3Crect x='42' y='6' width='16' height='10' rx='3' fill='%230B1220'/%3E%3Crect x='17' y='16' width='10' height='10' rx='2' transform='rotate(-40 22 21)' fill='%230B1220'/%3E%3Ccircle cx='50' cy='54' r='33' fill='%23FFFFFF'/%3E%3Cpath d='M86 18 L18 86 L50 86 A33 33 0 0 0 83 54 Z' fill='%23FF6600'/%3E%3Cpolygon points='50,54 68,36 55,58' fill='%23FF6600' stroke='%230B1220' stroke-width='2'/%3E%3Cpolygon points='50,54 32,72 45,50' fill='%230056D2' stroke='%230B1220' stroke-width='2'/%3E%3Ccircle cx='50' cy='54' r='5' fill='%23FFFFFF' stroke='%230B1220' stroke-width='2'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Librairie QRCode pour l'onglet Inscription publique -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ccoOrange: '#FF6600',
+            ccoOrangeHover: '#E55A00',
+            ccoBlue: '#0056D2',
+            ccoBlueDark: '#1D4ED8',
+            ccoDark: '#0B1220',
+            ccoLight: '#F1F5F9',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F1F5F9; color: #0B1220; }
+    .tab-active { background: #FF6600; color: #FFFFFF; box-shadow: 0 4px 12px rgba(255,102,0,0.3); }
+    .tab-inactive { background: #FFFFFF; color: #0B1220; }
+    .tab-inactive:hover { background: #E2E8F0; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
     }
-  }
-  return sheet;
-}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const balisesSheet = getOrCreateSheet(ss, 'Balises', ['Num', 'Code', 'LockNext']);
-  const inscritsSheet = getOrCreateSheet(ss, 'Inscrits', [
-    'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
-  ]);
+  <!-- ==================== EN-TÊTE PRINCIPAL ==================== -->
+  <header class="bg-ccoDark text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Logo SVG CCO vectoriel -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('resultats')">
+        <svg viewBox="0 0 110 110" class="w-12 h-12 shrink-0 drop-shadow">
+          <!-- Boutons chronomètre -->
+          <rect x="44" y="5" width="22" height="11" rx="3" fill="#FFFFFF" />
+          <rect x="47" y="14" width="16" height="5" fill="#0056D2" />
+          <rect x="16" y="17" width="12" height="11" rx="2" transform="rotate(-40 22 22)" fill="#FFFFFF" />
+          <!-- Cercle extérieur -->
+          <circle cx="55" cy="59" r="42" fill="#0B1220" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="55" cy="59" r="36" fill="#FFFFFF" stroke="#0056D2" stroke-width="2.5"/>
+          <!-- Courbes de niveau bleues -->
+          <path d="M27 52 Q38 40 48 56 T62 42" fill="none" stroke="#0056D2" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <path d="M24 62 Q35 50 45 64" fill="none" stroke="#60A5FA" stroke-width="1.4"/>
+          <text x="55" y="37" text-anchor="middle" fill="#0B1220" font-size="11" font-weight="900">N</text>
+          <!-- Moitié diagonale orange -->
+          <path d="M97 19 L18 96 Q56 105 84 82 Q100 62 97 19 Z" fill="#FF6600" stroke="#FF6600" stroke-width="1"/>
+          <!-- Petit coureur blanc sur la zone orange -->
+          <g fill="#FFFFFF" transform="translate(59,56) scale(0.85)">
+            <circle cx="14" cy="4" r="3.2"/>
+            <path d="M12 8 L8 17 L15 21 L18 29 L21 28 L17 19 L12 16 L15 11 L22 14 L23 11 Z"/>
+            <path d="M8 17 L2 24 L4 26 L10 19 Z"/>
+            <line x1="2" y1="10" x2="8" y2="10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="0" y1="14" x2="6" y2="14" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <!-- Aiguille boussole -->
+          <polygon points="55,59 77,37 60,64" fill="#FF6600" stroke="#0B1220" stroke-width="2"/>
+          <polygon points="55,59 33,81 50,54" fill="#0056D2" stroke="#0B1220" stroke-width="2"/>
+          <circle cx="55" cy="59" r="5" fill="#FFFFFF" stroke="#0B1220" stroke-width="2"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="text-2xl font-black tracking-tight text-white">CC</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-white bg-ccoDark relative">
+              <span class="w-3.5 h-0.5 bg-ccoOrange -rotate-45 block"></span>
+            </span>
+            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-ccoOrange text-white">Live</span>
+          </div>
+          <p class="text-[11px] font-extrabold tracking-widest uppercase text-white">CHRONOMÉTRAGE</p>
+          <p class="text-[11px] font-bold tracking-wide uppercase text-blue-400">COURSE D'ORIENTATION</p>
+          <p class="text-[9px] text-slate-300 tracking-wide">RAID AVENTURE PAYS DE VIE • LE POIRÉ-SUR-VIE</p>
+        </div>
+      </div>
 
-  const bValues = balisesSheet.getDataRange().getValues().slice(1);
-  const balises = bValues.map(r => ({
-    num: Number(r[0]),
-    code: String(r[1]),
-    lockNext: r[2] === true || String(r[2]).toUpperCase() === 'TRUE'
-  }));
+      <!-- Navigation principale (4 parties) -->
+      <nav class="flex flex-wrap justify-center gap-2">
+        <button onclick="switchTab('admin')" id="nav-admin" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>⚙️</span> Admin
+        </button>
+        <button onclick="switchTab('chrono')" id="nav-chrono" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>⏱️</span> Chronométrage
+        </button>
+        <button onclick="switchTab('inscription')" id="nav-inscription" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>📝</span> Inscription
+        </button>
+        <button onclick="switchTab('resultats')" id="nav-resultats" class="tab-active px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>🏆</span> Résultats Live
+        </button>
+      </nav>
+    </div>
+  </header>
 
-  const iValues = inscritsSheet.getDataRange().getValues().slice(1);
-  const inscrits = iValues.map(r => ({
-    dossard: Number(r[0]),
-    nom: String(r[1]),
-    prenom: String(r[2]),
-    genre: String(r[3]),
-    dateInscription: String(r[4]),
-    paiementValide: r[5] === true || String(r[5]).toUpperCase() === 'TRUE',
-    tempsCourse: String(r[6] || ''),
-    arriveeTimestamp: Number(r[7] || 0),
-    poincons: r[8] ? JSON.parse(String(r[8])) : []
-  }));
+  <!-- Bandeau notification toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-  return ContentService
-    .createTextOutput(JSON.stringify({ balises, inscrits }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+  <!-- Statut Google Sheets -->
+  <div class="max-w-7xl w-full mx-auto px-4 pt-3 no-print flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div id="sheets-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 shadow-sm">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span>Mode local (localStorage) — Google Sheets non configuré</span>
+    </div>
+    <button onclick="syncFromGoogleSheets(true)" id="btn-sync-top" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ccoBlue text-white font-semibold hover:bg-ccoBlueDark transition">
+      🔄 Synchroniser Sheets
+    </button>
+  </div>
 
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    if (body.action === 'syncAll' && body.payload) {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
 
-      // Mise à jour onglet Balises
-      const balisesSheet = getOrCreateSheet(ss, 'Balises', ['Num', 'Code', 'LockNext']);
-      balisesSheet.clearContents();
-      balisesSheet.appendRow(['Num', 'Code', 'LockNext']);
-      (body.payload.balises || []).forEach(b => {
-        balisesSheet.appendRow([b.num, b.code, b.lockNext]);
+    <!-- ==================== 1. ADMINISTRATION (PRIVÉE) ==================== -->
+    <section id="section-admin" class="hidden space-y-6">
+      <!-- Verrou mot de passe Admin -->
+      <div id="admin-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 border border-slate-200 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoDark text-ccoOrange flex items-center justify-center text-2xl">🔒</div>
+        <h2 class="text-xl font-extrabold text-ccoDark">Espace Administration</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Veuillez saisir le mot de passe administrateur.<br><span class="text-xs text-slate-400">(Par défaut : <code>admin123</code>)</span></p>
+        <form onsubmit="unlockAdmin(event)" class="space-y-3">
+          <input type="password" id="admin-pass-input" placeholder="Mot de passe" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange focus:border-ccoOrange outline-none text-center font-semibold" />
+          <p id="admin-pass-error" class="text-xs text-red-600 font-semibold hidden">Mot de passe incorrect.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-bold transition shadow">
+            Déverrouiller l'Administration
+          </button>
+        </form>
+      </div>
+
+      <!-- Contenu Admin déverrouillé -->
+      <div id="admin-content" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-xl font-extrabold text-ccoDark">Administration CCO</h2>
+            <p class="text-xs text-slate-500">Gestion du parcours (jusqu'à 50 balises), validation des paiements et configuration Google Sheets.</p>
+          </div>
+          <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+            🔒 Verrouiller
+          </button>
+        </div>
+
+        <!-- Sous-onglets Admin -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchAdminSub('parcours')" id="sub-btn-parcours" class="px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow">1. Configuration du parcours</button>
+          <button onclick="switchAdminSub('inscriptions')" id="sub-btn-inscriptions" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">2. Validation des inscriptions</button>
+          <button onclick="switchAdminSub('params')" id="sub-btn-params" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Google Sheets & Sécurité</button>
+        </div>
+
+        <!-- 1.1 Configuration du parcours -->
+        <div id="admin-sub-parcours" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <label for="balises-count" class="block text-sm font-bold text-ccoDark mb-1">Nombre de balises à valider (1 à 50 max.)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="balises-count" min="1" max="50" value="10"
+                  class="w-24 px-3 py-2 rounded-xl border border-slate-300 font-bold text-center focus:ring-2 focus:ring-ccoBlue outline-none" />
+                <button onclick="applyBaliseCount()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-bold transition">
+                  Appliquer
+                </button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 max-w-md bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong class="text-ccoOrange">Cadenas fermé 🔒</strong> : liaison obligatoire sans aucune autre balise intermédiaire entre les 2.<br>
+              <strong class="text-emerald-600">Cadenas ouvert 🔓</strong> : aucune obligation d'ordre entre ces 2 balises.
+            </div>
+          </div>
+
+          <!-- Liste des balises avec cadenas entre chaque paire -->
+          <div id="admin-balises-list" class="space-y-2 max-h-[550px] overflow-y-auto custom-scroll pr-2"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <button onclick="saveParcours()" class="px-6 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-bold shadow transition">
+              💾 Enregistrer le parcours
+            </button>
+          </div>
+        </div>
+
+        <!-- 1.2 Validation des inscriptions -->
+        <div id="admin-sub-inscriptions" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-bold">Total : <span id="stat-total-inscrits">0</span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-bold">Paiements validés : <span id="stat-valid-inscrits">0</span></span>
+            </div>
+            <input type="text" id="admin-search-inscrits" oninput="renderAdminInscriptions()" placeholder="Rechercher nom, prénom, dossard..."
+              class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-ccoDark text-white text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="px-4 py-3">Dossard</th>
+                  <th class="px-4 py-3">Nom</th>
+                  <th class="px-4 py-3">Prénom</th>
+                  <th class="px-4 py-3">Genre</th>
+                  <th class="px-4 py-3">Date d'inscription</th>
+                  <th class="px-4 py-3 text-center">Paiement validé</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inscriptions-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1.3 Paramètres Google Sheets & Sécurité -->
+        <div id="admin-sub-params" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <h3 class="text-lg font-extrabold text-ccoDark">Connexion Google Sheets (Apps Script)</h3>
+            <p class="text-xs text-slate-500">Collez l'URL de déploiement Web App de votre script Google Apps Script afin de sauvegarder automatiquement toutes les données.</p>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">URL de l'API Google Apps Script</label>
+              <input type="url" id="setting-sheets-url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-sm font-bold transition">Enregistrer l'URL</button>
+              <button onclick="pushToGoogleSheets()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">⬆️ Envoyer vers Sheets</button>
+              <button onclick="syncFromGoogleSheets(true)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">⬇️ Charger depuis Sheets</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <h3 class="text-lg font-extrabold text-ccoDark">Sécurité & Mots de passe</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe Admin</label>
+                <input type="text" id="setting-admin-pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe Chronométrage</label>
+                <input type="text" id="setting-chrono-pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+            </div>
+            <button onclick="savePasswords()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition">Mettre à jour les mots de passe</button>
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+              <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">📥 Exporter CSV</button>
+              <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-bold transition">🔄 Réinitialiser les données de démo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CHRONOMÉTRAGE (PRIVÉ) ==================== -->
+    <section id="section-chrono" class="hidden space-y-5">
+      <!-- Verrou mot de passe Chrono -->
+      <div id="chrono-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 border border-slate-200 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoBlue text-white flex items-center justify-center text-2xl">⏱️</div>
+        <h2 class="text-xl font-extrabold text-ccoDark">Espace Chronométrage</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Accès réservé à l'équipe d'organisation.<br><span class="text-xs text-slate-400">(Par défaut : <code>chrono123</code>)</span></p>
+        <form onsubmit="unlockChrono(event)" class="space-y-3">
+          <input type="password" id="chrono-pass-input" placeholder="Mot de passe" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoBlue focus:border-ccoBlue outline-none text-center font-semibold" />
+          <p id="chrono-pass-error" class="text-xs text-red-600 font-semibold hidden">Mot de passe incorrect.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white font-bold transition shadow">
+            Déverrouiller le Chronométrage
+          </button>
+        </form>
+      </div>
+
+      <!-- Contenu Chrono déverrouillé -->
+      <div id="chrono-content" class="hidden space-y-4">
+        <div id="chrono-view-mount"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INSCRIPTION PUBLIQUE ==================== -->
+    <section id="section-inscription" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+        <!-- Formulaire d'inscription -->
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-5">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-ccoOrange text-xs font-extrabold uppercase tracking-wider mb-2">Inscription en ligne</span>
+            <h2 class="text-2xl font-black text-ccoDark">Rejoindre la course CCO</h2>
+            <p class="text-sm text-slate-500 mt-1">Raid Aventure Pays de Vie • Le Poiré-sur-Vie</p>
+          </div>
+
+          <form onsubmit="submitInscription(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Nom *</label>
+                <input type="text" id="insc-nom" required placeholder="Ex: DUPONT"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none uppercase" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Prénom *</label>
+                <input type="text" id="insc-prenom" required placeholder="Ex: Lucas"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Genre *</label>
+              <select id="insc-genre" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none bg-white font-medium">
+                <option value="">-- Sélectionnez --</option>
+                <option value="Homme">Homme</option>
+                <option value="Femme">Femme</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+
+            <!-- Messages d'erreur / succès -->
+            <div id="insc-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold"></div>
+            <div id="insc-success" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"></div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-base shadow-lg transition">
+              Valider mon inscription
+            </button>
+          </form>
+        </div>
+
+        <!-- QR Code prêt à imprimer -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-md border border-slate-200 p-6 text-center space-y-4">
+          <h3 class="text-lg font-extrabold text-ccoDark">QR Code d'inscription</h3>
+          <p class="text-xs text-slate-500">Scannez ce code avec un smartphone pour accéder directement au formulaire d'inscription.</p>
+          <div class="inline-flex p-4 bg-white rounded-2xl border-2 border-dashed border-slate-300 shadow-inner" id="qrcode-box"></div>
+          <div class="text-[11px] text-slate-400 break-all" id="qrcode-url-text"></div>
+          <button onclick="window.print()" class="no-print w-full py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-bold transition">
+            🖨️ Imprimer le QR Code
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. RÉSULTATS EN DIRECT (PUBLIC) ==================== -->
+    <section id="section-resultats" class="space-y-4">
+      <div id="resultats-view-mount"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALE CONFIRMATION (OUI / NON) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">⚠️</div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-lg font-extrabold text-ccoDark">Confirmation requise</h3>
+          <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-no" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">Non</button>
+        <button id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition">Oui</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIED DE PAGE ==================== -->
+  <footer class="bg-ccoDark text-slate-400 text-xs py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 <strong class="text-white">CCO</strong> — Raid Aventure Pays de Vie • Le Poiré-sur-Vie</span>
+      <span>Application Chronométrage Course d'Orientation</span>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'cco_app_data_v1';
+
+    // Données de démonstration réalistes (10 balises, 2 cadenas fermés, 6 coureurs dont 4 arrivés)
+    function createDemoState() {
+      return {
+        settings: {
+          adminPass: 'admin123',
+          chronoPass: 'chrono123',
+          sheetsUrl: ''
+        },
+        // 10 balises avec 2 liaisons obligatoires (cadenas fermé) : entre 2->3 et entre 6->7
+        balises: [
+          { num: 31, code: 'A1', lockNext: false },
+          { num: 32, code: 'B4', lockNext: true },   // liaison obligatoire 32 -> 33
+          { num: 33, code: 'C7', lockNext: false },
+          { num: 34, code: 'D2', lockNext: false },
+          { num: 35, code: 'E9', lockNext: false },
+          { num: 36, code: 'F3', lockNext: true },   // liaison obligatoire 36 -> 37
+          { num: 37, code: 'G8', lockNext: false },
+          { num: 38, code: 'H5', lockNext: false },
+          { num: 39, code: 'J6', lockNext: false },
+          { num: 40, code: 'K0', lockNext: false }
+        ],
+        inscrits: [
+          {
+            dossard: 101, nom: 'MARTIN', prenom: 'Sophie', genre: 'Femme',
+            dateInscription: '2026-12-18 09:15', paiementValide: true,
+            tempsCourse: '00:42:18', arriveeTimestamp: 4,
+            poincons: [
+              { code: 'A1', ordre: 1, temps: '00:04:12' },
+              { code: 'B4', ordre: 2, temps: '00:08:45' },
+              { code: 'C7', ordre: 3, temps: '00:12:30' },
+              { code: 'D2', ordre: 4, temps: '00:16:50' },
+              { code: 'E9', ordre: 5, temps: '00:21:10' },
+              { code: 'F3', ordre: 6, temps: '00:26:02' },
+              { code: 'G8', ordre: 7, temps: '00:29:48' },
+              { code: 'H5', ordre: 8, temps: '00:34:15' },
+              { code: 'J6', ordre: 9, temps: '00:38:40' },
+              { code: 'K0', ordre: 10, temps: '00:42:18' }
+            ]
+          },
+          {
+            dossard: 102, nom: 'BERNARD', prenom: 'Thomas', genre: 'Homme',
+            dateInscription: '2026-12-18 09:22', paiementValide: true,
+            tempsCourse: '00:45:05', arriveeTimestamp: 3,
+            // Ordre non respecté sur la liaison obligatoire 32(B4) -> 33(C7) car D2 est inséré entre eux !
+            poincons: [
+              { code: 'A1', ordre: 1, temps: '00:04:30' },
+              { code: 'B4', ordre: 2, temps: '00:09:10' },
+              { code: 'D2', ordre: 3, temps: '00:13:55' },
+              { code: 'C7', ordre: 4, temps: '00:18:20' },
+              { code: 'E9', ordre: 5, temps: '00:22:45' },
+              { code: 'F3', ordre: 6, temps: '00:27:10' },
+              { code: 'G8', ordre: 7, temps: '00:31:00' },
+              { code: 'H5', ordre: 8, temps: '00:35:40' },
+              { code: 'J6', ordre: 9, temps: '00:40:12' },
+              { code: 'K0', ordre: 10, temps: '00:45:05' }
+            ]
+          },
+          {
+            dossard: 103, nom: 'PETIT', prenom: 'Camille', genre: 'Femme',
+            dateInscription: '2026-12-18 09:30', paiementValide: true,
+            tempsCourse: '00:48:52', arriveeTimestamp: 2,
+            // 2 balises manquantes (E9, J6)
+            poincons: [
+              { code: 'A1', ordre: 1, temps: '00:05:10' },
+              { code: 'B4', ordre: 2, temps: '00:10:02' },
+              { code: 'C7', ordre: 3, temps: '00:14:40' },
+              { code: 'D2', ordre: 4, temps: '00:20:15' },
+              { code: 'F3', ordre: 5, temps: '00:29:18' },
+              { code: 'G8', ordre: 6, temps: '00:34:02' },
+              { code: 'H5', ordre: 7, temps: '00:41:25' },
+              { code: 'K0', ordre: 8, temps: '00:48:52' }
+            ]
+          },
+          {
+            dossard: 104, nom: 'MOREAU', prenom: 'Julien', genre: 'Homme',
+            dateInscription: '2026-12-18 09:41', paiementValide: false,
+            tempsCourse: '00:39:44', arriveeTimestamp: 5,
+            // Dernier arrivant avec liaison obligatoire 36(F3)->37(G8) non respectée
+            poincons: [
+              { code: 'A1', ordre: 1, temps: '00:03:50' },
+              { code: 'B4', ordre: 2, temps: '00:07:20' },
+              { code: 'C7', ordre: 3, temps: '00:11:05' },
+              { code: 'D2', ordre: 4, temps: '00:15:12' },
+              { code: 'E9', ordre: 5, temps: '00:19:30' },
+              { code: 'F3', ordre: 6, temps: '00:23:10' },
+              { code: 'H5', ordre: 7, temps: '00:27:45' },
+              { code: 'G8', ordre: 8, temps: '00:31:50' },
+              { code: 'J6', ordre: 9, temps: '00:35:40' },
+              { code: 'K0', ordre: 10, temps: '00:39:44' }
+            ]
+          },
+          {
+            dossard: 105, nom: 'LEROY', prenom: 'Claire', genre: 'Femme',
+            dateInscription: '2026-12-18 10:02', paiementValide: false,
+            tempsCourse: '', arriveeTimestamp: 0, poincons: []
+          },
+          {
+            dossard: 106, nom: 'ROUX', prenom: 'Antoine', genre: 'Homme',
+            dateInscription: '2026-12-18 10:15', paiementValide: true,
+            tempsCourse: '', arriveeTimestamp: 0, poincons: []
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let adminUnlocked = false;
+    let chronoUnlocked = false;
+    let selectedChronoDossard = null;
+    let selectedResultDossard = null;
+    let activeTab = 'resultats';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.balises) && Array.isArray(parsed.inscrits)) {
+            return parsed;
+          }
+        }
+      } catch (e) { console.warn('Erreur lecture localStorage:', e); }
+      return createDemoState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn('Erreur sauvegarde localStorage:', e); }
+      updateSheetsBadge();
+    }
+
+    function updateSheetsBadge() {
+      const badge = document.getElementById('sheets-status-badge');
+      const btn = document.getElementById('btn-sync-top');
+      if (state.settings.sheetsUrl && state.settings.sheetsUrl.trim() !== '') {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Google Sheets connecté</span>`;
+        btn.classList.remove('hidden');
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode local (localStorage) — Google Sheets non configuré</span>`;
+        btn.classList.add('hidden');
+      }
+    }
+
+    // ==================== NOTIFICATIONS & MODALE ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-ccoOrange text-white',
+        info: 'bg-ccoDark text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold transition transform ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function openConfirmModal(title, message, onYes, onNo) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const yesBtn = document.getElementById('confirm-modal-yes');
+      const noBtn = document.getElementById('confirm-modal-no');
+      const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      yesBtn.onclick = () => { cleanup(); if (onYes) onYes(); };
+      noBtn.onclick = () => { cleanup(); if (onNo) onNo(); };
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['admin', 'chrono', 'inscription', 'resultats'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = t === tab
+          ? 'tab-active px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5'
+          : 'tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5';
       });
+      if (tab === 'chrono' && chronoUnlocked) renderTimingInterface('chrono');
+      if (tab === 'resultats') renderTimingInterface('resultats');
+      if (tab === 'inscription') renderQRCode();
+      if (tab === 'admin' && adminUnlocked) {
+        renderAdminBalises();
+        renderAdminInscriptions();
+        loadSettingsFields();
+      }
+    }
 
-      // Mise à jour onglet Inscrits
-      const inscritsSheet = getOrCreateSheet(ss, 'Inscrits', [
-        'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
-      ]);
-      inscritsSheet.clearContents();
-      inscritsSheet.appendRow([
-        'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
-      ]);
-      (body.payload.inscrits || []).forEach(r => {
-        inscritsSheet.appendRow([
-          r.dossard,
-          r.nom,
-          r.prenom,
-          r.genre,
-          r.dateInscription,
-          r.paiementValide,
-          r.tempsCourse || '',
-          r.arriveeTimestamp || 0,
-          JSON.stringify(r.poincons || [])
-        ]);
+    function switchAdminSub(sub) {
+      ['parcours', 'inscriptions', 'params'].forEach(s => {
+        document.getElementById(`admin-sub-${s}`).classList.toggle('hidden', s !== sub);
+        document.getElementById(`sub-btn-${s}`).className = s === sub
+          ? 'px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow'
+          : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
       });
     }
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
+    // ==================== VERROUS MOT DE PASSE ====================
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-pass-input').value;
+      if (val === state.settings.adminPass) {
+        adminUnlocked = true;
+        document.getElementById('admin-lock').classList.add('hidden');
+        document.getElementById('admin-content').classList.remove('hidden');
+        document.getElementById('admin-pass-error').classList.add('hidden');
+        renderAdminBalises();
+        renderAdminInscriptions();
+        loadSettingsFields();
+      } else {
+        document.getElementById('admin-pass-error').classList.remove('hidden');
+      }
+    }
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById('admin-lock').classList.remove('hidden');
+      document.getElementById('admin-content').classList.add('hidden');
+      document.getElementById('admin-pass-input').value = '';
+    }
+
+    function unlockChrono(e) {
+      e.preventDefault();
+      const val = document.getElementById('chrono-pass-input').value;
+      if (val === state.settings.chronoPass) {
+        chronoUnlocked = true;
+        document.getElementById('chrono-lock').classList.add('hidden');
+        document.getElementById('chrono-content').classList.remove('hidden');
+        document.getElementById('chrono-pass-error').classList.add('hidden');
+        renderTimingInterface('chrono');
+      } else {
+        document.getElementById('chrono-pass-error').classList.remove('hidden');
+      }
+    }
+
+    // ==================== 1. ADMINISTRATION ====================
+    function applyBaliseCount() {
+      let n = parseInt(document.getElementById('balises-count').value, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 50) { n = 50; showToast('Le maximum autorisé est de 50 balises.', 'warning'); }
+      document.getElementById('balises-count').value = n;
+      while (state.balises.length < n) {
+        const idx = state.balises.length + 1;
+        state.balises.push({ num: 30 + idx, code: `B${idx}`, lockNext: false });
+      }
+      if (state.balises.length > n) state.balises = state.balises.slice(0, n);
+      renderAdminBalises();
+    }
+
+    function renderAdminBalises() {
+      document.getElementById('balises-count').value = state.balises.length;
+      const list = document.getElementById('admin-balises-list');
+      list.innerHTML = state.balises.map((b, i) => `
+        <div class="flex flex-col items-stretch">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-8 h-8 shrink-0 rounded-lg bg-ccoDark text-white text-xs font-extrabold flex items-center justify-center">#${i + 1}</span>
+            <div class="flex-1 min-w-[110px]">
+              <label class="block text-[10px] font-bold uppercase text-slate-400">Numéro</label>
+              <input type="number" value="${b.num}" onchange="updateBalise(${i}, 'num', this.value)"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
+            </div>
+            <div class="flex-1 min-w-[110px]">
+              <label class="block text-[10px] font-bold uppercase text-slate-400">Code balise</label>
+              <input type="text" value="${b.code}" onchange="updateBalise(${i}, 'code', this.value)"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold uppercase bg-white" />
+            </div>
+          </div>
+          ${i < state.balises.length - 1 ? `
+            <div class="flex justify-center -my-1.5 z-10">
+              <button type="button" onclick="toggleLock(${i})" title="${b.lockNext ? 'Liaison obligatoire' : 'Ordre libre'}"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-sm transition ${
+                  b.lockNext
+                    ? 'bg-orange-100 border-ccoOrange text-ccoOrange'
+                    : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-50'
+                }">
+                ${b.lockNext ? '🔒 Liaison obligatoire' : '🔓 Ordre libre'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function updateBalise(i, field, value) {
+      if (field === 'num') state.balises[i].num = parseInt(value, 10) || 0;
+      else state.balises[i].code = value.trim().toUpperCase();
+    }
+
+    function toggleLock(i) {
+      state.balises[i].lockNext = !state.balises[i].lockNext;
+      renderAdminBalises();
+    }
+
+    function saveParcours() {
+      saveState();
+      pushToGoogleSheets(true);
+      showToast('Parcours enregistré avec succès !', 'success');
+    }
+
+    function renderAdminInscriptions() {
+      const q = (document.getElementById('admin-search-inscrits').value || '').toLowerCase().trim();
+      const total = state.inscrits.length;
+      const valid = state.inscrits.filter(r => r.paiementValide).length;
+      document.getElementById('stat-total-inscrits').textContent = total;
+      document.getElementById('stat-valid-inscrits').textContent = valid;
+
+      const filtered = state.inscrits.filter(r =>
+        `${r.dossard} ${r.nom} ${r.prenom} ${r.genre}`.toLowerCase().includes(q)
+      );
+
+      document.getElementById('admin-inscriptions-tbody').innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3 font-black text-ccoBlue">#${r.dossard}</td>
+          <td class="px-4 py-3 font-bold uppercase">${r.nom}</td>
+          <td class="px-4 py-3 font-medium">${r.prenom}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.genre === 'Femme' ? 'bg-pink-100 text-pink-700' : r.genre === 'Homme' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700'}">${r.genre}</span></td>
+          <td class="px-4 py-3 text-slate-500 text-xs">${r.dateInscription || '-'}</td>
+          <td class="px-4 py-3 text-center">
+            <input type="checkbox" ${r.paiementValide ? 'checked' : ''}
+              onclick="handlePaymentToggle(event, ${r.dossard})"
+              class="w-5 h-5 accent-emerald-600 cursor-pointer rounded" />
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Aucun inscrit trouvé.</td></tr>`;
+    }
+
+    function handlePaymentToggle(event, dossard) {
+      const runner = state.inscrits.find(r => r.dossard === dossard);
+      if (!runner) return;
+      const checkbox = event.target;
+      if (runner.paiementValide) {
+        // Demande obligatoire Oui / Non avant de décocher
+        checkbox.checked = true;
+        openConfirmModal(
+          'Annuler la validation du paiement ?',
+          `Voulez-vous vraiment décocher le paiement validé pour ${runner.prenom} ${runner.nom} (Dossard #${runner.dossard}) ?`,
+          () => {
+            runner.paiementValide = false;
+            saveState();
+            pushToGoogleSheets(true);
+            renderAdminInscriptions();
+            showToast(`Paiement décoché pour #${runner.dossard}.`, 'warning');
+          }
+        );
+      } else {
+        runner.paiementValide = true;
+        saveState();
+        pushToGoogleSheets(true);
+        renderAdminInscriptions();
+        showToast(`Paiement validé pour ${runner.prenom} ${runner.nom}.`, 'success');
+      }
+    }
+
+    function loadSettingsFields() {
+      document.getElementById('setting-sheets-url').value = state.settings.sheetsUrl || '';
+      document.getElementById('setting-admin-pass').value = state.settings.adminPass || 'admin123';
+      document.getElementById('setting-chrono-pass').value = state.settings.chronoPass || 'chrono123';
+    }
+
+    function saveSettings() {
+      state.settings.sheetsUrl = document.getElementById('setting-sheets-url').value.trim();
+      saveState();
+      showToast('URL Google Sheets enregistrée.', 'success');
+    }
+
+    function savePasswords() {
+      const a = document.getElementById('setting-admin-pass').value.trim();
+      const c = document.getElementById('setting-chrono-pass').value.trim();
+      if (!a || !c) { showToast('Les mots de passe ne peuvent pas être vides.', 'error'); return; }
+      state.settings.adminPass = a;
+      state.settings.chronoPass = c;
+      saveState();
+      showToast('Mots de passe mis à jour.', 'success');
+    }
+
+    function confirmResetDemo() {
+      openConfirmModal(
+        'Réinitialiser les données de démo ?',
+        'Toutes les modifications locales seront remplacées par le jeu de démonstration initial.',
+        () => {
+          const url = state.settings.sheetsUrl;
+          state = createDemoState();
+          state.settings.sheetsUrl = url;
+          saveState();
+          renderAdminBalises();
+          renderAdminInscriptions();
+          showToast('Données de démonstration réinitialisées.', 'info');
+        }
+      );
+    }
+
+    function exportCSV() {
+      const header = ['Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'Score', 'TempsCourse'];
+      const rows = state.inscrits.map(r => {
+        const score = evaluateRunner(r).validCount;
+        return [r.dossard, r.nom, r.prenom, r.genre, r.dateInscription, r.paiementValide ? 'OUI' : 'NON', score, r.tempsCourse || ''].join(';');
+      });
+      const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cco_inscriptions_resultats.csv';
+      a.click();
+    }
+
+    // ==================== CALCUL DES BALISES & CADENAS ====================
+    function evaluateRunner(runner) {
+      const punches = Array.isArray(runner.poincons) ? runner.poincons : [];
+      const byCode = {};
+      punches.forEach(p => { byCode[p.code.toUpperCase()] = p; });
+
+      let validCount = 0;
+      const details = state.balises.map((b, i) => {
+        const punch = byCode[b.code.toUpperCase()];
+        if (!punch) {
+          return { ...b, status: 'red', ordre: null, temps: null, note: 'Non poinçonnée' };
+        }
+        // Vérification si la balise précédente avait un cadenas fermé
+        let orderViolation = false;
+        if (i > 0 && state.balises[i - 1].lockNext) {
+          const prevPunch = byCode[state.balises[i - 1].code.toUpperCase()];
+          if (!prevPunch || punch.ordre !== prevPunch.ordre + 1) {
+            orderViolation = true;
+          }
+        }
+        if (orderViolation) {
+          return { ...b, status: 'orange', ordre: punch.ordre, temps: punch.temps, note: 'Ordre non respecté' };
+        }
+        validCount++;
+        return { ...b, status: 'green', ordre: punch.ordre, temps: punch.temps, note: 'Validée' };
+      });
+      return { details, validCount, total: state.balises.length };
+    }
+
+    function timeToSeconds(t) {
+      if (!t || !t.includes(':')) return 999999;
+      const parts = t.split(':').map(Number);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] * 60 + parts[1];
+    }
+
+    function getRankings(filterGenre = null) {
+      return state.inscrits
+        .filter(r => r.tempsCourse && (!filterGenre || r.genre === filterGenre))
+        .map(r => ({ ...r, score: evaluateRunner(r).validCount }))
+        .sort((a, b) => b.score - a.score || timeToSeconds(a.tempsCourse) - timeToSeconds(b.tempsCourse));
+    }
+
+    // ==================== 2 & 4. INTERFACE CHRONOMÉTRAGE / RÉSULTATS LIVE ====================
+    function renderTimingInterface(mode) {
+      const isChrono = mode === 'chrono';
+      const mount = document.getElementById(isChrono ? 'chrono-view-mount' : 'resultats-view-mount');
+      let dossard = isChrono ? selectedChronoDossard : selectedResultDossard;
+      if (!dossard) {
+        const latest = [...state.inscrits].filter(r => r.tempsCourse).sort((a, b) => (b.arriveeTimestamp || 0) - (a.arriveeTimestamp || 0))[0];
+        dossard = latest ? latest.dossard : null;
+        if (isChrono) selectedChronoDossard = dossard; else selectedResultDossard = dossard;
+      }
+
+      const runner = state.inscrits.find(r => r.dossard === dossard) || null;
+      const evalData = runner ? evaluateRunner(runner) : { details: state.balises.map(b => ({ ...b, status: 'red', ordre: null, temps: null })), validCount: 0, total: state.balises.length };
+
+      const rankGen = getRankings();
+      const rankF = getRankings('Femme');
+      const rankH = getRankings('Homme');
+
+      const renderRankTable = (title, icon, list) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 bg-ccoDark text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
+            <span>${icon} ${title}</span>
+            <span class="text-slate-400">${list.length} coureur(s)</span>
+          </div>
+          <div class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-100">
+            ${list.length ? list.map((r, idx) => `
+              <button onclick="selectRunner('${mode}', ${r.dossard})" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-orange-50 transition ${runner && runner.dossard === r.dossard ? 'bg-orange-50 border-l-4 border-ccoOrange' : ''}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 shrink-0 rounded-full text-[11px] font-black flex items-center justify-center ${idx === 0 ? 'bg-ccoOrange text-white' : idx === 1 ? 'bg-slate-300 text-ccoDark' : idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span>
+                  <div class="truncate">
+                    <div class="text-xs font-extrabold text-ccoDark truncate">${r.nom} ${r.prenom}</div>
+                    <div class="text-[10px] text-slate-400">Dossard #${r.dossard}</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 ml-2">
+                  <div class="text-xs font-black text-ccoBlue">${r.score}/${state.balises.length} bal.</div>
+                  <div class="text-[11px] font-mono text-slate-600">${r.tempsCourse}</div>
+                </div>
+              </button>
+            `).join('') : `<div class="p-4 text-center text-xs text-slate-400">Aucun résultat disponible.</div>`}
+          </div>
+        </div>
+      `;
+
+      mount.innerHTML = `
+        <div class="space-y-4">
+          <!-- Fenêtre horizontale supérieure -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-3">
+                ${isChrono ? `
+                  <button onclick="refreshLastArrival()" class="px-5 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-sm shadow transition flex items-center gap-2">
+                    🔄 Actualiser le dernier arrivant
+                  </button>
+                ` : `
+                  <div class="px-3.5 py-2 rounded-xl bg-ccoBlue/10 text-ccoBlue font-extrabold text-sm">🏆 Résultats en direct</div>
+                `}
+                <form onsubmit="searchRunner(event, '${mode}')" class="flex items-center gap-2">
+                  <input type="text" id="search-input-${mode}" placeholder="${isChrono ? 'N° de dossard' : 'Nom ou Prénom...'}"
+                    class="w-44 sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-ccoBlue outline-none" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-bold transition">
+                    ${isChrono ? 'Rechercher le dossard' : 'Rechercher'}
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Fiche synthèse du coureur -->
+            ${runner ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Nom</div>
+                  <div class="text-base font-black text-ccoDark truncate">${runner.nom}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Prénom</div>
+                  <div class="text-base font-black text-ccoDark truncate">${runner.prenom}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                  <div class="text-[10px] font-bold uppercase text-ccoBlue">Score (balises)</div>
+                  <div class="text-base font-black text-ccoBlue">${evalData.validCount} / ${evalData.total}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+                  <div class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course</div>
+                  <div class="text-base font-black font-mono text-ccoOrange">${runner.tempsCourse || 'En cours'}</div>
+                </div>
+              </div>
+            ` : `<div class="p-3 rounded-xl bg-slate-50 text-sm text-slate-500">Aucun coureur sélectionné.</div>`}
+          </div>
+
+          <!-- 2 Fenêtres verticales : Gauche (Balises) / Droite (3 Classements) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Fenêtre verticale de gauche : Balises -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-ccoDark text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
+                <span>Récapitulatif des balises</span>
+                <span class="text-slate-300 font-normal">Vert / Rouge / Orange</span>
+              </div>
+              <div class="p-3 space-y-2 max-h-[600px] overflow-y-auto custom-scroll">
+                ${evalData.details.map(b => {
+                  const style = b.status === 'green'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : b.status === 'orange'
+                    ? 'bg-orange-50 border-ccoOrange text-orange-900'
+                    : 'bg-red-50 border-red-200 text-red-900';
+                  const badge = b.status === 'green'
+                    ? 'bg-emerald-600 text-white'
+                    : b.status === 'orange'
+                    ? 'bg-ccoOrange text-white'
+                    : 'bg-red-600 text-white';
+                  return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${style}">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full ${badge} shrink-0"></span>
+                        <span class="font-extrabold text-sm">${b.num} <span class="font-mono font-semibold opacity-80">(${b.code})</span></span>
+                      </div>
+                      <div class="text-right text-xs">
+                        ${b.status === 'green'
+                          ? `<span class="font-bold">Ordre #${b.ordre}</span> • <span class="font-mono">${b.temps}</span>`
+                          : b.status === 'orange'
+                          ? `<span class="font-extrabold text-ccoOrange">Ordre non respecté</span><div class="font-mono text-[10px]">#${b.ordre} • ${b.temps}</div>`
+                          : `<span class="font-bold opacity-75">Non poinçonnée</span>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Fenêtre verticale de droite : 3 sous-fenêtres de classement -->
+            <div class="lg:col-span-7 space-y-4">
+              ${renderRankTable('Classement Général', '🏆', rankGen)}
+              ${renderRankTable('Classement Femme', '👩', rankF)}
+              ${renderRankTable('Classement Homme', '👨', rankH)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRunner(mode, dossard) {
+      if (mode === 'chrono') selectedChronoDossard = dossard;
+      else selectedResultDossard = dossard;
+      renderTimingInterface(mode);
+    }
+
+    function refreshLastArrival() {
+      const latest = [...state.inscrits].filter(r => r.tempsCourse).sort((a, b) => (b.arriveeTimestamp || 0) - (a.arriveeTimestamp || 0))[0];
+      if (!latest) { showToast('Aucun arrivant enregistré pour le moment.', 'info'); return; }
+      selectedChronoDossard = latest.dossard;
+      renderTimingInterface('chrono');
+      showToast(`Dernier arrivant chargé : ${latest.prenom} ${latest.nom} (#${latest.dossard})`, 'success');
+    }
+
+    function searchRunner(e, mode) {
+      e.preventDefault();
+      const q = document.getElementById(`search-input-${mode}`).value.trim().toLowerCase();
+      if (!q) return;
+      const found = mode === 'chrono'
+        ? state.inscrits.find(r => String(r.dossard) === q)
+        : state.inscrits.find(r => `${r.nom} ${r.prenom}`.toLowerCase().includes(q) || `${r.prenom} ${r.nom}`.toLowerCase().includes(q));
+      if (!found) {
+        showToast(mode === 'chrono' ? `Dossard #${q} introuvable.` : `Aucun coureur trouvé pour "${q}".`, 'error');
+        return;
+      }
+      selectRunner(mode, found.dossard);
+      showToast(`Fiche chargée : ${found.prenom} ${found.nom}`, 'success');
+    }
+
+    // ==================== 3. INSCRIPTION PUBLIQUE & QR CODE ====================
+    function submitInscription(e) {
+      e.preventDefault();
+      const nom = document.getElementById('insc-nom').value.trim().toUpperCase();
+      const prenom = document.getElementById('insc-prenom').value.trim();
+      const genre = document.getElementById('insc-genre').value;
+      const errBox = document.getElementById('insc-error');
+      const okBox = document.getElementById('insc-success');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      const norm = s => s.toLowerCase().replace(/\s+/g, '');
+      const exists = state.inscrits.some(r =>
+        norm(r.nom) === norm(nom) && norm(r.prenom) === norm(prenom) && norm(r.genre) === norm(genre)
+      );
+      if (exists) {
+        errBox.textContent = 'Personne déjà inscrite';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const maxDossard = state.inscrits.reduce((m, r) => Math.max(m, Number(r.dossard) || 100), 100);
+      const newRunner = {
+        dossard: maxDossard + 1,
+        nom, prenom, genre,
+        dateInscription: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
+        paiementValide: false,
+        tempsCourse: '',
+        arriveeTimestamp: 0,
+        poincons: []
+      };
+      state.inscrits.push(newRunner);
+      saveState();
+      pushToGoogleSheets(true);
+
+      okBox.innerHTML = `<strong>Inscription confirmée !</strong><br>Bienvenue <b>${prenom} ${nom}</b>. Votre numéro de dossard attribué est le <span class="font-black text-ccoBlue text-base">#${newRunner.dossard}</span>.<br><span class="text-xs opacity-80">Votre paiement sera validé manuellement par l'organisation.</span>`;
+      okBox.classList.remove('hidden');
+      e.target.reset();
+      showToast(`Nouvelle inscription : #${newRunner.dossard}`, 'success');
+    }
+
+    function renderQRCode() {
+      const box = document.getElementById('qrcode-box');
+      const urlText = document.getElementById('qrcode-url-text');
+      const url = window.location.href.split('#')[0] + '#inscription';
+      box.innerHTML = '';
+      urlText.textContent = url;
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, { text: url, width: 170, height: 170, colorDark: '#0B1220', colorLight: '#FFFFFF' });
+      } else {
+        box.innerHTML = `<div class="text-xs text-slate-400 p-4">QR Code indisponible hors ligne</div>`;
+      }
+    }
+
+    // ==================== SYNCHRONISATION GOOGLE SHEETS ====================
+    async function pushToGoogleSheets(silent = false) {
+      if (!state.settings.sheetsUrl) {
+        if (!silent) showToast('Veuillez d’abord configurer l’URL Google Apps Script.', 'warning');
+        return;
+      }
+      try {
+        await fetch(state.settings.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'syncAll', payload: { balises: state.balises, inscrits: state.inscrits } })
+        });
+        if (!silent) showToast('Données envoyées vers Google Sheets !', 'success');
+      } catch (err) {
+        if (!silent) showToast('Erreur lors de l’envoi vers Google Sheets.', 'error');
+      }
+    }
+
+    async function syncFromGoogleSheets(notify = false) {
+      if (!state.settings.sheetsUrl) return;
+      try {
+        const res = await fetch(`${state.settings.sheetsUrl}?action=getAll`);
+        const data = await res.json();
+        if (data && Array.isArray(data.balises) && Array.isArray(data.inscrits)) {
+          state.balises = data.balises;
+          state.inscrits = data.inscrits;
+          saveState();
+          if (activeTab === 'resultats') renderTimingInterface('resultats');
+          if (activeTab === 'chrono' && chronoUnlocked) renderTimingInterface('chrono');
+          if (activeTab === 'admin' && adminUnlocked) { renderAdminBalises(); renderAdminInscriptions(); }
+          if (notify) showToast('Données synchronisées depuis Google Sheets.', 'success');
+        }
+      } catch (err) {
+        if (notify) showToast('Impossible de charger depuis Google Sheets.', 'error');
+      }
+    }
+
+    // ==================== INITIALISATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSheetsBadge();
+      if (window.location.hash === '#inscription') {
+        switchTab('inscription');
+      } else {
+        switchTab('resultats');
+      }
+    });
+  </script>
+</body>
+</html>
