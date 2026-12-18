@@ -1,0 +1,101 @@
+/**
+ * Script Google Apps Script pour l'application CCO
+ * Raid Aventure Pays de Vie • Le Poiré-sur-Vie
+ *
+ * Installation :
+ * 1. Créez un Google Sheet vide.
+ * 2. Allez dans Extensions > Apps Script et collez ce code.
+ * 3. Cliquez sur Déployer > Nouveau déploiement > Application Web.
+ * 4. Exécuter en tant que : Moi | Qui a accès : Tout le monde.
+ * 5. Copiez l'URL /exec générée et collez-la dans l'application (Admin > Google Sheets & Sécurité).
+ */
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sheet.appendRow(headers);
+    }
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const balisesSheet = getOrCreateSheet(ss, 'Balises', ['Num', 'Code', 'LockNext']);
+  const inscritsSheet = getOrCreateSheet(ss, 'Inscrits', [
+    'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
+  ]);
+
+  const bValues = balisesSheet.getDataRange().getValues().slice(1);
+  const balises = bValues.map(r => ({
+    num: Number(r[0]),
+    code: String(r[1]),
+    lockNext: r[2] === true || String(r[2]).toUpperCase() === 'TRUE'
+  }));
+
+  const iValues = inscritsSheet.getDataRange().getValues().slice(1);
+  const inscrits = iValues.map(r => ({
+    dossard: Number(r[0]),
+    nom: String(r[1]),
+    prenom: String(r[2]),
+    genre: String(r[3]),
+    dateInscription: String(r[4]),
+    paiementValide: r[5] === true || String(r[5]).toUpperCase() === 'TRUE',
+    tempsCourse: String(r[6] || ''),
+    arriveeTimestamp: Number(r[7] || 0),
+    poincons: r[8] ? JSON.parse(String(r[8])) : []
+  }));
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ balises, inscrits }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (body.action === 'syncAll' && body.payload) {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+      // Mise à jour onglet Balises
+      const balisesSheet = getOrCreateSheet(ss, 'Balises', ['Num', 'Code', 'LockNext']);
+      balisesSheet.clearContents();
+      balisesSheet.appendRow(['Num', 'Code', 'LockNext']);
+      (body.payload.balises || []).forEach(b => {
+        balisesSheet.appendRow([b.num, b.code, b.lockNext]);
+      });
+
+      // Mise à jour onglet Inscrits
+      const inscritsSheet = getOrCreateSheet(ss, 'Inscrits', [
+        'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
+      ]);
+      inscritsSheet.clearContents();
+      inscritsSheet.appendRow([
+        'Dossard', 'Nom', 'Prenom', 'Genre', 'DateInscription', 'PaiementValide', 'TempsCourse', 'ArriveeTimestamp', 'PoinconsJSON'
+      ]);
+      (body.payload.inscrits || []).forEach(r => {
+        inscritsSheet.appendRow([
+          r.dossard,
+          r.nom,
+          r.prenom,
+          r.genre,
+          r.dateInscription,
+          r.paiementValide,
+          r.tempsCourse || '',
+          r.arriveeTimestamp || 0,
+          JSON.stringify(r.poincons || [])
+        ]);
+      });
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
