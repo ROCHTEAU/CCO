@@ -718,28 +718,26 @@
       };
     }
 
-    function createDefaultOrg() {
+    function makeDefaultFinalesCourse() {
+      const balises = [];
+      for (let i = 1; i <= 10; i++) {
+        balises.push({ num: String(i), code: String(500 + i), lockNext: false });
+      }
       return {
-        id: 'org_flower_2026',
-        name: "Flower O'rientation",
-        location: 'Le Poiré-sur-Vie',
-        date: '2026-12-19',
-        club: 'Raid Aventure Pays de Vie',
-        courseCount: 2,
-        hasFinales: true,
-        finalesType: 'group4',
-        courses: [makeDefaultCourse(1), makeDefaultCourse(2)],
-        inscrits: [
-          { dossard: 1, nom: 'COUREUR', prenom: '1', genre: 'Femme', tel: '0611223301', puce: '7204101', dateInscription: '2026-12-18 09:10', paiementValide: true },
-          { dossard: 2, nom: 'COUREUR', prenom: '2', genre: 'Homme', tel: '0611223302', puce: '7204102', dateInscription: '2026-12-18 09:15', paiementValide: true },
-          { dossard: 3, nom: 'COUREUR', prenom: '3', genre: 'Femme', tel: '0611223303', puce: '7204103', dateInscription: '2026-12-18 09:20', paiementValide: true },
-          { dossard: 4, nom: 'COUREUR', prenom: '4', genre: 'Homme', tel: '0611223304', puce: '7204104', dateInscription: '2026-12-18 09:25', paiementValide: true }
-        ],
-        txtRaw: DEMO_FLOWER_TXT,
-        txtUrl: '',
-        txtFileName: 'flower_result.txt (démo)',
-        finalesData: null
+        index: 5,
+        name: 'Finales (501-599)',
+        startCode: 'DEP',
+        endCode: 'ARR',
+        balises
       };
+    }
+
+    function getActiveCourseForConfig(org, idx) {
+      if (idx === 5) {
+        if (!org.finalesCourse) org.finalesCourse = makeDefaultFinalesCourse();
+        return org.finalesCourse;
+      }
+      return org.courses.find(c => c.index === idx) || org.courses[0];
     }
 
     let state = {
@@ -757,6 +755,30 @@
     let chronoUnlocked = false;
     let pendingUncheckDossard = null;
     let chronoSelectedKey = null;
+
+    function createDefaultOrg() {
+      return {
+        id: 'org_flower_demo',
+        name: "Flower O'rientation",
+        location: 'Le Poiré-sur-Vie',
+        date: new Date().toISOString().slice(0, 10),
+        club: 'Raid Aventure Pays de Vie',
+        courseCount: 2,
+        hasFinales: true,
+        finalesType: 'group4',
+        courses: [makeDefaultCourse(1), makeDefaultCourse(2)],
+        finalesCourse: makeDefaultFinalesCourse(),
+        inscrits: [
+          { dossard: 1, nom: 'COUREUR', prenom: '1', genre: 'Femme', tel: '0600000001', puce: '7204101', dateInscription: '2026-12-18 09:00', paiementValide: true },
+          { dossard: 2, nom: 'COUREUR', prenom: '2', genre: 'Homme', tel: '0600000002', puce: '7204102', dateInscription: '2026-12-18 09:05', paiementValide: true },
+          { dossard: 3, nom: 'COUREUR', prenom: '3', genre: 'Femme', tel: '0600000003', puce: '7204103', dateInscription: '2026-12-18 09:10', paiementValide: true },
+          { dossard: 4, nom: 'COUREUR', prenom: '4', genre: 'Homme', tel: '0600000004', puce: '7204104', dateInscription: '2026-12-18 09:15', paiementValide: true }
+        ],
+        txtRaw: DEMO_FLOWER_TXT,
+        txtFileName: 'sime_result.txt',
+        finalesData: null
+      };
+    }
 
     function loadState() {
       try {
@@ -1220,11 +1242,18 @@
     function renderAdminCourseConfig() {
       const org = getActiveOrg();
       const sel = document.getElementById('admin-course-select');
-      sel.innerHTML = org.courses.map(c =>
+      let optionsHtml = org.courses.map(c =>
         `<option value="${c.index}" ${c.index === state.activeCourseIndex ? 'selected' : ''}>Course ${c.index}</option>`
       ).join('');
+      if (org.hasFinales) {
+        optionsHtml += `<option value="5" ${state.activeCourseIndex === 5 ? 'selected' : ''}>🎯 Finales (501-599)</option>`;
+      }
+      sel.innerHTML = optionsHtml;
 
-      const course = org.courses.find(c => c.index === state.activeCourseIndex) || org.courses[0];
+      if (state.activeCourseIndex === 5 && !org.hasFinales) {
+        state.activeCourseIndex = org.courses[0].index;
+      }
+      const course = getActiveCourseForConfig(org, state.activeCourseIndex);
       state.activeCourseIndex = course.index;
       document.getElementById('parcours-name').value = course.name || '';
       document.getElementById('parcours-name-error').classList.add('hidden');
@@ -1297,20 +1326,20 @@
     }
 
     function updateStartEndCode(type, val) {
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       if (type === 'start') course.startCode = val.trim();
       else course.endCode = val.trim();
       saveState();
     }
 
     function updateBalise(i, field, val) {
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       course.balises[i][field] = val.trim();
       saveState();
     }
 
     function toggleBaliseLock(i) {
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       course.balises[i].lockNext = !course.balises[i].lockNext;
       saveState();
       renderAdminCourseConfig();
@@ -1319,7 +1348,7 @@
     function applyBaliseCount() {
       let count = Number(document.getElementById('balises-count').value);
       count = Math.max(1, Math.min(50, count || 1));
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       const base = course.index * 100;
       while (course.balises.length < count) {
         const n = course.balises.length + 1;
@@ -1335,7 +1364,7 @@
       const err = document.getElementById('parcours-name-error');
       if (!name) { err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       course.name = name;
       const snapshot = {
         id: 'p_' + Date.now(),
@@ -1373,7 +1402,7 @@
     function loadSavedParcours(id) {
       const p = state.savedParcours.find(x => x.id === id);
       if (!p) return;
-      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
       course.name = p.name;
       course.startCode = p.startCode;
       course.endCode = p.endCode;
@@ -1499,72 +1528,30 @@
       renderAdminInscriptions();
     }
 
-    function openInscritModal(dossard) {
-      document.getElementById('m-insc-dossard').value = dossard ?? '';
-      if (dossard !== null) {
-        const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
-        document.getElementById('modal-inscrit-title').textContent = `Modifier #${dossard}`;
-        document.getElementById('m-insc-nom').value = i.nom;
-        document.getElementById('m-insc-prenom').value = i.prenom;
-        document.getElementById('m-insc-genre').value = i.genre;
-        document.getElementById('m-insc-tel').value = i.tel || '';
-        document.getElementById('m-insc-puce').value = i.puce || '';
-      } else {
-        document.getElementById('modal-inscrit-title').textContent = 'Ajouter un inscrit';
-        ['m-insc-nom', 'm-insc-prenom', 'm-insc-tel', 'm-insc-puce'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('m-insc-genre').value = 'Femme';
-      }
-      document.getElementById('modal-inscrit').classList.remove('hidden');
-    }
-
-    function closeInscritModal() {
-      document.getElementById('modal-inscrit').classList.add('hidden');
-    }
-
-    function saveInscritModal(e) {
-      e.preventDefault();
-      const org = getActiveOrg();
-      const dStr = document.getElementById('m-insc-dossard').value;
-      const nom = document.getElementById('m-insc-nom').value.trim().toUpperCase();
-      const prenom = document.getElementById('m-insc-prenom').value.trim();
-      const genre = document.getElementById('m-insc-genre').value;
-      const tel = document.getElementById('m-insc-tel').value.trim();
-      const puce = document.getElementById('m-insc-puce').value.trim();
-
-      if (dStr) {
-        const i = org.inscrits.find(x => x.dossard === Number(dStr));
-        Object.assign(i, { nom, prenom, genre, tel, puce });
-      } else {
-        const nextDossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard))) + 1 : 1;
-        org.inscrits.push({
-          dossard: nextDossard,
-          nom, prenom, genre, tel, puce,
-          dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '),
-          paiementValide: false
+    // ==================== FINALES DE CLASSEMENT (MODIF 3-1) ====================
+    function getFinalesAnalysisMap(org) {
+      const map = new Map();
+      const all = parseSimeTxt(org.txtRaw);
+      const fCourse = org.finalesCourse || makeDefaultFinalesCourse();
+      all.filter(r => r.courseIndex === 5).forEach(r => {
+        const inscr = org.inscrits.find(ins =>
+          String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce))
+        );
+        const evalRes = evaluateRunnerOnCourse(r, fCourse);
+        const parts = r.fullName.trim().split(/\s+/);
+        const nom = inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase();
+        const prenom = inscr ? inscr.prenom : parts.slice(1).join(' ');
+        const fullName = `${nom} ${prenom}`.trim();
+        map.set(fullName.toUpperCase(), {
+          score: evalRes.score,
+          totalBalises: evalRes.total,
+          tempsCourse: r.tempsCourse,
+          tempsSec: r.tempsSec
         });
-      }
-      saveState();
-      closeInscritModal();
-      renderAdminInscriptions();
-      showToast('Inscrit enregistré !', 'success');
-    }
-
-    function exportFichierCoureur() {
-      const org = getActiveOrg();
-      const lines = org.inscrits.map(i => {
-        const full = `${i.nom} ${i.prenom}`;
-        const g = i.genre === 'Femme' ? 'F' : 'H';
-        return [i.dossard, i.puce || '', full, full, full, g, '17:00:00'].join(';');
       });
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Fichier_Coureur_${org.name.replace(/\W+/g, '_')}.csv`;
-      a.click();
-      showToast('Fichier coureur CSV exporté !', 'success');
+      return map;
     }
 
-    // ==================== FINALES DE CLASSEMENT (MODIF 2-4 : calcul auto) ====================
     function autoComputeFinalesIfPossible() {
       const org = getActiveOrg();
       if (!org || !org.hasFinales) return;
@@ -1592,7 +1579,7 @@
           const leaderSec = list.length ? list[0].tempsSec : 0;
           result.byGenre[genre] = list.map((r, idx) => ({
             rank: idx + 1,
-            name: `${r.nom} ${r.prenom}`,
+            name: `${r.nom} ${r.prenom}`.trim(),
             score: r.score,
             temps: r.tempsCourse,
             gap: idx === 0 ? '00:00:00' : '+' + secToTime(r.tempsSec - leaderSec)
@@ -1601,66 +1588,37 @@
           const groupSize = type === 'group8' ? 8 : 4;
           const byCourseGenre = courseRankings.map(list => list.filter(r => r.genre === genre));
 
-          if (numCourses === 1) {
-            const list = byCourseGenre[0] || [];
-            const groups = [];
-            for (let i = 0; i < list.length; i += groupSize) {
-              const letter = String.fromCharCode(65 + groups.length);
-              groups.push({
-                label: `Finale ${letter}`,
-                runners: list.slice(i, i + groupSize).map(r => `${r.nom} ${r.prenom}`)
-              });
-            }
-            result.byGenre[genre] = groups;
-          } else {
-            const stats = new Map();
-            byCourseGenre.forEach(list => {
-              list.forEach((r, idx) => {
-                const id = `${r.nom} ${r.prenom}`;
-                if (!stats.has(id)) stats.set(id, { id, places: [], totalTime: 0 });
-                const s = stats.get(id);
-                s.places.push(idx + 1);
-                s.totalTime += r.tempsSec;
-              });
-            });
-            stats.forEach(s => {
-              const missing = numCourses - s.places.length;
-              s.points = s.places.reduce((a, b) => a + b, 0) + missing * numCourses;
-            });
+          // Construction de la file unique par vague de classement :
+          // Finale A = les 2 premiers de chaque course (ou 4 si groupes de 8)
+          // Finale B = les 3e et 4e de chaque course, etc. Sans doublons.
+          const perCourseWave = numCourses === 1 ? groupSize : Math.max(1, Math.floor(groupSize / numCourses));
+          const maxLen = Math.max(0, ...byCourseGenre.map(l => l.length));
+          const orderedUnique = [];
+          const seen = new Set();
 
-            const perCourseTake = Math.max(1, Math.floor(groupSize / Math.min(2, numCourses)));
-            const assigned = new Set();
-            const groups = [];
-            let round = 0;
-            const totalUnique = stats.size;
-
-            while (assigned.size < totalUnique && round < 20) {
-              const letter = String.fromCharCode(65 + round);
-              const candidates = [];
-              byCourseGenre.forEach(list => {
-                const start = round * perCourseTake;
-                for (let k = start; k < list.length && candidates.filter(c => !assigned.has(c.id)).length < groupSize; k++) {
-                  const id = `${list[k].nom} ${list[k].prenom}`;
-                  if (!assigned.has(id) && !candidates.some(c => c.id === id)) {
-                    candidates.push(stats.get(id));
-                  }
+          for (let start = 0; start < maxLen; start += perCourseWave) {
+            for (let c = 0; c < byCourseGenre.length; c++) {
+              const list = byCourseGenre[c];
+              for (let k = start; k < Math.min(start + perCourseWave, list.length); k++) {
+                const name = `${list[k].nom} ${list[k].prenom}`.trim();
+                const key = name.toUpperCase();
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  orderedUnique.push(name);
                 }
-              });
-              if (candidates.length < groupSize) {
-                Array.from(stats.values())
-                  .filter(s => !assigned.has(s.id) && !candidates.some(c => c.id === s.id))
-                  .sort((a, b) => a.points - b.points || a.totalTime - b.totalTime)
-                  .forEach(s => {
-                    if (candidates.length < groupSize) candidates.push(s);
-                  });
               }
-              if (!candidates.length) break;
-              candidates.forEach(c => assigned.add(c.id));
-              groups.push({ label: `Finale ${letter}`, runners: candidates.map(c => c.id) });
-              round++;
             }
-            result.byGenre[genre] = groups;
           }
+
+          const groups = [];
+          for (let i = 0; i < orderedUnique.length; i += groupSize) {
+            const letter = String.fromCharCode(65 + groups.length);
+            groups.push({
+              label: `Finale ${letter}`,
+              runners: orderedUnique.slice(i, i + groupSize)
+            });
+          }
+          result.byGenre[genre] = groups;
         }
       });
 
@@ -1669,13 +1627,49 @@
       if (showFeedback) {
         renderAdminFinalesPreview();
         renderLiveResults();
-        showToast('Finales de classement calculées !', 'success');
+        showToast('Finales de classement calculées (sans doublons) !', 'success');
       }
     }
 
-    function renderFinalesHtml(finalesData, namesOnly = false) {
+    function swapFinaleRunner(genre, groupIdx, runnerIdx, newName) {
+      const org = getActiveOrg();
+      if (!org.finalesData || !org.finalesData.byGenre || !org.finalesData.byGenre[genre]) return;
+      const groups = org.finalesData.byGenre[genre];
+      const oldName = groups[groupIdx].runners[runnerIdx];
+      if (!newName || newName === oldName) return;
+
+      // Recherche de la position actuelle du nouveau coureur pour éviter tout doublon
+      let foundG = -1, foundR = -1;
+      for (let g = 0; g < groups.length; g++) {
+        for (let r = 0; r < groups[g].runners.length; r++) {
+          if (groups[g].runners[r] === newName) {
+            foundG = g;
+            foundR = r;
+            break;
+          }
+        }
+        if (foundG !== -1) break;
+      }
+
+      groups[groupIdx].runners[runnerIdx] = newName;
+      if (foundG !== -1) {
+        groups[foundG].runners[foundR] = oldName;
+      }
+
+      saveState();
+      renderAdminFinalesPreview();
+      renderLiveResults();
+      showToast(`Qualification mise à jour : ${newName} ↔ ${oldName}`, 'success');
+    }
+
+    function renderFinalesHtml(finalesData, mode = 'full') {
+      // mode: 'provisional' (noms + listes déroulantes d'édition) | 'analysis' (mode analyse balises + temps) | 'full' (admin)
       if (!finalesData) return `<p class="text-xs text-slate-500 italic">Importez un fichier .txt pour calculer les finales provisoires.</p>`;
+      const org = getActiveOrg();
+      const analysisMap = mode === 'analysis' ? getFinalesAnalysisMap(org) : null;
+      const isEditable = mode === 'provisional' || mode === 'full';
       let html = '';
+
       ['Femme', 'Homme'].forEach(genre => {
         const data = finalesData.byGenre[genre] || [];
         const badgeColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-ccoBlue';
@@ -1683,15 +1677,50 @@
         if (!data.length) {
           html += `<p class="text-xs text-slate-400 italic px-2">Aucun coureur ${genre.toLowerCase()} classé.</p>`;
         } else if (finalesData.type === 'poursuite') {
-          html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${namesOnly ? '' : '<th class="px-2.5 py-1.5">Écart départ</th><th class="px-2.5 py-1.5">Temps réf.</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
+          html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${mode === 'provisional' ? '' : '<th class="px-2.5 py-1.5">Balises / Écart</th><th class="px-2.5 py-1.5">Temps</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
           data.forEach(r => {
-            html += `<tr><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold">${r.name}</td>${namesOnly ? '' : `<td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${r.gap}</td><td class="px-2.5 py-1.5 font-mono">${r.temps}</td>`}</tr>`;
+            const res = analysisMap ? analysisMap.get(r.name.toUpperCase()) : null;
+            html += `<tr><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold">${r.name}</td>${mode === 'provisional' ? '' : `<td class="px-2.5 py-1.5 font-mono text-ccoBlue font-bold">${res ? `${res.score}/${res.totalBalises} bal.` : r.gap}</td><td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : r.temps}</td>`}</tr>`;
           });
           html += `</tbody></table></div>`;
         } else {
-          html += `<div class="grid grid-cols-1 ${namesOnly ? '' : 'sm:grid-cols-2'} gap-2">`;
-          data.forEach(g => {
-            html += `<div class="border border-slate-200 rounded-xl overflow-hidden"><div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-ccoDark">${g.label}</div><ul class="divide-y divide-slate-100 text-xs">${g.runners.map((n, i) => `<li class="px-3 py-1.5 flex items-center gap-2"><span class="font-bold text-slate-400">${i + 1}.</span><span class="font-semibold">${n}</span></li>`).join('')}</ul></div>`;
+          // Liste complète des coureurs du genre pour les listes déroulantes
+          const allGenreRunners = [];
+          data.forEach(g => g.runners.forEach(n => { if (!allGenreRunners.includes(n)) allGenreRunners.push(n); }));
+
+          html += `<div class="grid grid-cols-1 ${mode === 'provisional' ? '' : 'sm:grid-cols-2'} gap-2">`;
+          data.forEach((g, gIdx) => {
+            html += `<div class="border border-slate-200 rounded-xl overflow-hidden"><div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-ccoDark">${g.label}</div><ul class="divide-y divide-slate-100 text-xs">`;
+            g.runners.forEach((n, rIdx) => {
+              const res = analysisMap ? analysisMap.get(n.toUpperCase()) : null;
+              if (mode === 'analysis') {
+                html += `<li class="px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-bold text-slate-400">${rIdx + 1}.</span>
+                    <span class="font-semibold truncate">${n}</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xs font-black text-ccoBlue">${res ? `${res.score}/${res.totalBalises} bal.` : '—'}</span>
+                    <span class="ml-2 text-[11px] font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : 'En attente'}</span>
+                  </div>
+                </li>`;
+              } else {
+                const safeGenre = genre.replace(/'/g, "\\'");
+                const selectHtml = isEditable
+                  ? `<select onchange="swapFinaleRunner('${safeGenre}', ${gIdx}, ${rIdx}, this.value)" class="max-w-[140px] px-1.5 py-0.5 rounded border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 focus:ring-1 focus:ring-ccoOrange outline-none">
+                      ${allGenreRunners.map(cand => `<option value="${cand.replace(/"/g, '&quot;')}" ${cand === n ? 'selected' : ''}>${cand}</option>`).join('')}
+                    </select>`
+                  : '';
+                html += `<li class="px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-bold text-slate-400">${rIdx + 1}.</span>
+                    <span class="font-semibold truncate">${n}</span>
+                  </div>
+                  ${selectHtml}
+                </li>`;
+              }
+            });
+            html += `</ul></div>`;
           });
           html += `</div>`;
         }
@@ -1707,7 +1736,7 @@
         ? `Mode actif : ${labels[org.finalesType || 'group4']} (${org.courses.length} course(s) source)`
         : 'Option désactivée pour cette organisation.';
       document.getElementById('admin-finales-preview').innerHTML = org.hasFinales
-        ? renderFinalesHtml(org.finalesData, false)
+        ? renderFinalesHtml(org.finalesData, 'full')
         : `<p class="text-xs text-slate-500 italic">Cochez « Activer Finales de Classement » ci-dessus pour utiliser ce module.</p>`;
     }
 
@@ -2077,7 +2106,13 @@
       if (isFinalesMode) {
         const container = document.getElementById('live-finales-view');
         container.innerHTML = org.hasFinales
-          ? `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">${renderFinalesHtml(org.finalesData, false)}</div>`
+          ? `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-ccoDark">🎯 Analyse des résultats — Finales de classement (codes 501-599)</h3>
+                <span class="text-xs font-bold text-slate-500">Balises validées & temps de course</span>
+              </div>
+              ${renderFinalesHtml(org.finalesData, 'analysis')}
+            </div>`
           : `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center text-sm text-slate-500">Cette organisation ne comporte pas de finales de classement.</div>`;
         return;
       }
@@ -2093,7 +2128,7 @@
       if (org.hasFinales) {
         const labels = { group4: 'Groupes de 4', group8: 'Groupes de 8', poursuite: 'Poursuite' };
         document.getElementById('live-finales-type-badge').textContent = labels[org.finalesType || 'group4'];
-        document.getElementById('live-provisional-finales').innerHTML = renderFinalesHtml(org.finalesData, true);
+        document.getElementById('live-provisional-finales').innerHTML = renderFinalesHtml(org.finalesData, 'provisional');
       }
     }
 
