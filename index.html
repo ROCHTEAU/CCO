@@ -777,6 +777,7 @@
     let pendingUncheckDossard = null;
     let chronoSelectedKey = null;
     let pendingFinaleEdit = null;
+    let inscriptionsPollTimer = null;
 
     function createDefaultOrg() {
       return {
@@ -873,7 +874,12 @@
         renderAdminCourseConfig();
         generateQRCode();
       }
-      if (sub === 'inscriptions') renderAdminInscriptions();
+      if (sub === 'inscriptions') {
+        renderAdminInscriptions();
+        startInscriptionsPolling();
+      } else {
+        stopInscriptionsPolling();
+      }
       if (sub === 'orga') {
         autoComputeFinalesIfPossible();
         renderAdminFinalesPreview();
@@ -881,17 +887,21 @@
       if (sub === 'settings') renderAdminSettings();
     }
 
-    // ==================== VERROUS MOTS DE PASSE ====================
-    function unlockAdmin(e) {
-      e.preventDefault();
-      if (document.getElementById('admin-pass-input').value === state.adminPass) {
-        adminUnlocked = true;
-        document.getElementById('admin-lock').classList.add('hidden');
-        document.getElementById('admin-content').classList.remove('hidden');
-        document.getElementById('admin-pass-error').classList.add('hidden');
-        renderAdminAll();
-      } else {
-        document.getElementById('admin-pass-error').classList.remove('hidden');
+    function startInscriptionsPolling() {
+      stopInscriptionsPolling();
+      if (!state.gsheetUrl) return;
+      syncFromGoogleSheet(true);
+      inscriptionsPollTimer = setInterval(() => {
+        if (adminUnlocked && !document.getElementById('admin-sub-inscriptions').classList.contains('hidden')) {
+          syncFromGoogleSheet(true);
+        }
+      }, 10000);
+    }
+
+    function stopInscriptionsPolling() {
+      if (inscriptionsPollTimer) {
+        clearInterval(inscriptionsPollTimer);
+        inscriptionsPollTimer = null;
       }
     }
     function lockAdmin() {
@@ -1445,7 +1455,8 @@
       const params = new URLSearchParams();
       params.set('orgId', org.id);
       if (state.gsheetUrl) params.set('gsheet', state.gsheetUrl);
-      const url = `${window.location.href.split('#')[0].split('?')[0]}?${params.toString()}#inscription`;
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const url = `${baseUrl}?${params.toString()}#inscription`;
       document.getElementById('qrcode-url-input').value = url;
       box.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
@@ -2000,22 +2011,75 @@
         showToast('Renseignez d’abord l’URL Google Apps Script.', 'warning');
         return;
       }
+      const org = getActiveOrg();
+      const payload = {
+        action: 'syncAll',
+        orgId: org.id,
+        payload: {
+          balises: (org.courses && org.courses[0] && org.courses[0].balises) ? org.courses[0].balises : [],
+          inscrits: org.inscrits || []
+        }
+      };
+
       try {
-        const org = getActiveOrg();
-        await fetch(state.gsheetUrl, {
+        const resp = await fetch(state.gsheetUrl, {
           method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'syncAll',
-            orgId: org.id,
-            payload: { balises: org.courses[0].balises, inscrits: org.inscrits }
-          })
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
-        showToast('Synchronisation envoyée à Google Sheets !', 'success');
-      } catch {
-        showToast('Erreur de synchronisation.', 'error');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        if (data && data.status === 'ok') {
+          saveState();
+          generateQRCode();
+          renderAdminSettings();
+          showToast('Synchronisation Google Sheets réussie !', 'success');
+          return;
+        }
+        throw new Error(data && data.message ? data.message : 'Réponse inattendue');
+      } catch (err) {
+        // Fallback no-cors (si le navigateur bloque la lecture de réponse Apps Script)
+        try {
+          await fetch(state.gsheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          saveState();
+          generateQRCode();
+          renderAdminSettings();
+          showToast('Données envoyées à Google Sheets (vérifiez l’onglet Inscrits).', 'warning');
+        } catch (err2) {
+          showToast('Échec de synchronisation Google Sheets : vérifiez l’URL /exec et l’accès "Tout le monde".', 'error');
+        }
       }
+    }
+
+    function saveGoogleSheetUrl() {
+      const inp = document.getElementById('gsheet-url-input');
+      if (!inp) return;
+      const url = inp.value.trim();
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(url)) {
+        showToast('L’URL doit être une URL de déploiement Google Apps Script se terminant par /exec.', 'warning');
+      }
+      state.gsheetUrl = url;
+      saveState();
+      generateQRCode();
+      renderAdminSettings();
+      showToast(url ? 'URL Google Sheets enregistrée !' : 'URL Google Sheets effacée.', 'success');
+      if (url) {
+        syncFromGoogleSheet(true);
+      }
+    }
+
+    function renderAdminSettings() {
+      const urlInput = document.getElementById('gsheet-url-input');
+      if (urlInput) urlInput.value = state.gsheetUrl || '';
+      const adminPassInput = document.getElementById('setting-admin-pass');
+      if (adminPassInput) adminPassInput.value = state.adminPass || 'admin123';
+      const chronoPassInput = document.getElementById('setting-chrono-pass');
+      if (chronoPassInput) chronoPassInput.value = state.chronoPass || 'chrono123';
     }
 
     function savePasswords() {
@@ -2188,6 +2252,7 @@
       };
 
       if (state.gsheetUrl) {
+        let synced = false;
         try {
           const resp = await fetch(state.gsheetUrl, {
             method: 'POST',
@@ -2209,15 +2274,30 @@
             dossard = Number(data.dossard);
             newInscrit.dossard = dossard;
             if (data.dateInscription) newInscrit.dateInscription = data.dateInscription;
+            synced = true;
           }
         } catch (netErr) {
-          // Fallback no-cors si redirection Apps Script bloquée en lecture
-          await fetch(state.gsheetUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'register', orgId: org.id, minDossard, inscrit: newInscrit })
-          });
+          // Secours GET (contourne les blocages CORS sur certains mobiles)
+          try {
+            const sep = state.gsheetUrl.includes('?') ? '&' : '?';
+            const getUrl = `${state.gsheetUrl}${sep}action=register&orgId=${encodeURIComponent(org.id)}&nom=${encodeURIComponent(nom)}&prenom=${encodeURIComponent(prenom)}&genre=${encodeURIComponent(genre)}&tel=${encodeURIComponent(tel)}&minDossard=${encodeURIComponent(minDossard)}`;
+            const r2 = await fetch(getUrl);
+            const d2 = await r2.json();
+            if (d2 && d2.status === 'duplicate') {
+              err.textContent = 'Personne déjà inscrite';
+              err.classList.remove('hidden');
+              return;
+            }
+            if (d2 && d2.status === 'ok' && d2.dossard) {
+              dossard = Number(d2.dossard);
+              newInscrit.dossard = dossard;
+              if (d2.dateInscription) newInscrit.dateInscription = d2.dateInscription;
+              synced = true;
+            }
+          } catch (_) {}
+        }
+        if (!synced) {
+          showToast('Inscription enregistrée localement (vérifiez le partage "Tout le monde" du script Google).', 'warning');
         }
       }
 
@@ -2296,7 +2376,10 @@
       const params = new URLSearchParams(window.location.search);
       const qOrgId = params.get('orgId');
       const qGsheet = params.get('gsheet');
-      if (qGsheet) state.gsheetUrl = qGsheet;
+      if (qGsheet) {
+        state.gsheetUrl = decodeURIComponent(qGsheet);
+        saveState();
+      }
       if (qOrgId && state.organizations.some(o => o.id === qOrgId)) {
         state.activeOrgId = qOrgId;
       }
