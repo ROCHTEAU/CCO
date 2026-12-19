@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CCO — Chronométrages Courses d'Orientations</title>
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Cpolygon points='32,10 52,32 32,54 12,32' fill='none' stroke='%23f97316' stroke-width='4'/%3E%3Cpolygon points='32,18 41,32 32,46 23,32' fill='%23f97316'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%230b1220'/%3E%3C/svg%3E" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='22' fill='none' stroke='%230a0f1c' stroke-width='5'/%3E%3Cpath d='M16 50 L48 18 L52 40 Z' fill='%23ff6600'/%3E%3Cline x1='20' y1='46' x2='44' y2='22' stroke='%230a0f1c' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='32,34 45,21 37,35' fill='%23ff6600'/%3E%3Cpolygon points='32,34 19,47 27,33' fill='%230057b8'/%3E%3Ccircle cx='32' cy='34' r='3.5' fill='%23ffffff' stroke='%230a0f1c' stroke-width='2'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -15,21 +15,21 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            ccoDark: '#0b1220',
+            ccoDark: '#0a0f1c',
             ccoSlate: '#1e293b',
-            ccoOrange: '#f97316',
-            ccoOrangeHover: '#ea580c',
-            ccoBlue: '#0284c7',
-            ccoBlueDark: '#0369a1'
+            ccoOrange: '#ff6600',
+            ccoOrangeHover: '#e65c00',
+            ccoBlue: '#0057b8',
+            ccoBlueDark: '#004494'
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .tab-active { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff !important; box-shadow: 0 4px 14px -2px rgba(249, 115, 22, 0.45); }
-    .glass-header { background: rgba(11, 18, 32, 0.96); backdrop-filter: blur(12px); }
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f4f7fb; color: #0a0f1c; }
+    .tab-active { background: linear-gradient(135deg, #ff6600 0%, #e65c00 100%); color: #ffffff !important; box-shadow: 0 4px 14px -2px rgba(255, 102, 0, 0.45); }
+    .glass-header { background: rgba(10, 15, 28, 0.97); backdrop-filter: blur(12px); }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -47,21 +47,36 @@
   <header class="glass-header text-white sticky top-0 z-40 border-b border-slate-800 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shadow-lg shrink-0">
-          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo CCO">
-            <rect x="4" y="4" width="56" height="56" rx="14" fill="#0b1220" stroke="#334155" stroke-width="2" />
-            <polygon points="32,11 52,32 32,53 12,32" stroke="#f97316" stroke-width="3.5" fill="rgba(249,115,22,0.12)" />
-            <polygon points="32,19 41,32 32,45 23,32" fill="#f97316" />
-            <circle cx="32" cy="32" r="4" fill="#0b1220" />
-            <line x1="32" y1="5" x2="32" y2="11" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+        <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-lg shrink-0 p-1">
+          <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo CCO">
+            <rect x="42" y="4" width="16" height="10" rx="3" fill="#0a0f1c" />
+            <rect x="47" y="13" width="6" height="6" fill="#0a0f1c" />
+            <rect x="20" y="18" width="9" height="6" rx="2" transform="rotate(-40 20 18)" fill="#0a0f1c" />
+            <circle cx="50" cy="54" r="35" fill="#ffffff" stroke="#0a0f1c" stroke-width="6" />
+            <circle cx="50" cy="54" r="31" fill="none" stroke="#0057b8" stroke-width="2" stroke-dasharray="14 6" />
+            <path d="M12 84 L82 14 L87 56 L52 88 Z" fill="#ff6600" opacity="0.96" />
+            <path d="M26 42 C34 34, 42 50, 50 40" stroke="#0057b8" stroke-width="2" fill="none" />
+            <circle cx="34" cy="41" r="2.5" fill="#0057b8" />
+            <circle cx="62" cy="64" r="2.5" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+            <path d="M40 74 L52 68 L62 64 L70 52" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 2" fill="none" />
+            <polygon points="50,54 74,30 56,59" fill="#ff6600" stroke="#0a0f1c" stroke-width="2" />
+            <polygon points="50,54 26,78 44,49" fill="#0057b8" stroke="#0a0f1c" stroke-width="2" />
+            <circle cx="50" cy="54" r="5" fill="#ffffff" stroke="#0a0f1c" stroke-width="2.5" />
+            <text x="45" y="34" font-size="11" font-weight="900" fill="#0a0f1c" font-family="Inter, sans-serif">N</text>
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">CCO</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">Live</span>
+            <h1 class="text-base sm:text-lg font-black tracking-tight leading-none flex items-center">
+              <span>CC</span>
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border-2 border-white ml-0.5 relative">
+                <span class="w-1.5 h-1.5 rounded-full bg-ccoOrange"></span>
+              </span>
+            </h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ccoOrange/20 text-orange-300 border border-ccoOrange/40">Live</span>
           </div>
-          <p class="text-xs text-slate-300 mt-0.5">Chronométrages Courses d'Orientations</p>
+          <p class="text-[11px] font-bold text-white leading-tight mt-0.5">CHRONOMÉTRAGE <span class="text-sky-400">COURSE D'ORIENTATION</span></p>
+          <p class="text-[10px] text-slate-300 tracking-wide">RAID AVENTURE PAYS DE VIE • LE POIRÉ-SUR-VIE</p>
         </div>
       </div>
 
@@ -155,15 +170,24 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100">
               <div class="flex flex-wrap items-center gap-6">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-600">Nombre de courses :</span>
+                  <select id="org-courses-count" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                    <option value="1">1 course</option>
+                    <option value="2">2 courses</option>
+                    <option value="4">4 courses</option>
+                  </select>
+                </div>
                 <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                   <input type="checkbox" id="org-finals-enabled" onchange="toggleFinalsConfigUI()" class="w-4 h-4 accent-ccoOrange rounded" />
                   <span class="text-sm font-bold text-ccoDark">Finales de classement</span>
                 </label>
                 <div id="org-finals-size-wrap" class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-600">Taille des groupes :</span>
+                  <span class="text-xs font-bold text-slate-600">Mode / Taille des groupes :</span>
                   <select id="org-finals-size" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
                     <option value="4">Groupes de 4</option>
                     <option value="8">Groupes de 8</option>
+                    <option value="poursuite">Poursuite</option>
                   </select>
                 </div>
               </div>
@@ -175,37 +199,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 class="text-lg font-extrabold text-ccoDark">Courses de l'organisation</h3>
-                <p class="text-xs text-slate-500">Chaque course possède sa plage de codes balises, sa liste ordonnée et le verrouillage des liaisons entre balises.</p>
+                <p class="text-xs text-slate-500">Sélectionnez une course pour ajuster son nombre de balises (max 100), ses codes et le verrouillage des liaisons.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="admin-course-select" onchange="selectCourse(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50"></select>
-                <button onclick="addCourse()" class="px-3.5 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">+ Ajouter une course</button>
-                <button onclick="deleteCurrentCourse()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Supprimer course</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nom de la course</label>
-                <input type="text" id="course-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Parcours / Catégorie</label>
-                <select id="course-parcours" onchange="applyParcoursPreset()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50">
-                  <option value="Parcours 1 (101-199)">Parcours 1 (101-199)</option>
-                  <option value="Parcours 2 (201-299)">Parcours 2 (201-299)</option>
-                  <option value="Parcours 3 (301-399)">Parcours 3 (301-399)</option>
-                  <option value="Parcours 4 (401-499)">Parcours 4 (401-499)</option>
-                  <option id="course-parcours-finales" value="Finales (501-599)" class="hidden">Finales (501-599)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Code min</label>
-                <input type="number" id="course-range-min" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Code max</label>
-                <input type="number" id="course-range-max" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
 
@@ -217,7 +214,10 @@
                   <option value="">Charger un parcours enregistré...</option>
                 </select>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="course-balises-count" class="text-xs font-bold text-slate-600">Nb balises (max 100) :</label>
+                <input type="number" id="course-balises-count" min="1" max="100" value="10" class="w-20 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center" />
+                <button type="button" onclick="applyCourseBalisesCount()" class="px-3.5 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">Appliquer</button>
                 <input type="number" id="new-balise-code" placeholder="Code balise (ex: 101)" class="w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
                 <button onclick="addBalise()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">+ Balise</button>
               </div>
@@ -842,6 +842,11 @@
       document.getElementById('org-date').value = org.date || '';
       document.getElementById('org-location').value = org.location || '';
       document.getElementById('org-club').value = org.club || '';
+      const countEl = document.getElementById('org-courses-count');
+      if (countEl) {
+        const len = org.courses.length;
+        countEl.value = [1, 2, 4].includes(len) ? String(len) : '2';
+      }
       document.getElementById('org-finals-enabled').checked = Boolean(org.finalsEnabled);
       document.getElementById('org-finals-size').value = String(org.finalsGroupSize || 4);
       toggleFinalsConfigUI();
@@ -850,10 +855,16 @@
       courseSelect.innerHTML = org.courses.map(c => `<option value="${c.id}" ${c.id === org.activeCourseId ? 'selected' : ''}>${c.name} — ${c.parcours}</option>`).join('');
       const course = org.courses.find(c => c.id === org.activeCourseId) || org.courses[0];
       if (course) {
-        document.getElementById('course-name').value = course.name;
-        document.getElementById('course-parcours').value = course.parcours;
-        document.getElementById('course-range-min').value = course.rangeMin;
-        document.getElementById('course-range-max').value = course.rangeMax;
+        const nameEl = document.getElementById('course-name');
+        const parcoursEl = document.getElementById('course-parcours');
+        const minEl = document.getElementById('course-range-min');
+        const maxEl = document.getElementById('course-range-max');
+        if (nameEl) nameEl.value = course.name;
+        if (parcoursEl) parcoursEl.value = course.parcours;
+        if (minEl) minEl.value = course.rangeMin;
+        if (maxEl) maxEl.value = course.rangeMax;
+        const countInput = document.getElementById('course-balises-count');
+        if (countInput) countInput.value = course.balises.length;
         renderBalisesList(course);
       }
 
@@ -923,11 +934,64 @@
       org.location = document.getElementById('org-location').value.trim();
       org.club = document.getElementById('org-club').value.trim();
       org.finalsEnabled = document.getElementById('org-finals-enabled').checked;
-      org.finalsGroupSize = Number(document.getElementById('org-finals-size').value) || 4;
+      const fSizeVal = document.getElementById('org-finals-size').value;
+      org.finalsGroupSize = fSizeVal === 'poursuite' ? 'poursuite' : (Number(fSizeVal) || 4);
+
+      const desiredCount = Number(document.getElementById('org-courses-count')?.value || org.courses.length);
+      if (desiredCount !== org.courses.length && [1, 2, 4].includes(desiredCount)) {
+        if (desiredCount < org.courses.length) {
+          org.courses = org.courses.slice(0, desiredCount);
+        } else {
+          while (org.courses.length < desiredCount) {
+            const idx = org.courses.length + 1;
+            const min = idx * 100 + 1;
+            org.courses.push({
+              id: 'course-' + Date.now() + '-' + idx,
+              name: `Course ${idx}`,
+              parcours: `Parcours ${idx} (${min}-${min + 98})`,
+              rangeMin: min,
+              rangeMax: min + 98,
+              balises: Array.from({ length: 10 }, (_, i) => ({ num: i + 1, code: String(min + i), lockNext: false }))
+            });
+          }
+        }
+        if (!org.courses.some(c => c.id === org.activeCourseId)) {
+          org.activeCourseId = org.courses[0].id;
+        }
+      }
+
       saveState();
       refreshGlobalUI();
       renderAdminAll();
       showToast('Organisation enregistrée.', 'success');
+    }
+
+    function applyCourseBalisesCount() {
+      const org = getActiveOrg();
+      const course = org.courses.find(c => c.id === org.activeCourseId) || org.courses[0];
+      if (!course) return;
+      let target = Number(document.getElementById('course-balises-count').value || 10);
+      if (isNaN(target) || target < 1) target = 1;
+      if (target > 100) target = 100;
+      document.getElementById('course-balises-count').value = String(target);
+
+      const current = course.balises.length;
+      if (target < current) {
+        course.balises = course.balises.slice(0, target);
+      } else if (target > current) {
+        const lastCode = current > 0 ? Number(course.balises[current - 1].code) : (Number(course.rangeMin) || 101) - 1;
+        for (let i = current; i < target; i++) {
+          course.balises.push({
+            num: i + 1,
+            code: String((isNaN(lastCode) ? 100 + i : lastCode + (i - current + 1))),
+            lockNext: false
+          });
+        }
+      }
+      course.balises.forEach((b, i) => b.num = i + 1);
+      saveState();
+      renderBalisesList(course);
+      showToast(`Nombre de balises ajusté à ${target}.`, 'success');
     }
 
     function selectCourse(courseId) {
@@ -994,25 +1058,20 @@
       showToast('Course enregistrée.', 'success');
     }
 
-    function saveParcoursToLibrary() {
+    function validateCourse() {
       const org = getActiveOrg();
       const course = org.courses.find(c => c.id === org.activeCourseId) || org.courses[0];
       if (!course) return;
-      state.savedParcours.push({
-        id: 'parcours-' + Date.now(),
-        label: `${course.name} — ${course.parcours}`,
-        parcours: course.parcours,
-        rangeMin: course.rangeMin,
-        rangeMax: course.rangeMax,
-        balises: JSON.parse(JSON.stringify(course.balises))
-      });
+      course.validated = true;
       saveState();
-      renderSavedParcoursSelect();
-      showToast('Parcours sauvegardé dans la bibliothèque.', 'success');
+      refreshGlobalUI();
+      renderAdminAll();
+      showToast(`Course "${course.name}" validée (${course.balises.length} balises).`, 'success');
     }
 
     function renderSavedParcoursSelect() {
       const sel = document.getElementById('saved-parcours-select');
+      if (!sel) return;
       sel.innerHTML = '<option value="">Charger un parcours enregistré...</option>' +
         state.savedParcours.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
     }
@@ -1039,16 +1098,29 @@
           ? `<button type="button" onclick="toggleBaliseLock(${i})" title="${b.lockNext ? 'Liaison verrouillée (cliquer pour ouvrir)' : 'Liaison libre (cliquer pour verrouiller)'}" class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-bold transition ${b.lockNext ? 'bg-amber-100 border-amber-400 text-amber-800' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'}">${b.lockNext ? '🔒' : '🔓'}</button>`
           : '';
         return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 min-w-[118px]">
-            <div>
-              <div class="text-[10px] font-bold text-slate-400">Balise #${i + 1}</div>
-              <div class="text-sm font-black text-ccoDark">${b.code}</div>
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 min-w-[138px]">
+            <div class="w-full">
+              <div class="text-[10px] font-bold text-slate-400 mb-0.5">Balise #${i + 1}</div>
+              <input type="text" value="${b.code}" onchange="updateBaliseCode(${i}, this.value)"
+                aria-label="Code de la balise ${i + 1}"
+                class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-sm font-black text-ccoDark focus:ring-2 focus:ring-ccoOrange focus:border-ccoOrange outline-none" />
             </div>
-            <button type="button" onclick="removeBalise(${i})" class="text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">✕</button>
+            <button type="button" onclick="removeBalise(${i})" class="text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold self-start">✕</button>
           </div>
           ${lockBtn}
         `;
       }).join('');
+    }
+
+    function updateBaliseCode(index, newCode) {
+      const code = String(newCode || '').trim();
+      const org = getActiveOrg();
+      const course = org.courses.find(c => c.id === org.activeCourseId) || org.courses[0];
+      if (!course || !course.balises[index] || !code) return;
+      course.balises[index].code = code;
+      saveState();
+      renderBalisesList(course);
+      showToast(`Balise #${index + 1} modifiée → ${code}`, 'success');
     }
 
     function toggleBaliseLock(index) {
@@ -1079,6 +1151,30 @@
       course.balises.forEach((b, i) => b.num = i + 1);
       saveState();
       renderBalisesList(course);
+    }
+
+    function applyCourseBalisesCount() {
+      const org = getActiveOrg();
+      const course = org.courses.find(c => c.id === org.activeCourseId) || org.courses[0];
+      if (!course) return;
+      const input = document.getElementById('course-balises-count');
+      const target = Math.max(1, Math.min(100, Number(input.value) || 1));
+      input.value = String(target);
+
+      const startCode = Number(course.rangeMin) || 101;
+      if (target > course.balises.length) {
+        for (let i = course.balises.length; i < target; i++) {
+          const lastCode = i > 0 ? Number(course.balises[i - 1].code) : startCode - 1;
+          const nextCode = Number.isFinite(lastCode) ? lastCode + 1 : startCode + i;
+          course.balises.push({ num: i + 1, code: String(nextCode), lockNext: false });
+        }
+      } else if (target < course.balises.length) {
+        course.balises = course.balises.slice(0, target);
+      }
+      course.balises.forEach((b, i) => { b.num = i + 1; });
+      saveState();
+      renderBalisesList(course);
+      showToast(`Nombre de balises ajusté à ${target}.`, 'success');
     }
 
     /* ---------------- INSCRIPTIONS ADMIN ---------------- */
@@ -1591,7 +1687,8 @@
 
     function computeFinalesData() {
       const org = getActiveOrg();
-      const groupSize = Number(org.finalsGroupSize || 4);
+      const isPoursuite = org.finalsGroupSize === 'poursuite';
+      const groupSize = isPoursuite ? 4 : Number(org.finalsGroupSize || 4);
       const waveSize = groupSize === 8 ? 4 : 2;
       const allRunners = parseSimeTxt(state.rawTxt);
       const courseRunners = allRunners.filter(r => !isFinalsMajorityRunner(r));
@@ -1731,8 +1828,8 @@
       const course = org.courses.find(c => c.id === activeLiveCourseId) || org.courses[0];
       const showFinalsResults = document.getElementById('live-show-finals-results').checked;
       document.getElementById('live-finals-toggle-wrap').classList.toggle('hidden', !org.finalsEnabled);
-      document.getElementById('live-finals-size-badge').textContent = `GROUPES DE ${org.finalsGroupSize || 4}`;
-      document.getElementById('live-finals-header-title').textContent = showFinalsResults ? '🏅 Finales — Analyse Résultats' : '⚡ Finales Provisoires';
+      document.getElementById('live-finals-size-badge').textContent = org.finalsGroupSize === 'poursuite' ? 'POURSUITE' : `GROUPES DE ${org.finalsGroupSize || 4}`;
+      document.getElementById('live-finals-header-title').textContent = showFinalsResults ? '🏅 Finales — Analyse Résultats' : (org.finalsGroupSize === 'poursuite' ? '⚡ Finales — Poursuite' : '⚡ Finales Provisoires');
 
       const runners = parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r));
       const ranked = runners.map(r => ({ ...r, ev: evaluateRunnerOnCourse(r, course) }))
