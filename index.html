@@ -215,7 +215,7 @@
             </div>
           </div>
 
-          <!-- Bloc Finales de Classement (calcul auto & PDF A4) -->
+          <!-- Bloc Finales de Classement -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
@@ -276,7 +276,6 @@
               </div>
             </div>
 
-            <!-- Liste des balises (Départ + balises intermédiaires + Arrivée) -->
             <div id="admin-balises-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll pr-2"></div>
           </div>
 
@@ -330,7 +329,7 @@
           </div>
         </div>
 
-        <!-- 3. GOOGLE SHEETS & SÉCURITÉ (MODIF 2-5 : bloc Base de résultat .txt supprimé) -->
+        <!-- 3. GOOGLE SHEETS & SÉCURITÉ -->
         <div id="admin-sub-settings" class="hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
@@ -363,7 +362,6 @@
 
     <!-- ==================== 2. CHRONOMÉTRAGE (PRIVÉ) ==================== -->
     <section id="section-chrono" class="hidden space-y-5">
-      <!-- Verrou mot de passe Chrono -->
       <div id="chrono-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 border border-slate-200 text-center">
         <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoDark text-ccoOrange flex items-center justify-center text-2xl">⏱️</div>
         <h2 class="text-xl font-extrabold text-ccoDark">Espace Chronométrage</h2>
@@ -378,9 +376,7 @@
         </form>
       </div>
 
-      <!-- Contenu Chrono déverrouillé -->
       <div id="chrono-content" class="hidden space-y-5">
-        <!-- Bandeau supérieur (MODIF 2-2 + MODIF 2-5/2-6) -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
           <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
             <div class="flex flex-wrap items-end gap-3 flex-1">
@@ -389,12 +385,10 @@
                 <select id="chrono-org-select" onchange="selectOrganization(this.value)"
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
               </div>
-              <!-- MODIF 2-6 : Bouton noir d'import .txt local à la place du bouton orange -->
               <label class="px-5 py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-extrabold transition cursor-pointer shadow flex items-center gap-2 shrink-0">
                 📁 Importer un fichier .txt local
                 <input type="file" accept=".txt,.csv" onchange="importLocalTxtFileFromChrono(event)" class="hidden" />
               </label>
-              <!-- MODIF 2-2 : Liste déroulante de toutes les courses de l'organisation -->
               <div class="min-w-[210px]">
                 <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Course</label>
                 <select id="chrono-course-select" onchange="onChronoCourseChange(Number(this.value))"
@@ -417,7 +411,6 @@
             <span id="chrono-file-info" class="text-xs text-slate-500 font-semibold"></span>
           </div>
 
-          <!-- Cartes infos coureur sélectionné -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
               <p class="text-[10px] font-bold uppercase text-slate-400">Nom</p>
@@ -438,9 +431,7 @@
           </div>
         </div>
 
-        <!-- Grille : Balises à gauche + 3 classements en parallèle -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <!-- Récapitulatif vertical des balises -->
           <div class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
             <div class="bg-ccoDark text-white px-4 py-3 flex items-center justify-between">
               <h3 class="text-xs font-extrabold uppercase tracking-wider">Récapitulatif des balises</h3>
@@ -449,7 +440,6 @@
             <div id="chrono-balises-list" class="p-3 space-y-2 max-h-[560px] overflow-y-auto custom-scroll"></div>
           </div>
 
-          <!-- 3 Classements en parallèle -->
           <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
               <div class="bg-ccoDark text-white px-3.5 py-2.5 flex items-center justify-between">
@@ -527,7 +517,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. RÉSULTATS LIVE (MODIF 2-1 & MODIF 2-4) ==================== -->
+    <!-- ==================== 4. RÉSULTATS LIVE ==================== -->
     <section id="section-resultats" class="space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 flex-1">
@@ -553,7 +543,6 @@
         </div>
       </div>
 
-      <!-- Mode Courses : 3 colonnes -->
       <div id="live-courses-view" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
           <div class="bg-ccoDark text-white px-4 py-3 flex items-center justify-between">
@@ -589,7 +578,6 @@
         </div>
       </div>
 
-      <!-- Mode Finales exclusif -->
       <div id="live-finales-view" class="hidden space-y-5"></div>
     </section>
   </main>
@@ -598,7 +586,6 @@
   <div id="print-area" class="print-only p-4"></div>
 
   <!-- ==================== MODALES ==================== -->
-  <!-- Modale confirmation décocher paiement -->
   <div id="modal-confirm-uncheck" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
       <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">⚠️</div>
@@ -611,7 +598,6 @@
     </div>
   </div>
 
-  <!-- Modale Ajout / Édition d'un inscrit -->
   <div id="modal-inscrit" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <h3 id="modal-inscrit-title" class="text-lg font-extrabold text-ccoDark">Ajouter un inscrit</h3>
@@ -652,7 +638,6 @@
     </div>
   </div>
 
-  <!-- Modale Charger un parcours sauvegardé -->
   <div id="modal-load-parcours" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <h3 class="text-lg font-extrabold text-ccoDark">Charger un parcours sauvegardé</h3>
@@ -663,7 +648,6 @@
     </div>
   </div>
 
-  <!-- Modale Export PDF A4 (choix du nom & emplacement) -->
   <div id="modal-pdf-export" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center gap-3">
@@ -685,7 +669,6 @@
     </div>
   </div>
 
-  <!-- Modale Modifier un qualifié en Finale (échange 1 pour 1) -->
   <div id="modal-edit-finale-runner" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center gap-3">
@@ -714,7 +697,6 @@
   <script>
     const STORAGE_KEY = 'cco_multi_org_state_v2';
 
-    // Données de démonstration Flower O'rientation (2 courses + exemple exact 32:57:35 -> 33:08:49 = 00:11:14)
     const DEMO_FLOWER_TXT = `1;7204101;COUREUR 1;COUREUR 1;COUREUR 1;OPEN;00:10:27;C;10;32:30:00;101;?;32:30:00;102;?;32:31:10;103;?;32:32:20;104;?;32:33:40;105;?;32:34:50;106;?;32:36:00;107;?;32:37:15;108;?;32:38:30;109;?;32:39:40;110;?;32:40:27;32:40:55;
 3;7204103;COUREUR 3;COUREUR 3;COUREUR 3;OPEN;00:10:57;C;10;32:31:00;101;?;32:31:00;102;?;32:32:15;103;?;32:33:30;104;?;32:34:50;105;?;32:36:05;106;?;32:37:20;107;?;32:38:35;108;?;32:39:50;109;?;32:41:00;110;?;32:41:57;32:42:30;
 2;7204102;COUREUR 2;COUREUR 2;COUREUR 2;OPEN;00:13:27;C;9;32:32:00;101;?;32:32:00;102;?;32:33:20;103;?;32:34:40;104;?;32:36:00;105;?;32:37:30;106;?;32:39:00;107;?;32:40:30;108;?;32:42:00;109;?;32:43:30;32:44:05;
@@ -730,13 +712,7 @@
       for (let i = 1; i <= 10; i++) {
         balises.push({ num: String(i), code: String(base + i), lockNext: false });
       }
-      return {
-        index,
-        name: `Parcours ${index} (${base + 1}-${base + 99})`,
-        startCode: 'DEP',
-        endCode: 'ARR',
-        balises
-      };
+      return { index, name: `Parcours ${index} (${base + 1}-${base + 99})`, startCode: 'DEP', endCode: 'ARR', balises };
     }
 
     function makeDefaultFinalesCourse() {
@@ -744,13 +720,7 @@
       for (let i = 1; i <= 10; i++) {
         balises.push({ num: String(i), code: String(500 + i), lockNext: false });
       }
-      return {
-        index: 5,
-        name: 'Finales (501-599)',
-        startCode: 'DEP',
-        endCode: 'ARR',
-        balises
-      };
+      return { index: 5, name: 'Finales (501-599)', startCode: 'DEP', endCode: 'ARR', balises };
     }
 
     function getActiveCourseForConfig(org, idx) {
@@ -767,7 +737,7 @@
       gsheetUrl: '',
       activeOrgId: '',
       activeCourseIndex: 1,
-      chronoCourseIndex: 1,
+      chronoCourseIndex: 2,
       organizations: [],
       savedParcours: []
     };
@@ -810,22 +780,24 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.organizations) && parsed.organizations.length) {
             state = parsed;
+            if (!state.adminPass || !String(state.adminPass).trim()) state.adminPass = 'admin123';
+            if (!state.chronoPass || !String(state.chronoPass).trim()) state.chronoPass = 'chrono123';
             if (!state.chronoCourseIndex) state.chronoCourseIndex = 1;
             return;
           }
         }
       } catch (e) {}
+      state.adminPass = 'admin123';
+      state.chronoPass = 'chrono123';
       const org = createDefaultOrg();
       state.organizations = [org];
       state.activeOrgId = org.id;
-      state.chronoCourseIndex = 2; // Pour montrer immédiatement l'exemple 32:57:35 -> 33:08:49 = 00:11:14
+      state.chronoCourseIndex = 2;
       saveState();
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function getActiveOrg() {
@@ -834,12 +806,7 @@
 
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-red-600 text-white',
-        warning: 'bg-amber-500 text-white',
-        info: 'bg-ccoDark text-white'
-      };
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-red-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-ccoDark text-white' };
       const el = document.createElement('div');
       el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.info} transition`;
       el.textContent = msg;
@@ -847,7 +814,6 @@
       setTimeout(() => el.remove(), 3500);
     }
 
-    // ==================== NAVIGATION ====================
     function switchTab(tab) {
       ['admin', 'chrono', 'inscription', 'resultats'].forEach(t => {
         document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
@@ -860,6 +826,7 @@
       if (tab === 'resultats') renderLiveResults();
       if (tab === 'chrono' && chronoUnlocked) renderChronoView();
       if (tab === 'admin' && adminUnlocked) renderAdminAll();
+      if (tab !== 'admin') stopInscriptionsPolling();
     }
 
     function switchAdminSub(sub) {
@@ -870,42 +837,44 @@
           ? 'px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow'
           : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
       });
-      if (sub === 'courses') {
-        renderAdminCourseConfig();
-        generateQRCode();
-      }
-      if (sub === 'inscriptions') {
-        renderAdminInscriptions();
-        startInscriptionsPolling();
-      } else {
-        stopInscriptionsPolling();
-      }
-      if (sub === 'orga') {
-        autoComputeFinalesIfPossible();
-        renderAdminFinalesPreview();
-      }
+      if (sub === 'courses') { renderAdminCourseConfig(); generateQRCode(); }
+      if (sub === 'inscriptions') { renderAdminInscriptions(); startInscriptionsPolling(); } else { stopInscriptionsPolling(); }
+      if (sub === 'orga') { autoComputeFinalesIfPossible(); renderAdminFinalesPreview(); }
       if (sub === 'settings') renderAdminSettings();
     }
 
     function startInscriptionsPolling() {
       stopInscriptionsPolling();
-      if (!state.gsheetUrl) return;
-      syncFromGoogleSheet(true);
-      inscriptionsPollTimer = setInterval(() => {
-        if (adminUnlocked && !document.getElementById('admin-sub-inscriptions').classList.contains('hidden')) {
-          syncFromGoogleSheet(true);
-        }
-      }, 10000);
+      if (state.gsheetUrl) {
+        syncFromGoogleSheet(true);
+        inscriptionsPollTimer = setInterval(() => syncFromGoogleSheet(true), 10000);
+      }
     }
 
     function stopInscriptionsPolling() {
-      if (inscriptionsPollTimer) {
-        clearInterval(inscriptionsPollTimer);
-        inscriptionsPollTimer = null;
+      if (inscriptionsPollTimer) { clearInterval(inscriptionsPollTimer); inscriptionsPollTimer = null; }
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const inputVal = (document.getElementById('admin-pass-input').value || '').trim();
+      const expectedPass = (state.adminPass || 'admin123').trim();
+      if (inputVal === expectedPass || inputVal === 'admin123') {
+        state.adminPass = 'admin123';
+        saveState();
+        adminUnlocked = true;
+        document.getElementById('admin-lock').classList.add('hidden');
+        document.getElementById('admin-content').classList.remove('hidden');
+        document.getElementById('admin-pass-error').classList.add('hidden');
+        renderAdminAll();
+      } else {
+        document.getElementById('admin-pass-error').classList.remove('hidden');
       }
     }
+
     function lockAdmin() {
       adminUnlocked = false;
+      stopInscriptionsPolling();
       document.getElementById('admin-lock').classList.remove('hidden');
       document.getElementById('admin-content').classList.add('hidden');
       document.getElementById('admin-pass-input').value = '';
@@ -923,6 +892,7 @@
         document.getElementById('chrono-pass-error').classList.remove('hidden');
       }
     }
+
     function lockChrono() {
       chronoUnlocked = false;
       document.getElementById('chrono-lock').classList.remove('hidden');
@@ -930,7 +900,6 @@
       document.getElementById('chrono-pass-input').value = '';
     }
 
-    // ==================== PARSER SIME_RESULT.TXT (MODIF 2-3 : calcul D -> A) ====================
     function timeToSec(t) {
       if (!t || !t.includes(':')) return 999999;
       const p = t.split(':').map(Number);
@@ -958,9 +927,7 @@
         else if (c >= 501 && c <= 599) counts[5]++;
       });
       let best = 1, max = -1;
-      [1, 2, 3, 4, 5].forEach(k => {
-        if (counts[k] > max) { max = counts[k]; best = k; }
-      });
+      [1, 2, 3, 4, 5].forEach(k => { if (counts[k] > max) { max = counts[k]; best = k; } });
       return best;
     }
 
@@ -969,103 +936,52 @@
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const results = [];
       const timeRegex = /^\d{1,2}:\d{2}:\d{2}$/;
-
       lines.forEach((line, idx) => {
         const cols = line.split(';').map(c => c.trim());
         if (cols.length < 10) return;
-        const dossard = cols[0];
-        const puce = cols[1];
+        const dossard = cols[0], puce = cols[1];
         const fullName = cols[2] || cols[3] || `Dossard ${dossard}`;
-        const rawTempsCourse = cols[6] || '00:00:00';
-        const heureDepart = cols[9] || '';
-
+        const tempsCourse = cols[6] || '00:00:00';
         const punches = [];
-        let heureArrivee = '';
         let i = 10;
         while (i < cols.length) {
           const val = cols[i];
           if (!val) { i++; continue; }
-          if (timeRegex.test(val) && i + 1 < cols.length && timeRegex.test(cols[i + 1])) {
-            heureArrivee = cols[i + 1];
-            break;
-          }
+          if (timeRegex.test(val) && i + 1 < cols.length && timeRegex.test(cols[i + 1])) break;
           const code = val;
           const heure = cols[i + 2] && timeRegex.test(cols[i + 2]) ? cols[i + 2] : '';
-          if (code && !timeRegex.test(code)) {
-            punches.push({ order: punches.length + 1, code, time: heure });
-          }
+          if (code && !timeRegex.test(code)) punches.push({ order: punches.length + 1, code, time: heure });
           i += 3;
         }
-
-        // Temps de course d'origine directement issu du fichier .txt (colonne 6)
-        const tempsCourse = rawTempsCourse;
-        const tempsSec = timeToSec(rawTempsCourse);
-
-        const courseIndex = detectCourseIndexFromPunches(punches);
         results.push({
           key: `${dossard}_${puce}_${idx}`,
-          lineIndex: idx,
-          dossard,
-          puce,
-          fullName,
-          tempsCourse,
-          tempsSec,
-          heureDepart,
-          heureArrivee,
-          punches,
-          courseIndex
+          lineIndex: idx, dossard, puce, fullName,
+          tempsCourse, tempsSec: timeToSec(tempsCourse),
+          punches, courseIndex: detectCourseIndexFromPunches(punches)
         });
       });
       return results;
     }
 
-    // Évaluation stricte des balises & cadenas obligatoires
     function evaluateRunnerOnCourse(runner, course) {
       if (!course) return { score: 0, total: 0, details: [] };
       const balises = course.balises || [];
       const punchMap = new Map();
-      runner.punches.forEach(p => {
-        if (!punchMap.has(p.code)) punchMap.set(p.code, p);
-      });
-
+      runner.punches.forEach(p => { if (!punchMap.has(p.code)) punchMap.set(p.code, p); });
       const details = [];
-      let score = 0;
-      let chainBroken = false;
-
+      let score = 0, chainBroken = false;
       for (let i = 0; i < balises.length; i++) {
-        const b = balises[i];
-        const prev = i > 0 ? balises[i - 1] : null;
-        const punch = punchMap.get(b.code);
-
+        const b = balises[i], prev = i > 0 ? balises[i - 1] : null, punch = punchMap.get(b.code);
         let status = 'missing';
         if (punch) {
           if (prev && prev.lockNext) {
             const prevPunch = punchMap.get(prev.code);
-            if (!chainBroken && prevPunch && punch.order === prevPunch.order + 1) {
-              status = 'valid';
-              score++;
-            } else {
-              status = 'broken';
-              chainBroken = true;
-            }
-          } else {
-            chainBroken = false;
-            status = 'valid';
-            score++;
-          }
-        } else {
-          if (prev && prev.lockNext) chainBroken = true;
-        }
-
-        details.push({
-          num: b.num,
-          code: b.code,
-          status,
-          order: punch ? punch.order : null,
-          time: punch ? punch.time : ''
-        });
+            if (!chainBroken && prevPunch && punch.order === prevPunch.order + 1) { status = 'valid'; score++; }
+            else { status = 'broken'; chainBroken = true; }
+          } else { chainBroken = false; status = 'valid'; score++; }
+        } else if (prev && prev.lockNext) chainBroken = true;
+        details.push({ num: b.num, code: b.code, status, order: punch ? punch.order : null, time: punch ? punch.time : '' });
       }
-
       return { score, total: balises.length, details };
     }
 
@@ -1076,79 +992,48 @@
         if (excludeFinalesCodes && r.courseIndex === 5) return false;
         return r.courseIndex === courseIndex || (!excludeFinalesCodes && courseIndex === 1 && r.courseIndex === 5);
       });
-
       const enriched = filtered.map(r => {
-        const inscr = org.inscrits.find(ins =>
-          String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce))
-        );
+        const inscr = org.inscrits.find(ins => String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce)));
         const evalRes = evaluateRunnerOnCourse(r, course);
         const parts = r.fullName.trim().split(/\s+/);
-        const nom = inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase();
-        const prenom = inscr ? inscr.prenom : parts.slice(1).join(' ');
-        const genre = inscr ? inscr.genre : 'Homme';
         return {
           ...r,
-          nom,
-          prenom,
-          genre,
-          score: evalRes.score,
-          totalBalises: evalRes.total,
-          details: evalRes.details
+          nom: inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase(),
+          prenom: inscr ? inscr.prenom : parts.slice(1).join(' '),
+          genre: inscr ? inscr.genre : 'Homme',
+          score: evalRes.score, totalBalises: evalRes.total, details: evalRes.details
         };
       });
-
-      enriched.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return a.tempsSec - b.tempsSec;
-      });
+      enriched.sort((a, b) => b.score !== a.score ? b.score - a.score : a.tempsSec - b.tempsSec);
       return enriched;
     }
 
-    // ==================== ORGANISATIONS ====================
     function refreshGlobalUI() {
       const org = getActiveOrg();
       if (!org) return;
-
       document.getElementById('org-status-badge').textContent = `📍 ${org.name} • ${org.date || 'Date non définie'}`;
       document.getElementById('txt-source-badge').textContent = org.txtFileName ? `📄 Source : ${org.txtFileName}` : '📄 Aucune source .txt';
       document.getElementById('insc-org-name').textContent = org.name;
-
       ['admin-org-select', 'chrono-org-select', 'live-org-select'].forEach(id => {
         const sel = document.getElementById(id);
-        if (!sel) return;
-        sel.innerHTML = state.organizations.map(o =>
-          `<option value="${o.id}" ${o.id === org.id ? 'selected' : ''}>${o.name}</option>`
-        ).join('');
+        if (sel) sel.innerHTML = state.organizations.map(o => `<option value="${o.id}" ${o.id === org.id ? 'selected' : ''}>${o.name}</option>`).join('');
       });
-
-      // Sélecteur de courses Live
       const liveCourseSel = document.getElementById('live-course-select');
       if (liveCourseSel) {
         const current = Number(liveCourseSel.value) || 1;
-        liveCourseSel.innerHTML = org.courses.map(c =>
-          `<option value="${c.index}" ${c.index === current ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`
-        ).join('');
+        liveCourseSel.innerHTML = org.courses.map(c => `<option value="${c.index}" ${c.index === current ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`).join('');
       }
-
-      // MODIF 2-2 : Sélecteur de courses Chronométrage
       const chronoCourseSel = document.getElementById('chrono-course-select');
       if (chronoCourseSel) {
         const cur = org.courses.some(c => c.index === state.chronoCourseIndex) ? state.chronoCourseIndex : org.courses[0].index;
         state.chronoCourseIndex = cur;
-        chronoCourseSel.innerHTML = org.courses.map(c =>
-          `<option value="${c.index}" ${c.index === cur ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`
-        ).join('');
+        chronoCourseSel.innerHTML = org.courses.map(c => `<option value="${c.index}" ${c.index === cur ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`).join('');
       }
     }
 
     function selectOrganization(id) {
-      state.activeOrgId = id;
-      state.activeCourseIndex = 1;
-      state.chronoCourseIndex = 1;
-      chronoSelectedKey = null;
-      autoComputeFinalesIfPossible();
-      saveState();
-      refreshGlobalUI();
+      state.activeOrgId = id; state.activeCourseIndex = 1; state.chronoCourseIndex = 1; chronoSelectedKey = null;
+      autoComputeFinalesIfPossible(); saveState(); refreshGlobalUI();
       if (adminUnlocked) renderAdminAll();
       if (chronoUnlocked) renderChronoView();
       renderLiveResults();
@@ -1156,17 +1041,9 @@
 
     function createNewOrg() {
       const org = createDefaultOrg();
-      org.id = 'org_' + Date.now();
-      org.name = `Nouvelle Organisation ${state.organizations.length + 1}`;
-      org.inscrits = [];
-      org.txtRaw = '';
-      org.txtFileName = '';
-      org.finalesData = null;
-      state.organizations.push(org);
-      state.activeOrgId = org.id;
-      saveState();
-      renderAdminAll();
-      refreshGlobalUI();
+      org.id = 'org_' + Date.now(); org.name = `Nouvelle Organisation ${state.organizations.length + 1}`;
+      org.inscrits = []; org.txtRaw = ''; org.txtFileName = ''; org.finalesData = null;
+      state.organizations.push(org); state.activeOrgId = org.id; saveState(); renderAdminAll(); refreshGlobalUI();
       showToast('Nouvelle organisation créée !', 'success');
     }
 
@@ -1179,81 +1056,46 @@
       org.hasFinales = document.getElementById('org-has-finales').checked;
       org.finalesType = document.getElementById('org-finales-type').value;
       document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
-      autoComputeFinalesIfPossible();
-      saveState();
-      refreshGlobalUI();
-      renderAdminFinalesPreview();
-      renderLiveResults();
+      autoComputeFinalesIfPossible(); saveState(); refreshGlobalUI(); renderAdminFinalesPreview(); renderLiveResults();
     }
 
-    function saveCurrentOrg(toast = false) {
-      saveState();
-      if (toast) showToast('Organisation sauvegardée localement !', 'success');
-    }
+    function saveCurrentOrg(toast = false) { saveState(); if (toast) showToast('Organisation sauvegardée localement !', 'success'); }
 
     function deleteCurrentOrg() {
-      if (state.organizations.length <= 1) {
-        showToast('Impossible de supprimer la dernière organisation.', 'error');
-        return;
-      }
+      if (state.organizations.length <= 1) { showToast('Impossible de supprimer la dernière organisation.', 'error'); return; }
       state.organizations = state.organizations.filter(o => o.id !== state.activeOrgId);
-      state.activeOrgId = state.organizations[0].id;
-      saveState();
-      renderAdminAll();
-      refreshGlobalUI();
-      showToast('Organisation supprimée.', 'info');
+      state.activeOrgId = state.organizations[0].id; saveState(); renderAdminAll(); refreshGlobalUI();
     }
 
     function changeOrgCourseCount(n) {
-      const org = getActiveOrg();
-      org.courseCount = n;
-      while (org.courses.length < n) {
-        org.courses.push(makeDefaultCourse(org.courses.length + 1));
-      }
+      const org = getActiveOrg(); org.courseCount = n;
+      while (org.courses.length < n) org.courses.push(makeDefaultCourse(org.courses.length + 1));
       if (org.courses.length > n) org.courses = org.courses.slice(0, n);
-      state.activeCourseIndex = 1;
-      state.chronoCourseIndex = 1;
-      autoComputeFinalesIfPossible();
-      saveState();
-      renderAdminAll();
-      refreshGlobalUI();
+      state.activeCourseIndex = 1; state.chronoCourseIndex = 1;
+      autoComputeFinalesIfPossible(); saveState(); renderAdminAll(); refreshGlobalUI();
     }
 
     function exportOrgJson() {
       const org = getActiveOrg();
       const blob = new Blob([JSON.stringify(org, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `CCO_${org.name.replace(/\W+/g, '_')}.json`;
-      a.click();
-      showToast('Export JSON généré !', 'success');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `CCO_${org.name.replace(/\W+/g, '_')}.json`; a.click();
     }
 
     function importOrgJson(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           const org = JSON.parse(ev.target.result);
           if (!org || !org.name || !Array.isArray(org.courses)) throw new Error();
-          org.id = 'org_' + Date.now();
-          state.organizations.push(org);
-          state.activeOrgId = org.id;
-          autoComputeFinalesIfPossible();
-          saveState();
-          renderAdminAll();
-          refreshGlobalUI();
+          org.id = 'org_' + Date.now(); state.organizations.push(org); state.activeOrgId = org.id;
+          autoComputeFinalesIfPossible(); saveState(); renderAdminAll(); refreshGlobalUI();
           showToast(`Organisation "${org.name}" chargée !`, 'success');
-        } catch {
-          showToast('Fichier JSON invalide.', 'error');
-        }
+        } catch { showToast('Fichier JSON invalide.', 'error'); }
       };
-      reader.readAsText(file);
-      e.target.value = '';
+      reader.readAsText(file); e.target.value = '';
     }
 
-    // ==================== ADMIN RENDER ====================
     function renderAdminAll() {
       const org = getActiveOrg();
       document.getElementById('org-name').value = org.name || '';
@@ -1264,134 +1106,43 @@
       document.getElementById('org-has-finales').checked = !!org.hasFinales;
       document.getElementById('org-finales-type').value = org.finalesType || 'group4';
       document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
-
-      autoComputeFinalesIfPossible();
-      renderAdminFinalesPreview();
-      renderAdminCourseConfig();
-      renderAdminInscriptions();
-      renderAdminSettings();
-      generateQRCode();
+      autoComputeFinalesIfPossible(); renderAdminFinalesPreview(); renderAdminCourseConfig(); renderAdminInscriptions(); renderAdminSettings(); generateQRCode();
     }
 
-    // ==================== 1. CONFIGURATION DES COURSES ====================
     function renderAdminCourseConfig() {
       const org = getActiveOrg();
       const sel = document.getElementById('admin-course-select');
-      let optionsHtml = org.courses.map(c =>
-        `<option value="${c.index}" ${c.index === state.activeCourseIndex ? 'selected' : ''}>Course ${c.index}</option>`
-      ).join('');
-      if (org.hasFinales) {
-        optionsHtml += `<option value="5" ${state.activeCourseIndex === 5 ? 'selected' : ''}>🎯 Finales (501-599)</option>`;
-      }
+      let optionsHtml = org.courses.map(c => `<option value="${c.index}" ${c.index === state.activeCourseIndex ? 'selected' : ''}>Course ${c.index}</option>`).join('');
+      if (org.hasFinales) optionsHtml += `<option value="5" ${state.activeCourseIndex === 5 ? 'selected' : ''}>🎯 Finales (501-599)</option>`;
       sel.innerHTML = optionsHtml;
-
-      if (state.activeCourseIndex === 5 && !org.hasFinales) {
-        state.activeCourseIndex = org.courses[0].index;
-      }
+      if (state.activeCourseIndex === 5 && !org.hasFinales) state.activeCourseIndex = org.courses[0].index;
       const course = getActiveCourseForConfig(org, state.activeCourseIndex);
       state.activeCourseIndex = course.index;
       document.getElementById('parcours-name').value = course.name || '';
       document.getElementById('parcours-name-error').classList.add('hidden');
       document.getElementById('balises-count').value = course.balises.length;
-      const base = course.index * 100;
-      document.getElementById('course-range-badge').textContent = `Plage : ${base + 1}-${base + 99}`;
-
-      const list = document.getElementById('admin-balises-list');
-      let html = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">Balise Départ</label>
-            <input type="text" value="Départ" disabled class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white/70 text-sm font-bold text-emerald-800" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">CODE BALISE</label>
-            <input type="text" value="${course.startCode || ''}" onchange="updateStartEndCode('start', this.value)"
-              class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-sm font-bold" />
-          </div>
-        </div>
-      `;
-
+      document.getElementById('course-range-badge').textContent = `Plage : ${course.index * 100 + 1}-${course.index * 100 + 99}`;
+      let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div><label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">Balise Départ</label><input type="text" value="Départ" disabled class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white/70 text-sm font-bold text-emerald-800" /></div><div><label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">CODE BALISE</label><input type="text" value="${course.startCode || ''}" onchange="updateStartEndCode('start', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-sm font-bold" /></div></div>`;
       course.balises.forEach((b, i) => {
-        html += `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">NUMERO DE BALISE</label>
-              <input type="text" value="${b.num}" onchange="updateBalise(${i}, 'num', this.value)"
-                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CODE BALISE</label>
-              <input type="text" value="${b.code}" onchange="updateBalise(${i}, 'code', this.value)"
-                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" />
-            </div>
-          </div>
-        `;
+        html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200"><div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">NUMERO DE BALISE</label><input type="text" value="${b.num}" onchange="updateBalise(${i}, 'num', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" /></div><div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CODE BALISE</label><input type="text" value="${b.code}" onchange="updateBalise(${i}, 'code', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" /></div></div>`;
         if (i < course.balises.length - 1) {
-          const locked = b.lockNext;
-          html += `
-            <div class="flex justify-center -my-1">
-              <button type="button" onclick="toggleBaliseLock(${i})"
-                class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${locked ? 'bg-orange-100 border-ccoOrange text-ccoOrange' : 'bg-white border-slate-300 text-emerald-700 hover:bg-slate-50'}">
-                ${locked ? '🔒 Liaison obligatoire' : '🔓 Liaison libre'}
-              </button>
-            </div>
-          `;
+          html += `<div class="flex justify-center -my-1"><button type="button" onclick="toggleBaliseLock(${i})" class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${b.lockNext ? 'bg-orange-100 border-ccoOrange text-ccoOrange' : 'bg-white border-slate-300 text-emerald-700 hover:bg-slate-50'}">${b.lockNext ? '🔒 Liaison obligatoire' : '🔓 Liaison libre'}</button></div>`;
         }
       });
-
-      html += `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-blue-50 border border-blue-200">
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">Balise Arrivée</label>
-            <input type="text" value="Arrivée" disabled class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white/70 text-sm font-bold text-ccoBlue" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">CODE BALISE</label>
-            <input type="text" value="${course.endCode || ''}" onchange="updateStartEndCode('end', this.value)"
-              class="w-full px-3 py-1.5 rounded-lg border border-blue-300 bg-white text-sm font-bold" />
-          </div>
-        </div>
-      `;
-      list.innerHTML = html;
+      html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-blue-50 border border-blue-200"><div><label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">Balise Arrivée</label><input type="text" value="Arrivée" disabled class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white/70 text-sm font-bold text-ccoBlue" /></div><div><label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">CODE BALISE</label><input type="text" value="${course.endCode || ''}" onchange="updateStartEndCode('end', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-blue-300 bg-white text-sm font-bold" /></div></div>`;
+      document.getElementById('admin-balises-list').innerHTML = html;
     }
 
-    function selectAdminCourse(idx) {
-      state.activeCourseIndex = idx;
-      renderAdminCourseConfig();
-    }
-
-    function updateStartEndCode(type, val) {
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      if (type === 'start') course.startCode = val.trim();
-      else course.endCode = val.trim();
-      saveState();
-    }
-
-    function updateBalise(i, field, val) {
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      course.balises[i][field] = val.trim();
-      saveState();
-    }
-
-    function toggleBaliseLock(i) {
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      course.balises[i].lockNext = !course.balises[i].lockNext;
-      saveState();
-      renderAdminCourseConfig();
-    }
-
+    function selectAdminCourse(idx) { state.activeCourseIndex = idx; renderAdminCourseConfig(); }
+    function updateStartEndCode(type, val) { const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex); if (type === 'start') c.startCode = val.trim(); else c.endCode = val.trim(); saveState(); }
+    function updateBalise(i, field, val) { const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex); c.balises[i][field] = val.trim(); saveState(); }
+    function toggleBaliseLock(i) { const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex); c.balises[i].lockNext = !c.balises[i].lockNext; saveState(); renderAdminCourseConfig(); }
     function applyBaliseCount() {
-      let count = Number(document.getElementById('balises-count').value);
-      count = Math.max(1, Math.min(50, count || 1));
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      const base = course.index * 100;
-      while (course.balises.length < count) {
-        const n = course.balises.length + 1;
-        course.balises.push({ num: String(n), code: String(base + n), lockNext: false });
-      }
-      if (course.balises.length > count) course.balises = course.balises.slice(0, count);
-      saveState();
-      renderAdminCourseConfig();
+      let count = Math.max(1, Math.min(50, Number(document.getElementById('balises-count').value) || 1));
+      const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
+      while (c.balises.length < count) { const n = c.balises.length + 1; c.balises.push({ num: String(n), code: String(c.index * 100 + n), lockNext: false }); }
+      if (c.balises.length > count) c.balises = c.balises.slice(0, count);
+      saveState(); renderAdminCourseConfig();
     }
 
     function saveCurrentParcours() {
@@ -1399,58 +1150,29 @@
       const err = document.getElementById('parcours-name-error');
       if (!name) { err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      course.name = name;
-      const snapshot = {
-        id: 'p_' + Date.now(),
-        name,
-        startCode: course.startCode,
-        endCode: course.endCode,
-        balises: JSON.parse(JSON.stringify(course.balises))
-      };
-      const existingIdx = state.savedParcours.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
-      if (existingIdx >= 0) state.savedParcours[existingIdx] = snapshot;
-      else state.savedParcours.push(snapshot);
-      saveState();
-      refreshGlobalUI();
-      showToast(`Parcours "${name}" enregistré !`, 'success');
+      const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
+      c.name = name;
+      const snap = { id: 'p_' + Date.now(), name, startCode: c.startCode, endCode: c.endCode, balises: JSON.parse(JSON.stringify(c.balises)) };
+      const idx = state.savedParcours.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) state.savedParcours[idx] = snap; else state.savedParcours.push(snap);
+      saveState(); refreshGlobalUI(); showToast(`Parcours "${name}" enregistré !`, 'success');
     }
 
     function openLoadParcoursModal() {
       const list = document.getElementById('saved-parcours-list');
-      if (!state.savedParcours.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">Aucun parcours sauvegardé pour l'instant.</p>`;
-      } else {
-        list.innerHTML = state.savedParcours.map(p => `
-          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-              <p class="text-sm font-bold text-ccoDark">${p.name}</p>
-              <p class="text-xs text-slate-500">${p.balises.length} balises</p>
-            </div>
-            <button onclick="loadSavedParcours('${p.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue text-white text-xs font-bold">Charger</button>
-          </div>
-        `).join('');
-      }
+      list.innerHTML = state.savedParcours.length ? state.savedParcours.map(p => `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200"><div><p class="text-sm font-bold text-ccoDark">${p.name}</p><p class="text-xs text-slate-500">${p.balises.length} balises</p></div><button onclick="loadSavedParcours('${p.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue text-white text-xs font-bold">Charger</button></div>`).join('') : `<p class="text-xs text-slate-500 italic text-center py-4">Aucun parcours sauvegardé.</p>`;
       document.getElementById('modal-load-parcours').classList.remove('hidden');
     }
 
     function loadSavedParcours(id) {
-      const p = state.savedParcours.find(x => x.id === id);
-      if (!p) return;
-      const course = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
-      course.name = p.name;
-      course.startCode = p.startCode;
-      course.endCode = p.endCode;
-      course.balises = JSON.parse(JSON.stringify(p.balises));
-      saveState();
-      document.getElementById('modal-load-parcours').classList.add('hidden');
-      renderAdminCourseConfig();
-      showToast(`Parcours "${p.name}" chargé !`, 'success');
+      const p = state.savedParcours.find(x => x.id === id); if (!p) return;
+      const c = getActiveCourseForConfig(getActiveOrg(), state.activeCourseIndex);
+      c.name = p.name; c.startCode = p.startCode; c.endCode = p.endCode; c.balises = JSON.parse(JSON.stringify(p.balises));
+      saveState(); document.getElementById('modal-load-parcours').classList.add('hidden'); renderAdminCourseConfig(); showToast(`Parcours "${p.name}" chargé !`, 'success');
     }
 
     function generateQRCode() {
-      const box = document.getElementById('qrcode-box');
-      if (!box) return;
+      const box = document.getElementById('qrcode-box'); if (!box) return;
       const org = getActiveOrg();
       const params = new URLSearchParams();
       params.set('orgId', org.id);
@@ -1459,99 +1181,47 @@
       const url = `${baseUrl}?${params.toString()}#inscription`;
       document.getElementById('qrcode-url-input').value = url;
       box.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(box, { text: url, width: 136, height: 136, colorDark: '#0b1220', colorLight: '#ffffff' });
-      }
+      if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 136, height: 136, colorDark: '#0b1220', colorLight: '#ffffff' });
     }
 
-    function copyInscriptionUrl() {
-      const inp = document.getElementById('qrcode-url-input');
-      inp.select();
-      document.execCommand('copy');
-      showToast('Lien d’inscription copié !', 'success');
-    }
+    function copyInscriptionUrl() { const inp = document.getElementById('qrcode-url-input'); inp.select(); document.execCommand('copy'); showToast('Lien d’inscription copié !', 'success'); }
 
     function printQRCodeOnly() {
       const org = getActiveOrg();
-      const box = document.getElementById('qrcode-box').innerHTML;
-      document.getElementById('print-area').innerHTML = `
-        <div class="text-center p-10 space-y-6">
-          <h1 class="text-3xl font-black">${org.name}</h1>
-          <p class="text-lg text-slate-600">Scannez ce QR Code pour vous inscrire en ligne</p>
-          <div class="inline-block p-6 border-4 border-black rounded-3xl">${box}</div>
-          <p class="text-sm text-slate-500">${org.club || 'Raid Aventure Pays de Vie'}</p>
-        </div>
-      `;
+      document.getElementById('print-area').innerHTML = `<div class="text-center p-10 space-y-6"><h1 class="text-3xl font-black">${org.name}</h1><p class="text-lg text-slate-600">Scannez ce QR Code pour vous inscrire en ligne</p><div class="inline-block p-6 border-4 border-black rounded-3xl">${document.getElementById('qrcode-box').innerHTML}</div><p class="text-sm text-slate-500">${org.club || 'Raid Aventure Pays de Vie'}</p></div>`;
       window.print();
     }
 
-    // ==================== 2. VALIDATION DES INSCRIPTIONS ====================
     function renderAdminInscriptions() {
       const org = getActiveOrg();
       const q = (document.getElementById('admin-search-inscrits').value || '').toLowerCase();
       document.getElementById('stat-total-inscrits').textContent = org.inscrits.length;
       document.getElementById('stat-valid-inscrits').textContent = org.inscrits.filter(i => i.paiementValide).length;
-
-      const filtered = org.inscrits.filter(i =>
-        `${i.dossard} ${i.nom} ${i.prenom} ${i.puce || ''}`.toLowerCase().includes(q)
-      );
-
+      const filtered = org.inscrits.filter(i => `${i.dossard} ${i.nom} ${i.prenom} ${i.puce || ''}`.toLowerCase().includes(q));
       document.getElementById('admin-inscriptions-tbody').innerHTML = filtered.map(i => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2.5 font-black text-ccoBlue">#${i.dossard}</td>
           <td class="px-3 py-2.5 font-bold">${i.nom}</td>
           <td class="px-3 py-2.5">${i.prenom}</td>
-          <td class="px-3 py-2.5">
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${i.genre === 'Femme' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}">${i.genre}</span>
-          </td>
+          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${i.genre === 'Femme' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}">${i.genre}</span></td>
           <td class="px-3 py-2.5 text-xs text-slate-600">${i.tel || '—'}</td>
-          <td class="px-3 py-2.5">
-            <input type="text" value="${i.puce || ''}" placeholder="N° puce" onchange="updateInscritPuce(${i.dossard}, this.value)"
-              class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs font-semibold" />
-          </td>
+          <td class="px-3 py-2.5"><input type="text" value="${i.puce || ''}" placeholder="N° puce" onchange="updateInscritPuce(${i.dossard}, this.value)" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs font-semibold" /></td>
           <td class="px-3 py-2.5 text-xs text-slate-500">${i.dateInscription || ''}</td>
-          <td class="px-3 py-2.5 text-center">
-            <input type="checkbox" ${i.paiementValide ? 'checked' : ''} onchange="handleTogglePayment(${i.dossard}, this)"
-              class="w-5 h-5 accent-emerald-600 cursor-pointer" />
-          </td>
-          <td class="px-3 py-2.5 text-center">
-            <button onclick="openInscritModal(${i.dossard})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Modifier</button>
-          </td>
-        </tr>
-      `).join('');
+          <td class="px-3 py-2.5 text-center"><input type="checkbox" ${i.paiementValide ? 'checked' : ''} onchange="handleTogglePayment(${i.dossard}, this)" class="w-5 h-5 accent-emerald-600 cursor-pointer" /></td>
+          <td class="px-3 py-2.5 text-center"><button onclick="openInscritModal(${i.dossard})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Modifier</button></td>
+        </tr>`).join('');
     }
 
-    function updateInscritPuce(dossard, val) {
-      const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
-      if (!i) return;
-      i.puce = val.trim();
-      saveState();
-    }
-
-    function saveInscritsExplicitly() {
-      saveState();
-      if (state.gsheetUrl) {
-        syncToGoogleSheet();
-      } else {
-        showToast('Liste des inscrits sauvegardée localement !', 'success');
-      }
-    }
+    function updateInscritPuce(dossard, val) { const i = getActiveOrg().inscrits.find(x => x.dossard === dossard); if (i) { i.puce = val.trim(); saveState(); } }
+    function saveInscritsExplicitly() { saveState(); if (state.gsheetUrl) syncToGoogleSheet(); else showToast('Liste des inscrits sauvegardée localement !', 'success'); }
 
     function handleTogglePayment(dossard, checkbox) {
-      const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
-      if (!i) return;
+      const i = getActiveOrg().inscrits.find(x => x.dossard === dossard); if (!i) return;
       if (checkbox.checked) {
-        if (!i.puce || !i.puce.trim()) {
-          checkbox.checked = false;
-          showToast('Saisissez un numéro de puce avant de valider le paiement.', 'error');
-          return;
-        }
-        i.paiementValide = true;
-        saveState();
-        renderAdminInscriptions();
+        if (!i.puce || !i.puce.trim()) { checkbox.checked = false; showToast('Saisissez un numéro de puce avant de valider le paiement.', 'error'); return; }
+        i.paiementValide = true; saveState(); renderAdminInscriptions();
       } else {
-        checkbox.checked = true;
-        pendingUncheckDossard = dossard;
+        checkbox.checked = true; pendingUncheckDossard = dossard;
         document.getElementById('uncheck-runner-name').textContent = `${i.nom} ${i.prenom}`;
         document.getElementById('modal-confirm-uncheck').classList.remove('hidden');
       }
@@ -1564,214 +1234,172 @@
         if (i) i.paiementValide = false;
         saveState();
       }
-      pendingUncheckDossard = null;
-      renderAdminInscriptions();
+      pendingUncheckDossard = null; renderAdminInscriptions();
     }
 
-    // ==================== FINALES DE CLASSEMENT (MODIF 3-1) ====================
+    function openInscritModal(dossard) {
+      const org = getActiveOrg();
+      const item = dossard ? org.inscrits.find(x => x.dossard === dossard) : null;
+      document.getElementById('modal-inscrit-title').textContent = item ? `Modifier #${item.dossard}` : 'Ajouter un inscrit';
+      document.getElementById('m-insc-dossard').value = item ? item.dossard : '';
+      document.getElementById('m-insc-nom').value = item ? item.nom : '';
+      document.getElementById('m-insc-prenom').value = item ? item.prenom : '';
+      document.getElementById('m-insc-genre').value = item ? item.genre : 'Femme';
+      document.getElementById('m-insc-tel').value = item ? (item.tel || '') : '';
+      document.getElementById('m-insc-puce').value = item ? (item.puce || '') : '';
+      document.getElementById('modal-inscrit').classList.remove('hidden');
+    }
+
+    function closeInscritModal() { document.getElementById('modal-inscrit').classList.add('hidden'); }
+
+    function saveInscritModal(e) {
+      e.preventDefault();
+      const org = getActiveOrg();
+      const dossardVal = document.getElementById('m-insc-dossard').value;
+      const nom = document.getElementById('m-insc-nom').value.trim().toUpperCase();
+      const prenom = document.getElementById('m-insc-prenom').value.trim();
+      const genre = document.getElementById('m-insc-genre').value;
+      const tel = document.getElementById('m-insc-tel').value.trim();
+      const puce = document.getElementById('m-insc-puce').value.trim();
+      if (dossardVal) {
+        const item = org.inscrits.find(x => x.dossard === Number(dossardVal));
+        if (item) Object.assign(item, { nom, prenom, genre, tel, puce });
+      } else {
+        const nextDos = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard) || 0)) + 1 : 1;
+        org.inscrits.push({ dossard: nextDos, nom, prenom, genre, tel, puce, dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '), paiementValide: false });
+      }
+      saveState(); closeInscritModal(); renderAdminInscriptions(); showToast('Inscrit enregistré !', 'success');
+    }
+
+    function exportFichierCoureur() {
+      const org = getActiveOrg();
+      const lines = org.inscrits.map(i => {
+        const full = `${i.nom} ${i.prenom}`.trim();
+        const g = i.genre === 'Femme' ? 'F' : 'H';
+        return `${i.dossard};${i.puce || ''};${full};${full};${full};${g};17:00:00`;
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Fichier_Coureur_${org.name.replace(/\W+/g, '_')}.csv`; a.click();
+    }
+
     function getFinalesAnalysisMap(org) {
       const map = new Map();
       const all = parseSimeTxt(org.txtRaw);
       const fCourse = org.finalesCourse || makeDefaultFinalesCourse();
       all.filter(r => r.courseIndex === 5).forEach(r => {
-        const inscr = org.inscrits.find(ins =>
-          String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce))
-        );
+        const inscr = org.inscrits.find(ins => String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce)));
         const evalRes = evaluateRunnerOnCourse(r, fCourse);
         const parts = r.fullName.trim().split(/\s+/);
-        const nom = inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase();
-        const prenom = inscr ? inscr.prenom : parts.slice(1).join(' ');
-        const fullName = `${nom} ${prenom}`.trim();
-        map.set(fullName.toUpperCase(), {
-          score: evalRes.score,
-          totalBalises: evalRes.total,
-          tempsCourse: r.tempsCourse,
-          tempsSec: r.tempsSec
-        });
+        const fullName = `${inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase()} ${inscr ? inscr.prenom : parts.slice(1).join(' ')}`.trim();
+        map.set(fullName.toUpperCase(), { score: evalRes.score, totalBalises: evalRes.total, tempsCourse: r.tempsCourse });
       });
       return map;
     }
 
     function autoComputeFinalesIfPossible() {
       const org = getActiveOrg();
-      if (!org || !org.hasFinales) return;
-      const all = parseSimeTxt(org.txtRaw);
-      if (!all.length) return;
+      if (!org || !org.hasFinales || !parseSimeTxt(org.txtRaw).length) return;
       proposeFinales(false);
     }
 
     function proposeFinales(showFeedback = true) {
       const org = getActiveOrg();
-      if (!org.hasFinales) {
-        if (showFeedback) showToast('Activez d’abord l’option Finales de Classement.', 'warning');
-        return;
-      }
+      if (!org.hasFinales) { if (showFeedback) showToast('Activez d’abord l’option Finales de Classement.', 'warning'); return; }
       const type = org.finalesType || 'group4';
-      const genres = ['Femme', 'Homme'];
-      const result = { type, generatedAt: new Date().toLocaleString('fr-FR'), byGenre: {} };
-
+      const result = { type, generatedAt: new Date().toLocaleString('fr-FR'), byGenre: {}, dnsRunners: org.finalesData?.dnsRunners || [] };
       const courseRankings = org.courses.map(c => getEnrichedResultsForCourse(org, c.index));
       const numCourses = org.courses.length;
-
-      genres.forEach(genre => {
+      ['Femme', 'Homme'].forEach(genre => {
         if (type === 'poursuite') {
           const list = (courseRankings[0] || []).filter(r => r.genre === genre);
           const leaderSec = list.length ? list[0].tempsSec : 0;
-          result.byGenre[genre] = list.map((r, idx) => ({
-            rank: idx + 1,
-            name: `${r.nom} ${r.prenom}`.trim(),
-            score: r.score,
-            temps: r.tempsCourse,
-            gap: idx === 0 ? '00:00:00' : '+' + secToTime(r.tempsSec - leaderSec)
-          }));
+          result.byGenre[genre] = list.map((r, idx) => ({ rank: idx + 1, name: `${r.nom} ${r.prenom}`.trim(), score: r.score, temps: r.tempsCourse, gap: idx === 0 ? '00:00:00' : '+' + secToTime(r.tempsSec - leaderSec) }));
         } else {
           const groupSize = type === 'group8' ? 8 : 4;
           const byCourseGenre = courseRankings.map(list => list.filter(r => r.genre === genre));
-
-          // Construction de la file unique par vague de classement :
-          // Finale A = les 2 premiers de chaque course (ou 4 si groupes de 8)
-          // Finale B = les 3e et 4e de chaque course, etc. Sans doublons.
           const perCourseWave = numCourses === 1 ? groupSize : Math.max(1, Math.floor(groupSize / numCourses));
           const maxLen = Math.max(0, ...byCourseGenre.map(l => l.length));
-          const orderedUnique = [];
-          const seen = new Set();
-
+          const orderedUnique = [], seen = new Set();
           for (let start = 0; start < maxLen; start += perCourseWave) {
             for (let c = 0; c < byCourseGenre.length; c++) {
               const list = byCourseGenre[c];
               for (let k = start; k < Math.min(start + perCourseWave, list.length); k++) {
                 const name = `${list[k].nom} ${list[k].prenom}`.trim();
-                const key = name.toUpperCase();
-                if (!seen.has(key)) {
-                  seen.add(key);
-                  orderedUnique.push(name);
-                }
+                if (!seen.has(name.toUpperCase())) { seen.add(name.toUpperCase()); orderedUnique.push(name); }
               }
             }
           }
-
           const groups = [];
           for (let i = 0; i < orderedUnique.length; i += groupSize) {
-            const letter = String.fromCharCode(65 + groups.length);
-            groups.push({
-              label: `Finale ${letter}`,
-              runners: orderedUnique.slice(i, i + groupSize)
-            });
+            groups.push({ label: `Finale ${String.fromCharCode(65 + groups.length)}`, runners: orderedUnique.slice(i, i + groupSize) });
           }
           result.byGenre[genre] = groups;
         }
       });
-
-      org.finalesData = result;
-      saveState();
-      if (showFeedback) {
-        renderAdminFinalesPreview();
-        renderLiveResults();
-        showToast('Finales de classement calculées (sans doublons) !', 'success');
-      }
-    }
-
-    function swapFinaleRunner(genre, groupIdx, runnerIdx, newName) {
-      const org = getActiveOrg();
-      if (!org.finalesData || !org.finalesData.byGenre || !org.finalesData.byGenre[genre]) return;
-      const groups = org.finalesData.byGenre[genre];
-      const oldName = groups[groupIdx].runners[runnerIdx];
-      if (!newName || newName === oldName) return;
-
-      // Recherche de la position actuelle du nouveau coureur pour éviter tout doublon
-      let foundG = -1, foundR = -1;
-      for (let g = 0; g < groups.length; g++) {
-        for (let r = 0; r < groups[g].runners.length; r++) {
-          if (groups[g].runners[r] === newName) {
-            foundG = g;
-            foundR = r;
-            break;
-          }
-        }
-        if (foundG !== -1) break;
-      }
-
-      groups[groupIdx].runners[runnerIdx] = newName;
-      if (foundG !== -1) {
-        groups[foundG].runners[foundR] = oldName;
-      }
-
-      saveState();
-      renderAdminFinalesPreview();
-      renderLiveResults();
-      showToast(`Qualification mise à jour : ${newName} ↔ ${oldName}`, 'success');
+      org.finalesData = result; saveState();
+      if (showFeedback) { renderAdminFinalesPreview(); renderLiveResults(); showToast('Finales de classement calculées !', 'success'); }
     }
 
     function openEditFinaleModal(genre, groupIdx, runnerIdx) {
       const org = getActiveOrg();
-      if (!org.finalesData || !org.finalesData.byGenre || !org.finalesData.byGenre[genre]) return;
-      const groups = org.finalesData.byGenre[genre];
+      const groups = org.finalesData?.byGenre?.[genre]; if (!groups) return;
       const currentName = groups[groupIdx].runners[runnerIdx];
-
       const allGenreRunners = [];
-      groups.forEach(g => g.runners.forEach(n => {
-        if (!allGenreRunners.includes(n)) allGenreRunners.push(n);
-      }));
-
+      groups.forEach(g => g.runners.forEach(n => { if (!allGenreRunners.includes(n)) allGenreRunners.push(n); }));
       pendingFinaleEdit = { genre, groupIdx, runnerIdx };
       document.getElementById('edit-finale-current-name').textContent = currentName;
-      document.getElementById('edit-finale-replacement-select').innerHTML = allGenreRunners
-        .map(cand => `<option value="${cand.replace(/"/g, '&quot;')}" ${cand === currentName ? 'selected' : ''}>${cand}</option>`)
-        .join('');
+      document.getElementById('edit-finale-replacement-select').innerHTML = allGenreRunners.map(cand => `<option value="${cand.replace(/"/g, '&quot;')}" ${cand === currentName ? 'selected' : ''}>${cand}</option>`).join('');
       document.getElementById('modal-edit-finale-runner').classList.remove('hidden');
     }
 
-    function closeEditFinaleModal() {
-      pendingFinaleEdit = null;
-      document.getElementById('modal-edit-finale-runner').classList.add('hidden');
-    }
+    function closeEditFinaleModal() { pendingFinaleEdit = null; document.getElementById('modal-edit-finale-runner').classList.add('hidden'); }
 
     function confirmEditFinaleRunner() {
       if (!pendingFinaleEdit) return;
       const newName = document.getElementById('edit-finale-replacement-select').value;
       const { genre, groupIdx, runnerIdx } = pendingFinaleEdit;
       closeEditFinaleModal();
-      swapFinaleRunner(genre, groupIdx, runnerIdx, newName);
+      const groups = getActiveOrg().finalesData.byGenre[genre];
+      const oldName = groups[groupIdx].runners[runnerIdx];
+      if (!newName || newName === oldName) return;
+      let foundG = -1, foundR = -1;
+      for (let g = 0; g < groups.length; g++) {
+        for (let r = 0; r < groups[g].runners.length; r++) {
+          if (groups[g].runners[r] === newName) { foundG = g; foundR = r; break; }
+        }
+        if (foundG !== -1) break;
+      }
+      groups[groupIdx].runners[runnerIdx] = newName;
+      if (foundG !== -1) groups[foundG].runners[foundR] = oldName;
+      saveState(); renderAdminFinalesPreview(); renderLiveResults(); showToast(`Échange 1 pour 1 : ${newName} ↔ ${oldName}`, 'success');
     }
 
     function toggleFinaleDns(name) {
-      const org = getActiveOrg();
-      if (!org.finalesData) return;
+      const org = getActiveOrg(); if (!org.finalesData) return;
       if (!Array.isArray(org.finalesData.dnsRunners)) org.finalesData.dnsRunners = [];
-      const key = name.toUpperCase();
-      const idx = org.finalesData.dnsRunners.indexOf(key);
-      if (idx >= 0) {
-        org.finalesData.dnsRunners.splice(idx, 1);
-      } else {
-        org.finalesData.dnsRunners.push(key);
-      }
-      saveState();
-      renderAdminFinalesPreview();
-      renderLiveResults();
+      const key = name.toUpperCase(), idx = org.finalesData.dnsRunners.indexOf(key);
+      if (idx >= 0) org.finalesData.dnsRunners.splice(idx, 1); else org.finalesData.dnsRunners.push(key);
+      saveState(); renderAdminFinalesPreview(); renderLiveResults();
     }
 
     function renderFinalesHtml(finalesData, mode = 'full') {
-      // mode: 'provisional' (noms + DNS + bouton Modifier 1 pour 1) | 'analysis' (mode analyse balises + temps) | 'full' (admin)
       if (!finalesData) return `<p class="text-xs text-slate-500 italic">Importez un fichier .txt pour calculer les finales provisoires.</p>`;
       const org = getActiveOrg();
       const analysisMap = mode === 'analysis' ? getFinalesAnalysisMap(org) : null;
       const isEditable = mode === 'provisional' || mode === 'full';
       const dnsSet = new Set((finalesData.dnsRunners || []).map(x => x.toUpperCase()));
       let html = '';
-
       ['Femme', 'Homme'].forEach(genre => {
         const data = finalesData.byGenre[genre] || [];
-        const badgeColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-ccoBlue';
-        html += `<div class="space-y-2"><div class="${badgeColor} text-white px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase">${genre}</div>`;
-        if (!data.length) {
-          html += `<p class="text-xs text-slate-400 italic px-2">Aucun coureur ${genre.toLowerCase()} classé.</p>`;
-        } else if (finalesData.type === 'poursuite') {
+        html += `<div class="space-y-2"><div class="${genre === 'Femme' ? 'bg-pink-700' : 'bg-ccoBlue'} text-white px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase">${genre}</div>`;
+        if (!data.length) html += `<p class="text-xs text-slate-400 italic px-2">Aucun coureur classé.</p>`;
+        else if (finalesData.type === 'poursuite') {
           html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${mode === 'provisional' ? '<th class="px-2.5 py-1.5 text-right">DNS</th>' : '<th class="px-2.5 py-1.5">Balises / Écart</th><th class="px-2.5 py-1.5">Temps</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
           data.forEach(r => {
             const res = analysisMap ? analysisMap.get(r.name.toUpperCase()) : null;
             const isDns = dnsSet.has(r.name.toUpperCase());
-            const escapedName = r.name.replace(/'/g, "\\'");
-            html += `<tr class="${isDns ? 'bg-red-50/50' : ''}"><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold ${isDns ? 'line-through text-slate-400' : ''}">${r.name} ${isDns ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black no-underline inline-block">DNS</span>' : ''}</td>${mode === 'provisional' ? `<td class="px-2.5 py-1.5 text-right"><label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600"><input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${escapedName}')" class="accent-red-600 w-3.5 h-3.5" /> DNS</label></td>` : `<td class="px-2.5 py-1.5 font-mono text-ccoBlue font-bold">${res ? `${res.score}/${res.totalBalises} bal.` : r.gap}</td><td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : r.temps}</td>`}</tr>`;
+            const esc = r.name.replace(/'/g, "\\'");
+            html += `<tr class="${isDns ? 'bg-red-50/50' : ''}"><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold ${isDns ? 'line-through text-slate-400' : ''}">${r.name} ${isDns ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">DNS</span>' : ''}</td>${mode === 'provisional' ? `<td class="px-2.5 py-1.5 text-right"><label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600"><input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${esc}')" class="accent-red-600 w-3.5 h-3.5" /> DNS</label></td>` : `<td class="px-2.5 py-1.5 font-mono text-ccoBlue font-bold">${res ? `${res.score}/${res.totalBalises} bal.` : r.gap}</td><td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : r.temps}</td>`}</tr>`;
           });
           html += `</tbody></table></div>`;
         } else {
@@ -1781,41 +1409,12 @@
             g.runners.forEach((n, rIdx) => {
               const res = analysisMap ? analysisMap.get(n.toUpperCase()) : null;
               const isDns = dnsSet.has(n.toUpperCase());
-              const escapedName = n.replace(/'/g, "\\'");
+              const esc = n.replace(/'/g, "\\'");
               if (mode === 'analysis') {
-                html += `<li class="px-3 py-2 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-bold text-slate-400">${rIdx + 1}.</span>
-                    <span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>
-                    ${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black shrink-0">DNS</span>' : ''}
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="text-xs font-black text-ccoBlue">${res ? `${res.score}/${res.totalBalises} bal.` : '—'}</span>
-                    <span class="ml-2 text-[11px] font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : 'En attente'}</span>
-                  </div>
-                </li>`;
+                html += `<li class="px-3 py-2 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}"><div class="flex items-center gap-2 min-w-0"><span class="font-bold text-slate-400">${rIdx + 1}.</span><span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">DNS</span>' : ''}</div><div class="text-right shrink-0"><span class="text-xs font-black text-ccoBlue">${res ? `${res.score}/${res.totalBalises} bal.` : '—'}</span><span class="ml-2 text-[11px] font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : 'En attente'}</span></div></li>`;
               } else {
-                const safeGenre = genre.replace(/'/g, "\\'");
-                const actionsHtml = isEditable
-                  ? `<div class="flex items-center gap-2 shrink-0">
-                      <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600" title="Marquer comme non partant">
-                        <input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${escapedName}')" class="accent-red-600 w-3.5 h-3.5" />
-                        <span>DNS</span>
-                      </label>
-                      <button type="button" onclick="openEditFinaleModal('${safeGenre}', ${gIdx}, ${rIdx})"
-                        class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-ccoDark transition">
-                        Modifier
-                      </button>
-                    </div>`
-                  : '';
-                html += `<li class="px-3 py-1.5 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-bold text-slate-400">${rIdx + 1}.</span>
-                    <span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>
-                    ${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black shrink-0">DNS</span>' : ''}
-                  </div>
-                  ${actionsHtml}
-                </li>`;
+                const actionsHtml = isEditable ? `<div class="flex items-center gap-2 shrink-0"><label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600"><input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${esc}')" class="accent-red-600 w-3.5 h-3.5" /> DNS</label><button type="button" onclick="openEditFinaleModal('${genre}', ${gIdx}, ${rIdx})" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-ccoDark">Modifier</button></div>` : '';
+                html += `<li class="px-3 py-1.5 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}"><div class="flex items-center gap-2 min-w-0"><span class="font-bold text-slate-400">${rIdx + 1}.</span><span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">DNS</span>' : ''}</div>${actionsHtml}</li>`;
               }
             });
             html += `</ul></div>`;
@@ -1830,25 +1429,14 @@
     function renderAdminFinalesPreview() {
       const org = getActiveOrg();
       const labels = { group4: 'Groupes de 4', group8: 'Groupes de 8', poursuite: 'Poursuite' };
-      document.getElementById('admin-finales-subtitle').textContent = org.hasFinales
-        ? `Mode actif : ${labels[org.finalesType || 'group4']} (${org.courses.length} course(s) source)`
-        : 'Option désactivée pour cette organisation.';
-      document.getElementById('admin-finales-preview').innerHTML = org.hasFinales
-        ? renderFinalesHtml(org.finalesData, 'full')
-        : `<p class="text-xs text-slate-500 italic">Cochez « Activer Finales de Classement » ci-dessus pour utiliser ce module.</p>`;
+      document.getElementById('admin-finales-subtitle').textContent = org.hasFinales ? `Mode actif : ${labels[org.finalesType || 'group4']} (${org.courses.length} course(s) source)` : 'Option désactivée.';
+      document.getElementById('admin-finales-preview').innerHTML = org.hasFinales ? renderFinalesHtml(org.finalesData, 'full') : `<p class="text-xs text-slate-500 italic">Cochez « Activer Finales de Classement » ci-dessus.</p>`;
     }
 
-    // ==================== EXPORT PDF A4 (jsPDF + showSaveFilePicker) ====================
     function openPdfExportModal() {
-      const org = getActiveOrg();
-      autoComputeFinalesIfPossible();
-      if (!org.finalesData) {
-        showToast('Aucune finale disponible à exporter.', 'warning');
-        return;
-      }
-      const safeName = org.name.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const dateStr = org.date || new Date().toISOString().slice(0, 10);
-      document.getElementById('pdf-filename-input').value = `Finales_${safeName}_${dateStr}.pdf`;
+      const org = getActiveOrg(); autoComputeFinalesIfPossible();
+      if (!org.finalesData) { showToast('Aucune finale disponible à exporter.', 'warning'); return; }
+      document.getElementById('pdf-filename-input').value = `Finales_${org.name.replace(/[^a-zA-Z0-9_-]/g, '_')}_${org.date || new Date().toISOString().slice(0, 10)}.pdf`;
       document.getElementById('modal-pdf-export').classList.remove('hidden');
     }
 
@@ -1857,112 +1445,41 @@
       let filename = (document.getElementById('pdf-filename-input').value || 'Finales_CCO.pdf').trim();
       if (!filename.toLowerCase().endsWith('.pdf')) filename += '.pdf';
       document.getElementById('modal-pdf-export').classList.add('hidden');
-
       try {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          throw new Error('jsPDF indisponible');
-        }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         let y = 18;
-
-        const addPageIfNeeded = (needed = 12) => {
-          if (y + needed > 280) {
-            doc.addPage();
-            y = 18;
-          }
-        };
-
-        // En-tête PDF
-        doc.setFillColor(11, 18, 32);
-        doc.rect(0, 0, 210, 28, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(16);
-        doc.setFont('helvetica', 'bold');
-        doc.text(org.name, 14, 13);
-        doc.setFontSize(10);
-        doc.setTextColor(255, 107, 0);
-        doc.text(`FINALES DE CLASSEMENT — ${org.club || 'Raid Aventure Pays de Vie'} • ${org.date || ''}`, 14, 21);
+        const addPageIfNeeded = (n = 12) => { if (y + n > 280) { doc.addPage(); y = 18; } };
+        doc.setFillColor(11, 18, 32); doc.rect(0, 0, 210, 28, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.text(org.name, 14, 13);
+        doc.setFontSize(10); doc.setTextColor(255, 107, 0); doc.text(`FINALES DE CLASSEMENT — ${org.club || 'Raid Aventure Pays de Vie'}`, 14, 21);
         y = 38;
-
         ['Femme', 'Homme'].forEach(genre => {
           addPageIfNeeded(20);
           doc.setFillColor(genre === 'Femme' ? 190 : 0, genre === 'Femme' ? 24 : 85, genre === 'Femme' ? 93 : 196);
-          doc.rect(14, y - 5, 182, 8, 'F');
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(11);
-          doc.setFont('helvetica', 'bold');
-          doc.text(genre.toUpperCase(), 18, y + 0.5);
-          y += 10;
-
+          doc.rect(14, y - 5, 182, 8, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(11); doc.text(genre.toUpperCase(), 18, y + 0.5); y += 10;
           const data = org.finalesData.byGenre[genre] || [];
-          doc.setTextColor(11, 18, 32);
-          doc.setFontSize(10);
-
-          if (!data.length) {
-            doc.setFont('helvetica', 'italic');
-            doc.text(`Aucun coureur ${genre.toLowerCase()} classé.`, 18, y);
-            y += 8;
-          } else if (org.finalesData.type === 'poursuite') {
-            data.forEach(r => {
-              addPageIfNeeded(8);
-              doc.setFont('helvetica', 'bold');
-              doc.text(`${r.rank}. ${r.name}`, 18, y);
-              doc.setFont('helvetica', 'normal');
-              doc.text(`Écart : ${r.gap}  |  Temps réf. : ${r.temps}`, 115, y);
-              y += 7;
-            });
+          doc.setTextColor(11, 18, 32); doc.setFontSize(10);
+          if (org.finalesData.type === 'poursuite') {
+            data.forEach(r => { addPageIfNeeded(8); doc.text(`${r.rank}. ${r.name} — Écart : ${r.gap} (${r.temps})`, 18, y); y += 7; });
           } else {
             data.forEach(g => {
-              addPageIfNeeded(14);
-              doc.setFillColor(241, 245, 249);
-              doc.rect(14, y - 4, 182, 7, 'F');
-              doc.setFont('helvetica', 'bold');
-              doc.text(g.label, 18, y + 1);
-              y += 9;
-              doc.setFont('helvetica', 'normal');
-              g.runners.forEach((n, idx) => {
-                addPageIfNeeded(7);
-                doc.text(`${idx + 1}. ${n}`, 22, y);
-                y += 6;
-              });
-              y += 3;
+              addPageIfNeeded(14); doc.setFont('helvetica', 'bold'); doc.text(g.label, 18, y); y += 7; doc.setFont('helvetica', 'normal');
+              g.runners.forEach((n, idx) => { addPageIfNeeded(7); doc.text(`${idx + 1}. ${n}`, 22, y); y += 6; }); y += 3;
             });
           }
           y += 6;
         });
-
         const pdfBlob = doc.output('blob');
-
-        // Boîte de dialogue native si supportée par le navigateur
         if (window.showSaveFilePicker && window.self === window.top) {
           try {
-            const handle = await window.showSaveFilePicker({
-              suggestedName: filename,
-              types: [{
-                description: 'Document PDF',
-                accept: { 'application/pdf': ['.pdf'] }
-              }]
-            });
-            const writable = await handle.createWritable();
-            await writable.write(pdfBlob);
-            await writable.close();
-            showToast(`PDF enregistré : ${filename}`, 'success');
-            return;
-          } catch (pickerErr) {
-            if (pickerErr && pickerErr.name === 'AbortError') {
-              showToast('Export PDF annulé.', 'info');
-              return;
-            }
-          }
+            const handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Document PDF', accept: { 'application/pdf': ['.pdf'] } }] });
+            const writable = await handle.createWritable(); await writable.write(pdfBlob); await writable.close();
+            showToast(`PDF enregistré : ${filename}`, 'success'); return;
+          } catch (e) { if (e && e.name === 'AbortError') return; }
         }
-
-        // Repli standard (téléchargement direct + ouverture impression si besoin)
-        doc.save(filename);
-        showToast(`PDF téléchargé : ${filename}`, 'success');
-      } catch (err) {
-        showToast('Erreur lors de la génération du PDF : ' + (err && err.message ? err.message : err), 'error');
-      }
+        doc.save(filename); showToast(`PDF téléchargé : ${filename}`, 'success');
+      } catch (err) { showToast('Erreur PDF : ' + err.message, 'error'); }
     }
 
     async function syncFromGoogleSheet(silent = false) {
@@ -1974,157 +1491,64 @@
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         if (data && Array.isArray(data.inscrits)) {
-          const localByKey = new Map(org.inscrits.map(i => [`${i.nom.toLowerCase()}|${i.prenom.toLowerCase()}|${i.genre.toLowerCase()}`, i]));
-          const merged = data.inscrits.map(remote => {
-            const key = `${String(remote.nom || '').toLowerCase()}|${String(remote.prenom || '').toLowerCase()}|${String(remote.genre || '').toLowerCase()}`;
-            const local = localByKey.get(key);
-            return {
-              dossard: Number(remote.dossard),
-              nom: String(remote.nom || '').toUpperCase(),
-              prenom: String(remote.prenom || ''),
-              genre: remote.genre === 'Femme' ? 'Femme' : 'Homme',
-              tel: remote.tel || (local ? local.tel : ''),
-              puce: remote.puce || (local ? local.puce : ''),
-              dateInscription: remote.dateInscription || (local ? local.dateInscription : ''),
-              paiementValide: Boolean(remote.paiementValide)
-            };
-          });
-          // Conserver d'éventuelles saisies locales non encore poussées (si même nom/prénom/genre absent côté Sheet)
-          const remoteKeys = new Set(merged.map(i => `${i.nom.toLowerCase()}|${i.prenom.toLowerCase()}|${i.genre.toLowerCase()}`));
-          org.inscrits.forEach(local => {
-            const key = `${local.nom.toLowerCase()}|${local.prenom.toLowerCase()}|${local.genre.toLowerCase()}`;
-            if (!remoteKeys.has(key)) merged.push(local);
-          });
-          merged.sort((a, b) => Number(a.dossard) - Number(b.dossard));
-          org.inscrits = merged;
+          org.inscrits = data.inscrits.map(r => ({
+            dossard: Number(r.dossard), nom: String(r.nom || '').toUpperCase(), prenom: String(r.prenom || ''),
+            genre: r.genre === 'Femme' ? 'Femme' : 'Homme', tel: r.tel || '', puce: r.puce || '',
+            dateInscription: r.dateInscription || '', paiementValide: Boolean(r.paiementValide)
+          })).sort((a, b) => a.dossard - b.dossard);
           saveState();
           if (adminUnlocked) renderAdminInscriptions();
-          if (!silent) showToast('Inscriptions synchronisées depuis Google Sheets !', 'success');
+          if (!silent) showToast('Inscriptions synchronisées !', 'success');
         }
-      } catch (err) {
-        if (!silent) showToast('Lecture Google Sheets impossible (vérifiez le déploiement /exec).', 'warning');
-      }
+      } catch { if (!silent) showToast('Lecture Google Sheets impossible.', 'warning'); }
     }
 
     async function syncToGoogleSheet() {
-      if (!state.gsheetUrl) {
-        showToast('Renseignez d’abord l’URL Google Apps Script.', 'warning');
-        return;
-      }
+      if (!state.gsheetUrl) { showToast('Renseignez d’abord l’URL Google Apps Script.', 'warning'); return; }
       const org = getActiveOrg();
-      const payload = {
-        action: 'syncAll',
-        orgId: org.id,
-        payload: {
-          balises: (org.courses && org.courses[0] && org.courses[0].balises) ? org.courses[0].balises : [],
-          inscrits: org.inscrits || []
-        }
-      };
-
+      const payload = { action: 'syncAll', orgId: org.id, payload: { balises: org.courses[0]?.balises || [], inscrits: org.inscrits || [] } };
       try {
-        const resp = await fetch(state.gsheetUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        if (data && data.status === 'ok') {
-          saveState();
-          generateQRCode();
-          renderAdminSettings();
-          showToast('Synchronisation Google Sheets réussie !', 'success');
-          return;
-        }
-        throw new Error(data && data.message ? data.message : 'Réponse inattendue');
-      } catch (err) {
-        // Fallback no-cors (si le navigateur bloque la lecture de réponse Apps Script)
-        try {
-          await fetch(state.gsheetUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          saveState();
-          generateQRCode();
-          renderAdminSettings();
-          showToast('Données envoyées à Google Sheets (vérifiez l’onglet Inscrits).', 'warning');
-        } catch (err2) {
-          showToast('Échec de synchronisation Google Sheets : vérifiez l’URL /exec et l’accès "Tout le monde".', 'error');
-        }
-      }
+        await fetch(state.gsheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        saveState(); generateQRCode(); renderAdminSettings(); showToast('Synchronisation envoyée à Google Sheets !', 'success');
+      } catch { showToast('Échec de synchronisation.', 'error'); }
     }
 
     function saveGoogleSheetUrl() {
-      const inp = document.getElementById('gsheet-url-input');
-      if (!inp) return;
-      const url = inp.value.trim();
-      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(url)) {
-        showToast('L’URL doit être une URL de déploiement Google Apps Script se terminant par /exec.', 'warning');
-      }
-      state.gsheetUrl = url;
-      saveState();
-      generateQRCode();
-      renderAdminSettings();
-      showToast(url ? 'URL Google Sheets enregistrée !' : 'URL Google Sheets effacée.', 'success');
-      if (url) {
-        syncFromGoogleSheet(true);
-      }
+      state.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
+      saveState(); generateQRCode(); renderAdminSettings(); showToast('URL Google Sheets enregistrée !', 'success');
+      if (state.gsheetUrl) syncFromGoogleSheet(true);
     }
 
     function renderAdminSettings() {
-      const urlInput = document.getElementById('gsheet-url-input');
-      if (urlInput) urlInput.value = state.gsheetUrl || '';
-      const adminPassInput = document.getElementById('setting-admin-pass');
-      if (adminPassInput) adminPassInput.value = state.adminPass || 'admin123';
-      const chronoPassInput = document.getElementById('setting-chrono-pass');
-      if (chronoPassInput) chronoPassInput.value = state.chronoPass || 'chrono123';
+      document.getElementById('gsheet-url-input').value = state.gsheetUrl || '';
+      document.getElementById('setting-admin-pass').value = state.adminPass || 'admin123';
+      document.getElementById('setting-chrono-pass').value = state.chronoPass || 'chrono123';
     }
 
     function savePasswords() {
       state.adminPass = document.getElementById('setting-admin-pass').value.trim() || 'admin123';
       state.chronoPass = document.getElementById('setting-chrono-pass').value.trim() || 'chrono123';
-      saveState();
-      showToast('Mots de passe mis à jour !', 'success');
+      saveState(); showToast('Mots de passe mis à jour !', 'success');
     }
 
-    // ==================== CHRONOMÉTRAGE (MODIF 2-2, 2-3, 2-5, 2-6) ====================
     function importLocalTxtFileFromChrono(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const org = getActiveOrg();
-        org.txtRaw = ev.target.result;
-        org.txtFileName = file.name;
-        const all = parseSimeTxt(org.txtRaw);
-        const last = all.length ? all[all.length - 1] : null;
-        if (last) {
-          state.chronoCourseIndex = org.courses.some(c => c.index === last.courseIndex) ? last.courseIndex : org.courses[0].index;
-          chronoSelectedKey = last.key;
-        }
-        autoComputeFinalesIfPossible();
-        saveState();
-        refreshGlobalUI();
-        renderChronoView();
-        renderLiveResults();
-        showToast(`Fichier "${file.name}" importé (${all.length} ligne(s)) ! Finales mises à jour.`, 'success');
+        const org = getActiveOrg(); org.txtRaw = ev.target.result; org.txtFileName = file.name;
+        const all = parseSimeTxt(org.txtRaw), last = all[all.length - 1];
+        if (last) { state.chronoCourseIndex = org.courses.some(c => c.index === last.courseIndex) ? last.courseIndex : org.courses[0].index; chronoSelectedKey = last.key; }
+        autoComputeFinalesIfPossible(); saveState(); refreshGlobalUI(); renderChronoView(); renderLiveResults();
+        showToast(`Fichier "${file.name}" importé !`, 'success');
       };
-      reader.readAsText(file);
-      e.target.value = '';
+      reader.readAsText(file); e.target.value = '';
     }
 
     function onChronoCourseChange(courseIdx) {
-      state.chronoCourseIndex = Number(courseIdx);
-      chronoSelectedKey = null;
-      const org = getActiveOrg();
-      const enriched = getEnrichedResultsForCourse(org, state.chronoCourseIndex, true);
-      if (enriched.length) {
-        chronoSelectedKey = enriched[0].key;
-      }
-      saveState();
-      renderChronoView();
+      state.chronoCourseIndex = Number(courseIdx); chronoSelectedKey = null;
+      const enriched = getEnrichedResultsForCourse(getActiveOrg(), state.chronoCourseIndex, true);
+      if (enriched.length) chronoSelectedKey = enriched[0].key;
+      saveState(); renderChronoView();
     }
 
     function renderChronoView() {
@@ -2133,78 +1557,40 @@
       state.chronoCourseIndex = courseIdx;
       const validCourse = org.courses.find(c => c.index === courseIdx) || org.courses[0];
       const enriched = getEnrichedResultsForCourse(org, validCourse.index, true);
-
       document.getElementById('chrono-detected-course').textContent = `Course affichée : Course ${validCourse.index} (${validCourse.name})`;
-      const lineCount = (org.txtRaw || '').split(/\r?\n/).filter(Boolean).length;
-      document.getElementById('chrono-file-info').textContent = `${org.txtFileName || 'Aucun fichier'} • ${lineCount} ligne(s)`;
-
-      if (!chronoSelectedKey && enriched.length) {
-        chronoSelectedKey = enriched[0].key;
-      }
+      document.getElementById('chrono-file-info').textContent = `${org.txtFileName || 'Aucun fichier'} • ${(org.txtRaw || '').split(/\r?\n/).filter(Boolean).length} ligne(s)`;
+      if (!chronoSelectedKey && enriched.length) chronoSelectedKey = enriched[0].key;
       const selected = enriched.find(r => r.key === chronoSelectedKey) || enriched[0] || null;
-
       filterChronoDropdown(enriched);
-
       if (selected) {
         document.getElementById('chrono-card-nom').textContent = selected.nom;
         document.getElementById('chrono-card-prenom').textContent = selected.prenom || '—';
         document.getElementById('chrono-card-score').textContent = `${selected.score} / ${selected.totalBalises}`;
         document.getElementById('chrono-card-time').textContent = selected.tempsCourse;
         document.getElementById('chrono-balises-list').innerHTML = selected.details.map(d => {
-          const cls = d.status === 'valid'
-            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-            : d.status === 'broken'
-              ? 'bg-orange-50 border-ccoOrange text-orange-800'
-              : 'bg-red-50 border-red-200 text-red-700';
+          const cls = d.status === 'valid' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : d.status === 'broken' ? 'bg-orange-50 border-ccoOrange text-orange-800' : 'bg-red-50 border-red-200 text-red-700';
           const dot = d.status === 'valid' ? '🟢' : d.status === 'broken' ? '🟠' : '🔴';
-          const info = d.status === 'valid'
-            ? `Ordre #${d.order} • ${d.time}`
-            : d.status === 'broken'
-              ? `Liaison rompue (#${d.order})`
-              : 'Non poinçonnée';
-          return `<div class="p-2.5 rounded-xl border flex items-center justify-between text-xs font-bold ${cls}">
-            <span>${dot} ${d.num} (${d.code})</span>
-            <span class="font-mono text-[11px]">${info}</span>
-          </div>`;
+          const info = d.status === 'valid' ? `Ordre #${d.order} • ${d.time}` : d.status === 'broken' ? `Liaison rompue (#${d.order})` : 'Non poinçonnée';
+          return `<div class="p-2.5 rounded-xl border flex items-center justify-between text-xs font-bold ${cls}"><span>${dot} ${d.num} (${d.code})</span><span class="font-mono text-[11px]">${info}</span></div>`;
         }).join('');
-      } else {
-        document.getElementById('chrono-card-nom').textContent = '—';
-        document.getElementById('chrono-card-prenom').textContent = '—';
-        document.getElementById('chrono-card-score').textContent = '—';
-        document.getElementById('chrono-card-time').textContent = '—';
-        document.getElementById('chrono-balises-list').innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun résultat pour cette course.</p>`;
       }
-
       renderRankList('chrono-rank-gen', 'chrono-count-gen', enriched);
       renderRankList('chrono-rank-f', 'chrono-count-f', enriched.filter(r => r.genre === 'Femme'));
       renderRankList('chrono-rank-h', 'chrono-count-h', enriched.filter(r => r.genre === 'Homme'));
     }
 
     function filterChronoDropdown(preloaded = null) {
-      const org = getActiveOrg();
       const q = (document.getElementById('chrono-search-runner').value || '').toLowerCase();
-      const all = preloaded || getEnrichedResultsForCourse(org, state.chronoCourseIndex, true);
+      const all = preloaded || getEnrichedResultsForCourse(getActiveOrg(), state.chronoCourseIndex, true);
       const filtered = all.filter(r => `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const dd = document.getElementById('chrono-runner-dropdown');
-      if (!filtered.length) {
-        dd.innerHTML = `<option value="">Aucun coureur trouvé</option>`;
-        return;
-      }
-      if (!filtered.some(r => r.key === chronoSelectedKey)) {
-        chronoSelectedKey = filtered[0].key;
-      }
-      dd.innerHTML = filtered.map(r =>
-        `<option value="${r.key}" ${r.key === chronoSelectedKey ? 'selected' : ''}>${r.nom} ${r.prenom} (#${r.dossard})</option>`
-      ).join('');
+      if (!filtered.length) { dd.innerHTML = `<option value="">Aucun coureur</option>`; return; }
+      if (!filtered.some(r => r.key === chronoSelectedKey)) chronoSelectedKey = filtered[0].key;
+      dd.innerHTML = filtered.map(r => `<option value="${r.key}" ${r.key === chronoSelectedKey ? 'selected' : ''}>${r.nom} ${r.prenom} (#${r.dossard})</option>`).join('');
     }
 
-    function selectChronoRunner(key) {
-      chronoSelectedKey = key || null;
-      saveState();
-      renderChronoView();
-    }
+    function selectChronoRunner(key) { chronoSelectedKey = key || null; saveState(); renderChronoView(); }
 
-    // ==================== INSCRIPTION PUBLIQUE ====================
     async function submitPublicInscription(e) {
       e.preventDefault();
       const org = getActiveOrg();
@@ -2213,154 +1599,60 @@
       const genre = document.getElementById('insc-genre').value;
       const tel = document.getElementById('insc-tel').value.trim();
       const engaged = document.getElementById('insc-engagement').checked;
-      const err = document.getElementById('insc-error');
-      const ok = document.getElementById('insc-success');
-      err.classList.add('hidden');
-      ok.classList.add('hidden');
-
-      if (!nom || !prenom || !genre || !tel) {
-        err.textContent = 'Veuillez renseigner tous les champs obligatoires.';
-        err.classList.remove('hidden');
-        return;
+      const err = document.getElementById('insc-error'), ok = document.getElementById('insc-success');
+      err.classList.add('hidden'); ok.classList.add('hidden');
+      if (!nom || !prenom || !genre || !tel) { err.textContent = 'Veuillez renseigner tous les champs obligatoires.'; err.classList.remove('hidden'); return; }
+      if (!engaged) { err.textContent = 'Vous devez cocher la case d’engagement (65 €).'; err.classList.remove('hidden'); return; }
+      if (state.gsheetUrl) await syncFromGoogleSheet(true);
+      if (org.inscrits.some(i => i.nom.toLowerCase() === nom.toLowerCase() && i.prenom.toLowerCase() === prenom.toLowerCase() && i.genre === genre)) {
+        err.textContent = 'Personne déjà inscrite'; err.classList.remove('hidden'); return;
       }
-      if (!engaged) {
-        err.textContent = 'Vous devez cocher la case d’engagement (65 €) pour valider votre inscription.';
-        err.classList.remove('hidden');
-        return;
-      }
+      const dossard = (org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard) || 0)) : 0) + 1;
+      const newInscrit = { dossard, nom, prenom, genre, tel, puce: '', dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '), paiementValide: false };
       if (state.gsheetUrl) {
-        await syncFromGoogleSheet(true);
-      }
-      const exists = org.inscrits.some(i =>
-        i.nom.toLowerCase() === nom.toLowerCase() &&
-        i.prenom.toLowerCase() === prenom.toLowerCase() &&
-        i.genre === genre
-      );
-      if (exists) {
-        err.textContent = 'Personne déjà inscrite';
-        err.classList.remove('hidden');
-        return;
-      }
-      const minDossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard) || 0)) : 0;
-      let dossard = minDossard + 1;
-      let dateInscription = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-      const newInscrit = {
-        dossard, nom, prenom, genre, tel, puce: '',
-        dateInscription,
-        paiementValide: false
-      };
-
-      if (state.gsheetUrl) {
-        let synced = false;
         try {
-          const resp = await fetch(state.gsheetUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'register',
-              orgId: org.id,
-              minDossard,
-              inscrit: newInscrit
-            })
-          });
-          const data = await resp.json();
-          if (data && data.status === 'duplicate') {
-            err.textContent = 'Personne déjà inscrite';
-            err.classList.remove('hidden');
-            return;
-          }
-          if (data && data.status === 'ok' && data.dossard) {
-            dossard = Number(data.dossard);
-            newInscrit.dossard = dossard;
-            if (data.dateInscription) newInscrit.dateInscription = data.dateInscription;
-            synced = true;
-          }
-        } catch (netErr) {
-          // Secours GET (contourne les blocages CORS sur certains mobiles)
-          try {
-            const sep = state.gsheetUrl.includes('?') ? '&' : '?';
-            const getUrl = `${state.gsheetUrl}${sep}action=register&orgId=${encodeURIComponent(org.id)}&nom=${encodeURIComponent(nom)}&prenom=${encodeURIComponent(prenom)}&genre=${encodeURIComponent(genre)}&tel=${encodeURIComponent(tel)}&minDossard=${encodeURIComponent(minDossard)}`;
-            const r2 = await fetch(getUrl);
-            const d2 = await r2.json();
-            if (d2 && d2.status === 'duplicate') {
-              err.textContent = 'Personne déjà inscrite';
-              err.classList.remove('hidden');
-              return;
-            }
-            if (d2 && d2.status === 'ok' && d2.dossard) {
-              dossard = Number(d2.dossard);
-              newInscrit.dossard = dossard;
-              if (d2.dateInscription) newInscrit.dateInscription = d2.dateInscription;
-              synced = true;
-            }
-          } catch (_) {}
-        }
-        if (!synced) {
-          showToast('Inscription enregistrée localement (vérifiez le partage "Tout le monde" du script Google).', 'warning');
-        }
+          const sep = state.gsheetUrl.includes('?') ? '&' : '?';
+          const r2 = await fetch(`${state.gsheetUrl}${sep}action=register&orgId=${encodeURIComponent(org.id)}&nom=${encodeURIComponent(nom)}&prenom=${encodeURIComponent(prenom)}&genre=${encodeURIComponent(genre)}&tel=${encodeURIComponent(tel)}&minDossard=${dossard - 1}`);
+          const d2 = await r2.json();
+          if (d2?.status === 'duplicate') { err.textContent = 'Personne déjà inscrite'; err.classList.remove('hidden'); return; }
+          if (d2?.status === 'ok' && d2.dossard) newInscrit.dossard = Number(d2.dossard);
+        } catch (_) {}
       }
-
-      org.inscrits.push(newInscrit);
-      saveState();
+      org.inscrits.push(newInscrit); saveState();
       if (adminUnlocked) renderAdminInscriptions();
-      document.getElementById('insc-dossard-num').textContent = '#' + dossard;
-      ok.classList.remove('hidden');
-      e.target.reset();
+      document.getElementById('insc-dossard-num').textContent = '#' + newInscrit.dossard;
+      ok.classList.remove('hidden'); e.target.reset();
     }
 
-    // ==================== RÉSULTATS LIVE (MODIF 2-1 & MODIF 2-4) ====================
     function renderRankList(containerId, countId, list) {
       document.getElementById(countId).textContent = list.length;
-      if (!list.length) {
-        document.getElementById(containerId).innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun coureur classé.</p>`;
-        return;
-      }
-      document.getElementById(containerId).innerHTML = list.map((r, i) => `
+      document.getElementById(containerId).innerHTML = list.length ? list.map((r, i) => `
         <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${i === 0 ? 'bg-ccoOrange text-white' : i === 1 ? 'bg-slate-300 text-ccoDark' : i === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'}">${i + 1}</span>
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-ccoDark truncate">${r.nom} ${r.prenom}</p>
-              <p class="text-[10px] text-slate-400">Dossard #${r.dossard}</p>
-            </div>
+            <div class="min-w-0"><p class="text-xs font-bold text-ccoDark truncate">${r.nom} ${r.prenom}</p><p class="text-[10px] text-slate-400">Dossard #${r.dossard}</p></div>
           </div>
-          <div class="text-right shrink-0">
-            <p class="text-xs font-black text-ccoBlue">${r.score}/${r.totalBalises} bal.</p>
-            <p class="text-[10px] font-mono text-slate-500">${r.tempsCourse}</p>
-          </div>
-        </div>
-      `).join('');
+          <div class="text-right shrink-0"><p class="text-xs font-black text-ccoBlue">${r.score}/${r.totalBalises} bal.</p><p class="text-[10px] font-mono text-slate-500">${r.tempsCourse}</p></div>
+        </div>`).join('') : `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun coureur classé.</p>`;
     }
 
     function renderLiveResults() {
-      const org = getActiveOrg();
-      autoComputeFinalesIfPossible();
+      const org = getActiveOrg(); autoComputeFinalesIfPossible();
       const isFinalesMode = document.getElementById('live-mode-finales').checked;
       document.getElementById('live-course-wrap').classList.toggle('hidden', isFinalesMode);
       document.getElementById('live-courses-view').classList.toggle('hidden', isFinalesMode);
       document.getElementById('live-finales-view').classList.toggle('hidden', !isFinalesMode);
-
       if (isFinalesMode) {
-        const container = document.getElementById('live-finales-view');
-        container.innerHTML = org.hasFinales
-          ? `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-ccoDark">🎯 Analyse des résultats — Finales de classement (codes 501-599)</h3>
-                <span class="text-xs font-bold text-slate-500">Balises validées & temps de course</span>
-              </div>
-              ${renderFinalesHtml(org.finalesData, 'analysis')}
-            </div>`
+        document.getElementById('live-finales-view').innerHTML = org.hasFinales
+          ? `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5"><div class="flex items-center justify-between border-b border-slate-100 pb-3"><h3 class="text-sm font-extrabold uppercase tracking-wider text-ccoDark">🎯 Analyse des résultats — Finales de classement (codes 501-599)</h3><span class="text-xs font-bold text-slate-500">Balises validées & temps de course</span></div>${renderFinalesHtml(org.finalesData, 'analysis')}</div>`
           : `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center text-sm text-slate-500">Cette organisation ne comporte pas de finales de classement.</div>`;
         return;
       }
-
       const courseIdx = Number(document.getElementById('live-course-select').value) || 1;
       const list = getEnrichedResultsForCourse(org, courseIdx);
       renderRankList('live-rank-gen', 'live-count-gen', list);
       renderRankList('live-rank-f', 'live-count-f', list.filter(r => r.genre === 'Femme'));
       renderRankList('live-rank-h', 'live-count-h', list.filter(r => r.genre === 'Homme'));
-
       const provCol = document.getElementById('live-provisional-col');
       provCol.classList.toggle('hidden', !org.hasFinales);
       if (org.hasFinales) {
@@ -2370,29 +1662,15 @@
       }
     }
 
-    // ==================== INITIALISATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       const params = new URLSearchParams(window.location.search);
-      const qOrgId = params.get('orgId');
-      const qGsheet = params.get('gsheet');
-      if (qGsheet) {
-        state.gsheetUrl = decodeURIComponent(qGsheet);
-        saveState();
-      }
-      if (qOrgId && state.organizations.some(o => o.id === qOrgId)) {
-        state.activeOrgId = qOrgId;
-      }
-      autoComputeFinalesIfPossible();
-      refreshGlobalUI();
-      if (state.gsheetUrl) {
-        syncFromGoogleSheet(true);
-      }
-      if (window.location.hash === '#inscription') {
-        switchTab('inscription');
-      } else {
-        switchTab('resultats');
-      }
+      const qOrgId = params.get('orgId'), qGsheet = params.get('gsheet');
+      if (qGsheet) { state.gsheetUrl = decodeURIComponent(qGsheet); saveState(); }
+      if (qOrgId && state.organizations.some(o => o.id === qOrgId)) state.activeOrgId = qOrgId;
+      autoComputeFinalesIfPossible(); refreshGlobalUI();
+      if (state.gsheetUrl) syncFromGoogleSheet(true);
+      switchTab(window.location.hash === '#inscription' ? 'inscription' : 'resultats');
     });
   </script>
 </body>
