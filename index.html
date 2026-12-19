@@ -1441,7 +1441,11 @@
     function generateQRCode() {
       const box = document.getElementById('qrcode-box');
       if (!box) return;
-      const url = window.location.href.split('#')[0] + '#inscription';
+      const org = getActiveOrg();
+      const params = new URLSearchParams();
+      params.set('orgId', org.id);
+      if (state.gsheetUrl) params.set('gsheet', state.gsheetUrl);
+      const url = `${window.location.href.split('#')[0].split('?')[0]}?${params.toString()}#inscription`;
       document.getElementById('qrcode-url-input').value = url;
       box.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
@@ -1920,51 +1924,75 @@
         const pdfBlob = doc.output('blob');
 
         // Boîte de dialogue native si supportée par le navigateur
-        if (window.showSaveFilePicker) {
+        if (window.showSaveFilePicker && window.self === window.top) {
           try {
             const handle = await window.showSaveFilePicker({
               suggestedName: filename,
-              types: [{ description: 'Document PDF', accept: { 'application/pdf': ['.pdf'] } }]
+              types: [{
+                description: 'Document PDF',
+                accept: { 'application/pdf': ['.pdf'] }
+              }]
             });
             const writable = await handle.createWritable();
             await writable.write(pdfBlob);
             await writable.close();
-            showToast(`PDF "${filename}" enregistré !`, 'success');
+            showToast(`PDF enregistré : ${filename}`, 'success');
             return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
+          } catch (pickerErr) {
+            if (pickerErr && pickerErr.name === 'AbortError') {
+              showToast('Export PDF annulé.', 'info');
+              return;
+            }
           }
         }
 
-        // Fallback téléchargement classique
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(pdfBlob);
-        a.download = filename;
-        a.click();
-        showToast(`PDF "${filename}" téléchargé !`, 'success');
+        // Repli standard (téléchargement direct + ouverture impression si besoin)
+        doc.save(filename);
+        showToast(`PDF téléchargé : ${filename}`, 'success');
       } catch (err) {
-        // Fallback texte propre si jsPDF CDN est indisponible
-        const txt = JSON.stringify(org.finalesData, null, 2);
-        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename.replace(/\.pdf$/i, '.txt');
-        a.click();
-        showToast('Export de secours généré (PDF indisponible hors ligne).', 'warning');
+        showToast('Erreur lors de la génération du PDF : ' + (err && err.message ? err.message : err), 'error');
       }
     }
 
-    // ==================== 3. SÉCURITÉ & GOOGLE SHEETS ====================
-    function renderAdminSettings() {
-      document.getElementById('gsheet-url-input').value = state.gsheetUrl || '';
-      document.getElementById('setting-admin-pass').value = state.adminPass;
-      document.getElementById('setting-chrono-pass').value = state.chronoPass;
-    }
-
-    function saveGoogleSheetUrl() {
-      state.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
-      saveState();
-      showToast('URL Google Apps Script enregistrée.', 'success');
+    async function syncFromGoogleSheet(silent = false) {
+      if (!state.gsheetUrl) return;
+      const org = getActiveOrg();
+      try {
+        const sep = state.gsheetUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.gsheetUrl}${sep}orgId=${encodeURIComponent(org.id)}&_=${Date.now()}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        if (data && Array.isArray(data.inscrits)) {
+          const localByKey = new Map(org.inscrits.map(i => [`${i.nom.toLowerCase()}|${i.prenom.toLowerCase()}|${i.genre.toLowerCase()}`, i]));
+          const merged = data.inscrits.map(remote => {
+            const key = `${String(remote.nom || '').toLowerCase()}|${String(remote.prenom || '').toLowerCase()}|${String(remote.genre || '').toLowerCase()}`;
+            const local = localByKey.get(key);
+            return {
+              dossard: Number(remote.dossard),
+              nom: String(remote.nom || '').toUpperCase(),
+              prenom: String(remote.prenom || ''),
+              genre: remote.genre === 'Femme' ? 'Femme' : 'Homme',
+              tel: remote.tel || (local ? local.tel : ''),
+              puce: remote.puce || (local ? local.puce : ''),
+              dateInscription: remote.dateInscription || (local ? local.dateInscription : ''),
+              paiementValide: Boolean(remote.paiementValide)
+            };
+          });
+          // Conserver d'éventuelles saisies locales non encore poussées (si même nom/prénom/genre absent côté Sheet)
+          const remoteKeys = new Set(merged.map(i => `${i.nom.toLowerCase()}|${i.prenom.toLowerCase()}|${i.genre.toLowerCase()}`));
+          org.inscrits.forEach(local => {
+            const key = `${local.nom.toLowerCase()}|${local.prenom.toLowerCase()}|${local.genre.toLowerCase()}`;
+            if (!remoteKeys.has(key)) merged.push(local);
+          });
+          merged.sort((a, b) => Number(a.dossard) - Number(b.dossard));
+          org.inscrits = merged;
+          saveState();
+          if (adminUnlocked) renderAdminInscriptions();
+          if (!silent) showToast('Inscriptions synchronisées depuis Google Sheets !', 'success');
+        }
+      } catch (err) {
+        if (!silent) showToast('Lecture Google Sheets impossible (vérifiez le déploiement /exec).', 'warning');
+      }
     }
 
     async function syncToGoogleSheet() {
@@ -1978,7 +2006,11 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'syncAll', payload: { balises: org.courses[0].balises, inscrits: org.inscrits } })
+          body: JSON.stringify({
+            action: 'syncAll',
+            orgId: org.id,
+            payload: { balises: org.courses[0].balises, inscrits: org.inscrits }
+          })
         });
         showToast('Synchronisation envoyée à Google Sheets !', 'success');
       } catch {
@@ -2109,7 +2141,7 @@
     }
 
     // ==================== INSCRIPTION PUBLIQUE ====================
-    function submitPublicInscription(e) {
+    async function submitPublicInscription(e) {
       e.preventDefault();
       const org = getActiveOrg();
       const nom = document.getElementById('insc-nom').value.trim().toUpperCase();
@@ -2132,6 +2164,9 @@
         err.classList.remove('hidden');
         return;
       }
+      if (state.gsheetUrl) {
+        await syncFromGoogleSheet(true);
+      }
       const exists = org.inscrits.some(i =>
         i.nom.toLowerCase() === nom.toLowerCase() &&
         i.prenom.toLowerCase() === prenom.toLowerCase() &&
@@ -2142,13 +2177,53 @@
         err.classList.remove('hidden');
         return;
       }
-      const dossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard))) + 1 : 1;
-      org.inscrits.push({
+      const minDossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard) || 0)) : 0;
+      let dossard = minDossard + 1;
+      let dateInscription = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      const newInscrit = {
         dossard, nom, prenom, genre, tel, puce: '',
-        dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        dateInscription,
         paiementValide: false
-      });
+      };
+
+      if (state.gsheetUrl) {
+        try {
+          const resp = await fetch(state.gsheetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'register',
+              orgId: org.id,
+              minDossard,
+              inscrit: newInscrit
+            })
+          });
+          const data = await resp.json();
+          if (data && data.status === 'duplicate') {
+            err.textContent = 'Personne déjà inscrite';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (data && data.status === 'ok' && data.dossard) {
+            dossard = Number(data.dossard);
+            newInscrit.dossard = dossard;
+            if (data.dateInscription) newInscrit.dateInscription = data.dateInscription;
+          }
+        } catch (netErr) {
+          // Fallback no-cors si redirection Apps Script bloquée en lecture
+          await fetch(state.gsheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'register', orgId: org.id, minDossard, inscrit: newInscrit })
+          });
+        }
+      }
+
+      org.inscrits.push(newInscrit);
       saveState();
+      if (adminUnlocked) renderAdminInscriptions();
       document.getElementById('insc-dossard-num').textContent = '#' + dossard;
       ok.classList.remove('hidden');
       e.target.reset();
@@ -2218,8 +2293,18 @@
     // ==================== INITIALISATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      const params = new URLSearchParams(window.location.search);
+      const qOrgId = params.get('orgId');
+      const qGsheet = params.get('gsheet');
+      if (qGsheet) state.gsheetUrl = qGsheet;
+      if (qOrgId && state.organizations.some(o => o.id === qOrgId)) {
+        state.activeOrgId = qOrgId;
+      }
       autoComputeFinalesIfPossible();
       refreshGlobalUI();
+      if (state.gsheetUrl) {
+        syncFromGoogleSheet(true);
+      }
       if (window.location.hash === '#inscription') {
         switchTab('inscription');
       } else {
