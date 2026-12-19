@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -45,8 +46,6 @@
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .print-only { display: block !important; }
-      .print-page-break { page-break-after: always; }
-      .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl { box-shadow: none !important; }
     }
     .print-only { display: none; }
   </style>
@@ -136,7 +135,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-xl font-extrabold text-ccoDark">Administration CCO Multi-Organisations</h2>
-            <p class="text-xs text-slate-500">Gérez vos organisations, courses, inscriptions, finales de classement et la source .txt.</p>
+            <p class="text-xs text-slate-500">Gérez vos organisations, courses, inscriptions, finales de classement et la synchronisation Google Sheets.</p>
           </div>
           <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">🔒 Verrouiller</button>
         </div>
@@ -146,7 +145,7 @@
           <button onclick="switchAdminSub('orga')" id="sub-btn-orga" class="px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow">A. Organisation & Sauvegarde</button>
           <button onclick="switchAdminSub('courses')" id="sub-btn-courses" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">1. Configuration des courses</button>
           <button onclick="switchAdminSub('inscriptions')" id="sub-btn-inscriptions" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">2. Validation des inscriptions</button>
-          <button onclick="switchAdminSub('settings')" id="sub-btn-settings" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Google Sheets, .txt & Sécurité</button>
+          <button onclick="switchAdminSub('settings')" id="sub-btn-settings" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Google Sheets & Sécurité</button>
         </div>
 
         <!-- A. ORGANISATION & SAUVEGARDE -->
@@ -216,7 +215,7 @@
             </div>
           </div>
 
-          <!-- Bloc Finales de Classement (calcul & PDF A4) -->
+          <!-- Bloc Finales de Classement (calcul auto & PDF A4) -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
@@ -224,11 +223,11 @@
                 <p class="text-xs text-slate-500" id="admin-finales-subtitle"></p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button onclick="proposeFinales()" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow">
+                <button onclick="proposeFinales(true)" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow">
                   🧮 Proposer les finales de classement
                 </button>
-                <button onclick="validateAndPrintFinales()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">
-                  🖨️ Valider & Imprimer PDF A4
+                <button onclick="openPdfExportModal()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">
+                  📄 Exporter PDF A4
                 </button>
               </div>
             </div>
@@ -281,7 +280,7 @@
             <div id="admin-balises-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll pr-2"></div>
           </div>
 
-          <!-- QR Code d'inscription publique (placé dans cette section) -->
+          <!-- QR Code d'inscription publique -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row items-center gap-6">
             <div class="inline-flex p-3 bg-white rounded-2xl border-2 border-dashed border-slate-300 shadow-inner shrink-0" id="qrcode-box"></div>
             <div class="space-y-2 text-center sm:text-left flex-1">
@@ -330,36 +329,8 @@
           </div>
         </div>
 
-        <!-- 3. GOOGLE SHEETS, BASE DE RÉSULTAT (.TXT) & SÉCURITÉ -->
+        <!-- 3. GOOGLE SHEETS & SÉCURITÉ (MODIF 2-5 : bloc Base de résultat .txt supprimé) -->
         <div id="admin-sub-settings" class="hidden space-y-5">
-          <!-- Base de résultat .txt -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-lg font-extrabold text-ccoDark">Base de Résultat (.txt — format sime_result)</h3>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700" id="admin-txt-filename-badge"></span>
-            </div>
-            <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <strong>Plages automatiques de codes balises :</strong>
-              Course 1 : <code>101-199</code> • Course 2 : <code>201-299</code> • Course 3 : <code>301-399</code> • Course 4 : <code>401-499</code> • Finales : <code>501-599</code>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="txt-source-url" placeholder="https://exemple.com/sime_result.txt"
-                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-ccoBlue" />
-              <button onclick="saveAndLoadTxtUrl()" class="px-4 py-2.5 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow shrink-0">
-                🔄 Enregistrer & Charger URL
-              </button>
-              <label class="px-4 py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer text-center shrink-0">
-                📁 Importer un fichier .txt local
-                <input type="file" accept=".txt,.csv" onchange="importLocalTxtFile(event)" class="hidden" />
-              </label>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-500">
-              <span id="txt-lines-info">Aucune donnée chargée.</span>
-              <button onclick="loadDemoTxtData()" class="text-ccoOrange font-bold hover:underline">Recharger l'extrait démo sime_result.txt</button>
-            </div>
-          </div>
-
-          <!-- Google Sheets & Mots de passe -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
               <h3 class="text-lg font-extrabold text-ccoDark">Synchronisation Google Sheets</h3>
@@ -408,22 +379,29 @@
 
       <!-- Contenu Chrono déverrouillé -->
       <div id="chrono-content" class="hidden space-y-5">
-        <!-- Bandeau supérieur -->
+        <!-- Bandeau supérieur (MODIF 2-2 + MODIF 2-5/2-6) -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="min-w-[220px]">
-                <label class="block text-[10px] font-bold uppercase text-slate-400">Organisation</label>
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+            <div class="flex flex-wrap items-end gap-3 flex-1">
+              <div class="min-w-[210px]">
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Organisation</label>
                 <select id="chrono-org-select" onchange="selectOrganization(this.value)"
-                  class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
               </div>
-              <button onclick="refreshLastArriving()" class="mt-3 sm:mt-4 px-5 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-extrabold transition shadow flex items-center gap-2">
-                🔄 Actualiser le dernier arrivant
-              </button>
-              <span id="chrono-detected-course" class="mt-3 sm:mt-4 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-ccoBlue text-xs font-extrabold"></span>
+              <!-- MODIF 2-6 : Bouton noir d'import .txt local à la place du bouton orange -->
+              <label class="px-5 py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-extrabold transition cursor-pointer shadow flex items-center gap-2 shrink-0">
+                📁 Importer un fichier .txt local
+                <input type="file" accept=".txt,.csv" onchange="importLocalTxtFileFromChrono(event)" class="hidden" />
+              </label>
+              <!-- MODIF 2-2 : Liste déroulante de toutes les courses de l'organisation -->
+              <div class="min-w-[210px]">
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Course</label>
+                <select id="chrono-course-select" onchange="onChronoCourseChange(Number(this.value))"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <div class="relative w-64">
+            <div class="flex items-end gap-2">
+              <div class="w-64">
                 <input type="text" id="chrono-search-runner" oninput="filterChronoDropdown()" placeholder="Rechercher Nom ou Prénom..."
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
                 <select id="chrono-runner-dropdown" onchange="selectChronoRunner(this.value)"
@@ -431,6 +409,11 @@
               </div>
               <button onclick="lockChrono()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔒</button>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="chrono-detected-course" class="px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-ccoBlue text-xs font-extrabold"></span>
+            <span id="chrono-file-info" class="text-xs text-slate-500 font-semibold"></span>
           </div>
 
           <!-- Cartes infos coureur sélectionné -->
@@ -448,7 +431,7 @@
               <p id="chrono-card-score" class="text-lg font-black text-ccoBlue">—</p>
             </div>
             <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
-              <p class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course</p>
+              <p class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course (D → A)</p>
               <p id="chrono-card-time" class="text-lg font-black text-ccoOrange">—</p>
             </div>
           </div>
@@ -543,9 +526,8 @@
       </div>
     </section>
 
-    <!-- ==================== 4. RÉSULTATS LIVE (MODIF 2-1) ==================== -->
+    <!-- ==================== 4. RÉSULTATS LIVE (MODIF 2-1 & MODIF 2-4) ==================== -->
     <section id="section-resultats" class="space-y-5">
-      <!-- Bandeau supérieur (sans carte individuelle ni balises) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 flex-1">
           <div class="min-w-[220px] flex-1 sm:flex-none">
@@ -559,15 +541,19 @@
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-sm bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
           </div>
         </div>
-        <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition shrink-0">
-          <input type="checkbox" id="live-mode-finales" onchange="renderLiveResults()" class="w-5 h-5 accent-ccoOrange" />
-          <span class="text-sm font-extrabold text-ccoDark">Afficher les Finales de classement</span>
-        </label>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
+            <input type="checkbox" id="live-mode-finales" onchange="renderLiveResults()" class="w-5 h-5 accent-ccoOrange" />
+            <span class="text-sm font-extrabold text-ccoDark">Afficher les Finales de classement</span>
+          </label>
+          <button onclick="openPdfExportModal()" class="px-4 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-extrabold transition shadow">
+            📄 Exporter PDF
+          </button>
+        </div>
       </div>
 
-      <!-- Mode Courses : 3 colonnes (Général | Femme/Homme | Finales provisoires) -->
+      <!-- Mode Courses : 3 colonnes -->
       <div id="live-courses-view" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Colonne gauche : Général -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
           <div class="bg-ccoDark text-white px-4 py-3 flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider">🏆 Classement Général</h3>
@@ -576,7 +562,6 @@
           <div id="live-rank-gen" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Colonne centre : Par genre (Femme / Homme) -->
         <div class="space-y-5 flex flex-col">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
             <div class="bg-pink-700 text-white px-4 py-2.5 flex items-center justify-between">
@@ -594,7 +579,6 @@
           </div>
         </div>
 
-        <!-- Colonne droite : Finales provisoires (si activées) -->
         <div id="live-provisional-col" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
           <div class="bg-ccoOrange text-white px-4 py-3 flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider">🎯 Finales provisoires</h3>
@@ -609,12 +593,12 @@
     </section>
   </main>
 
-  <!-- ==================== ZONE D'IMPRESSION A4 (FINALES / QR CODE) ==================== -->
+  <!-- ==================== ZONE D'IMPRESSION A4 (QR CODE) ==================== -->
   <div id="print-area" class="print-only p-4"></div>
 
   <!-- ==================== MODALES ==================== -->
-  <!-- Modale confirmation décocher paiement (Oui / Non) -->
-  <div id="modal-confirm-uncheck" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+  <!-- Modale confirmation décocher paiement -->
+  <div id="modal-confirm-uncheck" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
       <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">⚠️</div>
       <h3 class="text-lg font-extrabold text-ccoDark">Annuler la validation ?</h3>
@@ -678,25 +662,45 @@
     </div>
   </div>
 
+  <!-- Modale Export PDF A4 (choix du nom & emplacement) -->
+  <div id="modal-pdf-export" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-100 text-ccoOrange flex items-center justify-center text-xl">📄</div>
+        <div>
+          <h3 class="text-lg font-extrabold text-ccoDark">Exporter les Finales en PDF A4</h3>
+          <p class="text-xs text-slate-500">Choisissez le nom du fichier puis son emplacement d'enregistrement.</p>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nom du fichier PDF</label>
+        <input type="text" id="pdf-filename-input"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-ccoOrange outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('modal-pdf-export').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="confirmExportPdf()" class="px-5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold shadow">Enregistrer le PDF</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-ccoDark text-slate-400 text-center text-xs py-3 no-print">
     CCO — Chronométrage Course d'Orientation • Raid Aventure Pays de Vie • Le Poiré-sur-Vie
   </footer>
 
   <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
   <script>
-    const STORAGE_KEY = 'cco_multi_org_state_v1';
+    const STORAGE_KEY = 'cco_multi_org_state_v2';
 
-    // Extrait réaliste de sime_result.txt pour fonctionnement immédiat
-    const DEMO_SIME_TXT = `35;7204037;bouyer Michael;bouyer Michael;bouyer Michael;OPEN;00:11:27;C;10;32:57:57;107;?;32:57:35;106;?;32:58:45;105;?;32:59:24;104;?;33:01:02;103;?;33:03:20;102;?;33:04:09;101;?;33:05:16;108;?;33:06:17;109;?;33:08:16;110;?;33:08:49;33:09:24;
-9;7204010;Bourrieau Yohann;Bourrieau Yohann;Bourrieau Yohann;OPEN;00:13:17;C;10;32:34:45;105;?;32:37:36;108;?;32:38:45;103;?;32:39:53;102;?;32:41:16;101;?;32:42:18;104;?;32:43:24;109;?;32:45:18;106;?;32:46:12;110;?;32:46:40;107;?;32:47:25;32:48:02;
-4;7204004;POIRIER Alban;POIRIER Alban;POIRIER Alban;OPEN;00:12:48;C;10;32:34:08;110;?;32:33:49;109;?;32:34:25;108;?;32:35:40;103;?;32:36:58;102;?;32:38:14;101;?;32:39:18;104;?;32:41:57;105;?;32:45:27;106;?;32:46:04;107;?;32:46:17;32:46:56;
-8;7204009;Jourdain Sandrine;Jourdain Sandrine;Jourdain Sandrine;OPEN;00:12:22;C;10;32:44:34;107;?;32:44:12;106;?;32:45:27;109;?;32:45:41;105;?;32:46:56;104;?;32:49:50;101;?;32:52:05;102;?;32:52:17;103;?;32:53:50;108;?;32:54:42;110;?;32:56:19;32:56:56;
-5;7204005;Gouas Claire;Gouas Claire;Gouas Claire;OPEN;00:17:50;C;10;32:50:35;110;?;32:50:23;109;?;32:50:57;108;?;32:52:51;103;?;32:54:05;102;?;32:56:01;101;?;32:57:15;104;?;32:59:01;105;?;33:04:55;106;?;33:06:12;107;?;33:07:30;33:08:25;
-34;7204036;Martineau Annabelle;Martineau Annabelle;Martineau Annabelle;OPEN;00:14:21;C;9;32:40:02;110;?;32:41:11;109;?;32:41:42;108;?;32:42:37;102;?;32:44:05;101;?;32:45:13;104;?;32:49:00;105;?;32:52:12;106;?;32:53:20;107;?;32:53:41;32:54:23;
-23;7204024;Charrier Anne Marie;Charrier Anne Marie;Charrier Anne Marie;OPEN;00:16:01;C;9;32:38:07;106;?;32:39:59;105;?;32:41:16;104;?;32:43:17;103;?;32:45:21;102;?;32:47:03;101;?;32:48:16;108;?;32:50:13;109;?;32:51:56;107;?;32:53:24;32:54:08;
-18;7204019;Duvacher Vanessa;Duvacher Vanessa;Duvacher Vanessa;OPEN;00:22:09;C;7;33:03:42;107;?;33:03:22;106;?;33:05:27;105;?;33:06:31;104;?;33:10:45;101;?;33:19:02;102;?;33:19:29;108;?;33:23:26;33:25:51;
-7;7204008;Jourdain Guillaume;Jourdain Guillaume;Jourdain Guillaume;OPEN;00:09:04;C;10;32:44:20;107;?;32:43:54;106;?;32:44:56;105;?;32:45:30;104;?;32:46:55;103;?;32:48:22;102;?;32:49:20;101;?;32:50:30;108;?;32:51:21;109;?;32:52:17;110;?;32:52:44;32:53:24;
-38;7204040;Brisset Thomas;Brisset Thomas;Brisset Thomas;OPEN;00:09:48;C;10;32:45:28;110;?;32:45:04;109;?;32:45:38;108;?;32:46:31;103;?;32:48:18;102;?;32:49:21;101;?;32:50:31;104;?;32:51:39;105;?;32:53:50;106;?;32:54:26;107;?;32:54:34;32:55:16;`;
+    // Données de démonstration Flower O'rientation (2 courses + exemple exact 32:57:35 -> 33:08:49 = 00:11:14)
+    const DEMO_FLOWER_TXT = `1;7204101;COUREUR 1;COUREUR 1;COUREUR 1;OPEN;00:10:27;C;10;32:30:00;101;?;32:30:00;102;?;32:31:10;103;?;32:32:20;104;?;32:33:40;105;?;32:34:50;106;?;32:36:00;107;?;32:37:15;108;?;32:38:30;109;?;32:39:40;110;?;32:40:27;32:40:55;
+3;7204103;COUREUR 3;COUREUR 3;COUREUR 3;OPEN;00:10:57;C;10;32:31:00;101;?;32:31:00;102;?;32:32:15;103;?;32:33:30;104;?;32:34:50;105;?;32:36:05;106;?;32:37:20;107;?;32:38:35;108;?;32:39:50;109;?;32:41:00;110;?;32:41:57;32:42:30;
+2;7204102;COUREUR 2;COUREUR 2;COUREUR 2;OPEN;00:13:27;C;9;32:32:00;101;?;32:32:00;102;?;32:33:20;103;?;32:34:40;104;?;32:36:00;105;?;32:37:30;106;?;32:39:00;107;?;32:40:30;108;?;32:42:00;109;?;32:43:30;32:44:05;
+4;7204104;COUREUR 4;COUREUR 4;COUREUR 4;OPEN;00:14:27;C;9;32:33:00;101;?;32:33:00;102;?;32:34:30;103;?;32:36:00;104;?;32:37:30;105;?;32:39:00;106;?;32:40:40;107;?;32:42:10;108;?;32:43:50;109;?;32:45:20;32:46:00;
+2;7204102;COUREUR 2;COUREUR 2;COUREUR 2;OPEN;00:11:27;C;10;32:57:57;201;?;32:57:35;202;?;32:58:45;203;?;32:59:24;204;?;33:01:02;206;?;33:03:20;205;?;33:04:09;207;?;33:05:16;208;?;33:06:17;209;?;33:08:16;210;?;33:08:49;33:09:24;
+1;7204101;COUREUR 1;COUREUR 1;COUREUR 1;OPEN;00:12:15;C;10;32:55:00;201;?;32:55:00;202;?;32:56:10;203;?;32:57:20;204;?;32:58:30;205;?;32:59:45;206;?;33:01:00;207;?;33:02:15;208;?;33:03:30;209;?;33:04:45;210;?;33:05:55;33:06:30;
+3;7204103;COUREUR 3;COUREUR 3;COUREUR 3;OPEN;00:12:40;C;10;32:56:00;201;?;32:56:00;202;?;32:57:12;203;?;32:58:30;204;?;32:59:40;205;?;33:01:00;206;?;33:02:10;207;?;33:03:30;208;?;33:04:50;209;?;33:06:00;210;?;33:07:30;33:08:10;
+4;7204104;COUREUR 4;COUREUR 4;COUREUR 4;OPEN;00:13:10;C;10;32:57:00;201;?;32:57:00;202;?;32:58:20;203;?;32:59:40;204;?;33:01:00;205;?;33:02:20;206;?;33:03:40;207;?;33:05:00;208;?;33:06:20;209;?;33:07:40;210;?;33:09:10;33:09:50;`;
 
     function makeDefaultCourse(index) {
       const base = index * 100;
@@ -715,30 +719,24 @@
 
     function createDefaultOrg() {
       return {
-        id: 'org_' + Date.now(),
-        name: 'Raid Aventure — Le Poiré-sur-Vie 2026',
+        id: 'org_flower_2026',
+        name: "Flower O'rientation",
         location: 'Le Poiré-sur-Vie',
         date: '2026-12-19',
         club: 'Raid Aventure Pays de Vie',
-        courseCount: 1,
+        courseCount: 2,
         hasFinales: true,
         finalesType: 'group4',
-        courses: [makeDefaultCourse(1)],
+        courses: [makeDefaultCourse(1), makeDefaultCourse(2)],
         inscrits: [
-          { dossard: 35, nom: 'BOUYER', prenom: 'Michael', genre: 'Homme', tel: '0611223344', puce: '7204037', dateInscription: '2026-12-18 09:10', paiementValide: true },
-          { dossard: 9, nom: 'BOURRIEAU', prenom: 'Yohann', genre: 'Homme', tel: '0611223345', puce: '7204010', dateInscription: '2026-12-18 09:15', paiementValide: true },
-          { dossard: 4, nom: 'POIRIER', prenom: 'Alban', genre: 'Homme', tel: '0611223346', puce: '7204004', dateInscription: '2026-12-18 09:20', paiementValide: true },
-          { dossard: 7, nom: 'JOURDAIN', prenom: 'Guillaume', genre: 'Homme', tel: '0611223347', puce: '7204008', dateInscription: '2026-12-18 09:25', paiementValide: true },
-          { dossard: 38, nom: 'BRISSET', prenom: 'Thomas', genre: 'Homme', tel: '0611223348', puce: '7204040', dateInscription: '2026-12-18 09:30', paiementValide: true },
-          { dossard: 8, nom: 'JOURDAIN', prenom: 'Sandrine', genre: 'Femme', tel: '0611223349', puce: '7204009', dateInscription: '2026-12-18 09:35', paiementValide: true },
-          { dossard: 5, nom: 'GOUAS', prenom: 'Claire', genre: 'Femme', tel: '0611223350', puce: '7204005', dateInscription: '2026-12-18 09:40', paiementValide: true },
-          { dossard: 34, nom: 'MARTINEAU', prenom: 'Annabelle', genre: 'Femme', tel: '0611223351', puce: '7204036', dateInscription: '2026-12-18 09:45', paiementValide: true },
-          { dossard: 23, nom: 'CHARRIER', prenom: 'Anne Marie', genre: 'Femme', tel: '0611223352', puce: '7204024', dateInscription: '2026-12-18 09:50', paiementValide: true },
-          { dossard: 18, nom: 'DUVACHER', prenom: 'Vanessa', genre: 'Femme', tel: '0611223353', puce: '7204019', dateInscription: '2026-12-18 09:55', paiementValide: true }
+          { dossard: 1, nom: 'COUREUR', prenom: '1', genre: 'Femme', tel: '0611223301', puce: '7204101', dateInscription: '2026-12-18 09:10', paiementValide: true },
+          { dossard: 2, nom: 'COUREUR', prenom: '2', genre: 'Homme', tel: '0611223302', puce: '7204102', dateInscription: '2026-12-18 09:15', paiementValide: true },
+          { dossard: 3, nom: 'COUREUR', prenom: '3', genre: 'Femme', tel: '0611223303', puce: '7204103', dateInscription: '2026-12-18 09:20', paiementValide: true },
+          { dossard: 4, nom: 'COUREUR', prenom: '4', genre: 'Homme', tel: '0611223304', puce: '7204104', dateInscription: '2026-12-18 09:25', paiementValide: true }
         ],
-        txtRaw: DEMO_SIME_TXT,
+        txtRaw: DEMO_FLOWER_TXT,
         txtUrl: '',
-        txtFileName: 'sime_result.txt (démo)',
+        txtFileName: 'flower_result.txt (démo)',
         finalesData: null
       };
     }
@@ -749,6 +747,7 @@
       gsheetUrl: '',
       activeOrgId: '',
       activeCourseIndex: 1,
+      chronoCourseIndex: 1,
       organizations: [],
       savedParcours: []
     };
@@ -757,7 +756,6 @@
     let chronoUnlocked = false;
     let pendingUncheckDossard = null;
     let chronoSelectedKey = null;
-    let qrCodeInstance = null;
 
     function loadState() {
       try {
@@ -766,6 +764,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.organizations) && parsed.organizations.length) {
             state = parsed;
+            if (!state.chronoCourseIndex) state.chronoCourseIndex = 1;
             return;
           }
         }
@@ -773,6 +772,7 @@
       const org = createDefaultOrg();
       state.organizations = [org];
       state.activeOrgId = org.id;
+      state.chronoCourseIndex = 2; // Pour montrer immédiatement l'exemple 32:57:35 -> 33:08:49 = 00:11:14
       saveState();
     }
 
@@ -829,15 +829,17 @@
         generateQRCode();
       }
       if (sub === 'inscriptions') renderAdminInscriptions();
-      if (sub === 'orga') renderAdminFinalesPreview();
+      if (sub === 'orga') {
+        autoComputeFinalesIfPossible();
+        renderAdminFinalesPreview();
+      }
       if (sub === 'settings') renderAdminSettings();
     }
 
     // ==================== VERROUS MOTS DE PASSE ====================
     function unlockAdmin(e) {
       e.preventDefault();
-      const val = document.getElementById('admin-pass-input').value;
-      if (val === state.adminPass) {
+      if (document.getElementById('admin-pass-input').value === state.adminPass) {
         adminUnlocked = true;
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-content').classList.remove('hidden');
@@ -856,8 +858,7 @@
 
     function unlockChrono(e) {
       e.preventDefault();
-      const val = document.getElementById('chrono-pass-input').value;
-      if (val === state.chronoPass) {
+      if (document.getElementById('chrono-pass-input').value === state.chronoPass) {
         chronoUnlocked = true;
         document.getElementById('chrono-lock').classList.add('hidden');
         document.getElementById('chrono-content').classList.remove('hidden');
@@ -874,7 +875,7 @@
       document.getElementById('chrono-pass-input').value = '';
     }
 
-    // ==================== PARSER SIME_RESULT.TXT ====================
+    // ==================== PARSER SIME_RESULT.TXT (MODIF 2-3 : calcul D -> A) ====================
     function timeToSec(t) {
       if (!t || !t.includes(':')) return 999999;
       const p = t.split(':').map(Number);
@@ -920,7 +921,7 @@
         const dossard = cols[0];
         const puce = cols[1];
         const fullName = cols[2] || cols[3] || `Dossard ${dossard}`;
-        const tempsCourse = cols[6] || '00:00:00';
+        const rawTempsCourse = cols[6] || '00:00:00';
         const heureDepart = cols[9] || '';
 
         const punches = [];
@@ -941,6 +942,19 @@
           i += 3;
         }
 
+        // MODIF 2-3 : Recalcul exact entre la 1ère balise poinçonnée (D) et la dernière balise poinçonnée (A)
+        const timedPunches = punches.filter(p => p.time && timeRegex.test(p.time));
+        let tempsCourse = rawTempsCourse;
+        let tempsSec = timeToSec(rawTempsCourse);
+        if (timedPunches.length >= 2) {
+          const tD = timeToSec(timedPunches[0].time);
+          const tA = timeToSec(timedPunches[timedPunches.length - 1].time);
+          if (tA >= tD && tD < 999999 && tA < 999999) {
+            tempsSec = tA - tD;
+            tempsCourse = secToTime(tempsSec);
+          }
+        }
+
         const courseIndex = detectCourseIndexFromPunches(punches);
         results.push({
           key: `${dossard}_${puce}_${idx}`,
@@ -949,7 +963,7 @@
           puce,
           fullName,
           tempsCourse,
-          tempsSec: timeToSec(tempsCourse),
+          tempsSec,
           heureDepart,
           heureArrivee,
           punches,
@@ -977,7 +991,7 @@
         const prev = i > 0 ? balises[i - 1] : null;
         const punch = punchMap.get(b.code);
 
-        let status = 'missing'; // valid | broken | missing
+        let status = 'missing';
         if (punch) {
           if (prev && prev.lockNext) {
             const prevPunch = punchMap.get(prev.code);
@@ -1066,11 +1080,24 @@
           `<option value="${c.index}" ${c.index === current ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`
         ).join('');
       }
+
+      // MODIF 2-2 : Sélecteur de courses Chronométrage
+      const chronoCourseSel = document.getElementById('chrono-course-select');
+      if (chronoCourseSel) {
+        const cur = org.courses.some(c => c.index === state.chronoCourseIndex) ? state.chronoCourseIndex : org.courses[0].index;
+        state.chronoCourseIndex = cur;
+        chronoCourseSel.innerHTML = org.courses.map(c =>
+          `<option value="${c.index}" ${c.index === cur ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`
+        ).join('');
+      }
     }
 
     function selectOrganization(id) {
       state.activeOrgId = id;
       state.activeCourseIndex = 1;
+      state.chronoCourseIndex = 1;
+      chronoSelectedKey = null;
+      autoComputeFinalesIfPossible();
       saveState();
       refreshGlobalUI();
       if (adminUnlocked) renderAdminAll();
@@ -1080,6 +1107,7 @@
 
     function createNewOrg() {
       const org = createDefaultOrg();
+      org.id = 'org_' + Date.now();
       org.name = `Nouvelle Organisation ${state.organizations.length + 1}`;
       org.inscrits = [];
       org.txtRaw = '';
@@ -1102,9 +1130,11 @@
       org.hasFinales = document.getElementById('org-has-finales').checked;
       org.finalesType = document.getElementById('org-finales-type').value;
       document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
+      autoComputeFinalesIfPossible();
       saveState();
       refreshGlobalUI();
       renderAdminFinalesPreview();
+      renderLiveResults();
     }
 
     function saveCurrentOrg(toast = false) {
@@ -1131,10 +1161,10 @@
       while (org.courses.length < n) {
         org.courses.push(makeDefaultCourse(org.courses.length + 1));
       }
-      if (org.courses.length > n) {
-        org.courses = org.courses.slice(0, n);
-      }
+      if (org.courses.length > n) org.courses = org.courses.slice(0, n);
       state.activeCourseIndex = 1;
+      state.chronoCourseIndex = 1;
+      autoComputeFinalesIfPossible();
       saveState();
       renderAdminAll();
       refreshGlobalUI();
@@ -1161,6 +1191,7 @@
           org.id = 'org_' + Date.now();
           state.organizations.push(org);
           state.activeOrgId = org.id;
+          autoComputeFinalesIfPossible();
           saveState();
           renderAdminAll();
           refreshGlobalUI();
@@ -1185,6 +1216,7 @@
       document.getElementById('org-finales-type').value = org.finalesType || 'group4';
       document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
 
+      autoComputeFinalesIfPossible();
       renderAdminFinalesPreview();
       renderAdminCourseConfig();
       renderAdminInscriptions();
@@ -1309,10 +1341,7 @@
     function saveCurrentParcours() {
       const name = document.getElementById('parcours-name').value.trim();
       const err = document.getElementById('parcours-name-error');
-      if (!name) {
-        err.classList.remove('hidden');
-        return;
-      }
+      if (!name) { err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
       const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
       course.name = name;
@@ -1363,7 +1392,6 @@
       showToast(`Parcours "${p.name}" chargé !`, 'success');
     }
 
-    // QR Code
     function generateQRCode() {
       const box = document.getElementById('qrcode-box');
       if (!box) return;
@@ -1371,7 +1399,7 @@
       document.getElementById('qrcode-url-input').value = url;
       box.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
-        qrCodeInstance = new QRCode(box, { text: url, width: 136, height: 136, colorDark: '#0b1220', colorLight: '#ffffff' });
+        new QRCode(box, { text: url, width: 136, height: 136, colorDark: '#0b1220', colorLight: '#ffffff' });
       }
     }
 
@@ -1535,11 +1563,19 @@
       showToast('Fichier coureur CSV exporté !', 'success');
     }
 
-    // ==================== FINALES DE CLASSEMENT ====================
-    function proposeFinales() {
+    // ==================== FINALES DE CLASSEMENT (MODIF 2-4 : calcul auto) ====================
+    function autoComputeFinalesIfPossible() {
+      const org = getActiveOrg();
+      if (!org || !org.hasFinales) return;
+      const all = parseSimeTxt(org.txtRaw);
+      if (!all.length) return;
+      proposeFinales(false);
+    }
+
+    function proposeFinales(showFeedback = true) {
       const org = getActiveOrg();
       if (!org.hasFinales) {
-        showToast('Activez d’abord l’option Finales de Classement.', 'warning');
+        if (showFeedback) showToast('Activez d’abord l’option Finales de Classement.', 'warning');
         return;
       }
       const type = org.finalesType || 'group4';
@@ -1576,7 +1612,6 @@
             }
             result.byGenre[genre] = groups;
           } else {
-            // 2+ courses : calcul total des places & total des temps pour départage
             const stats = new Map();
             byCourseGenre.forEach(list => {
               list.forEach((r, idx) => {
@@ -1610,7 +1645,6 @@
                   }
                 }
               });
-              // Repêchage si groupe incomplet
               if (candidates.length < groupSize) {
                 Array.from(stats.values())
                   .filter(s => !assigned.has(s.id) && !candidates.some(c => c.id === s.id))
@@ -1631,19 +1665,23 @@
 
       org.finalesData = result;
       saveState();
-      renderAdminFinalesPreview();
-      renderLiveResults();
-      showToast('Finales de classement calculées !', 'success');
+      if (showFeedback) {
+        renderAdminFinalesPreview();
+        renderLiveResults();
+        showToast('Finales de classement calculées !', 'success');
+      }
     }
 
     function renderFinalesHtml(finalesData, namesOnly = false) {
-      if (!finalesData) return `<p class="text-xs text-slate-500 italic">Aucune finale générée pour l'instant.</p>`;
+      if (!finalesData) return `<p class="text-xs text-slate-500 italic">Importez un fichier .txt pour calculer les finales provisoires.</p>`;
       let html = '';
       ['Femme', 'Homme'].forEach(genre => {
         const data = finalesData.byGenre[genre] || [];
         const badgeColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-ccoBlue';
         html += `<div class="space-y-2"><div class="${badgeColor} text-white px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase">${genre}</div>`;
-        if (finalesData.type === 'poursuite') {
+        if (!data.length) {
+          html += `<p class="text-xs text-slate-400 italic px-2">Aucun coureur ${genre.toLowerCase()} classé.</p>`;
+        } else if (finalesData.type === 'poursuite') {
           html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${namesOnly ? '' : '<th class="px-2.5 py-1.5">Écart départ</th><th class="px-2.5 py-1.5">Temps réf.</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
           data.forEach(r => {
             html += `<tr><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold">${r.name}</td>${namesOnly ? '' : `<td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${r.gap}</td><td class="px-2.5 py-1.5 font-mono">${r.temps}</td>`}</tr>`;
@@ -1672,87 +1710,142 @@
         : `<p class="text-xs text-slate-500 italic">Cochez « Activer Finales de Classement » ci-dessus pour utiliser ce module.</p>`;
     }
 
-    function validateAndPrintFinales() {
+    // ==================== EXPORT PDF A4 (jsPDF + showSaveFilePicker) ====================
+    function openPdfExportModal() {
       const org = getActiveOrg();
+      autoComputeFinalesIfPossible();
       if (!org.finalesData) {
-        showToast('Générez d’abord les finales avant d’imprimer.', 'warning');
+        showToast('Aucune finale disponible à exporter.', 'warning');
         return;
       }
-      document.getElementById('print-area').innerHTML = `
-        <div class="space-y-4">
-          <div class="border-b-2 border-black pb-3 flex justify-between items-end">
-            <div>
-              <h1 class="text-2xl font-black">${org.name}</h1>
-              <p class="text-sm font-bold">FINALÉS DE CLASSEMENT — ${org.club || ''}</p>
-            </div>
-            <p class="text-xs">${org.date || ''}</p>
-          </div>
-          ${renderFinalesHtml(org.finalesData, false)}
-        </div>
-      `;
-      window.print();
+      const safeName = org.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const dateStr = org.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('pdf-filename-input').value = `Finales_${safeName}_${dateStr}.pdf`;
+      document.getElementById('modal-pdf-export').classList.remove('hidden');
     }
 
-    // ==================== 3. SOURCE .TXT & SÉCURITÉ ====================
-    function renderAdminSettings() {
+    async function confirmExportPdf() {
       const org = getActiveOrg();
-      document.getElementById('txt-source-url').value = org.txtUrl || '';
-      document.getElementById('admin-txt-filename-badge').textContent = org.txtFileName || 'Aucun fichier';
-      const lines = (org.txtRaw || '').split(/\r?\n/).filter(Boolean).length;
-      document.getElementById('txt-lines-info').textContent = `${lines} ligne(s) de résultat actuellement en mémoire.`;
+      let filename = (document.getElementById('pdf-filename-input').value || 'Finales_CCO.pdf').trim();
+      if (!filename.toLowerCase().endsWith('.pdf')) filename += '.pdf';
+      document.getElementById('modal-pdf-export').classList.add('hidden');
+
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('jsPDF indisponible');
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        let y = 18;
+
+        const addPageIfNeeded = (needed = 12) => {
+          if (y + needed > 280) {
+            doc.addPage();
+            y = 18;
+          }
+        };
+
+        // En-tête PDF
+        doc.setFillColor(11, 18, 32);
+        doc.rect(0, 0, 210, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text(org.name, 14, 13);
+        doc.setFontSize(10);
+        doc.setTextColor(255, 107, 0);
+        doc.text(`FINALES DE CLASSEMENT — ${org.club || 'Raid Aventure Pays de Vie'} • ${org.date || ''}`, 14, 21);
+        y = 38;
+
+        ['Femme', 'Homme'].forEach(genre => {
+          addPageIfNeeded(20);
+          doc.setFillColor(genre === 'Femme' ? 190 : 0, genre === 'Femme' ? 24 : 85, genre === 'Femme' ? 93 : 196);
+          doc.rect(14, y - 5, 182, 8, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'bold');
+          doc.text(genre.toUpperCase(), 18, y + 0.5);
+          y += 10;
+
+          const data = org.finalesData.byGenre[genre] || [];
+          doc.setTextColor(11, 18, 32);
+          doc.setFontSize(10);
+
+          if (!data.length) {
+            doc.setFont('helvetica', 'italic');
+            doc.text(`Aucun coureur ${genre.toLowerCase()} classé.`, 18, y);
+            y += 8;
+          } else if (org.finalesData.type === 'poursuite') {
+            data.forEach(r => {
+              addPageIfNeeded(8);
+              doc.setFont('helvetica', 'bold');
+              doc.text(`${r.rank}. ${r.name}`, 18, y);
+              doc.setFont('helvetica', 'normal');
+              doc.text(`Écart : ${r.gap}  |  Temps réf. : ${r.temps}`, 115, y);
+              y += 7;
+            });
+          } else {
+            data.forEach(g => {
+              addPageIfNeeded(14);
+              doc.setFillColor(241, 245, 249);
+              doc.rect(14, y - 4, 182, 7, 'F');
+              doc.setFont('helvetica', 'bold');
+              doc.text(g.label, 18, y + 1);
+              y += 9;
+              doc.setFont('helvetica', 'normal');
+              g.runners.forEach((n, idx) => {
+                addPageIfNeeded(7);
+                doc.text(`${idx + 1}. ${n}`, 22, y);
+                y += 6;
+              });
+              y += 3;
+            });
+          }
+          y += 6;
+        });
+
+        const pdfBlob = doc.output('blob');
+
+        // Boîte de dialogue native si supportée par le navigateur
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: filename,
+              types: [{ description: 'Document PDF', accept: { 'application/pdf': ['.pdf'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(pdfBlob);
+            await writable.close();
+            showToast(`PDF "${filename}" enregistré !`, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback téléchargement classique
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(pdfBlob);
+        a.download = filename;
+        a.click();
+        showToast(`PDF "${filename}" téléchargé !`, 'success');
+      } catch (err) {
+        // Fallback texte propre si jsPDF CDN est indisponible
+        const txt = JSON.stringify(org.finalesData, null, 2);
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename.replace(/\.pdf$/i, '.txt');
+        a.click();
+        showToast('Export de secours généré (PDF indisponible hors ligne).', 'warning');
+      }
+    }
+
+    // ==================== 3. SÉCURITÉ & GOOGLE SHEETS ====================
+    function renderAdminSettings() {
       document.getElementById('gsheet-url-input').value = state.gsheetUrl || '';
       document.getElementById('setting-admin-pass').value = state.adminPass;
       document.getElementById('setting-chrono-pass').value = state.chronoPass;
-    }
-
-    async function saveAndLoadTxtUrl() {
-      const org = getActiveOrg();
-      const url = document.getElementById('txt-source-url').value.trim();
-      org.txtUrl = url;
-      if (!url) { saveState(); return; }
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        org.txtRaw = await res.text();
-        org.txtFileName = url.split('/').pop() || 'base_resultat.txt';
-        saveState();
-        renderAdminSettings();
-        refreshGlobalUI();
-        renderLiveResults();
-        showToast('Fichier .txt chargé depuis l’URL !', 'success');
-      } catch (err) {
-        showToast('Impossible de charger l’URL (vérifiez CORS) — utilisez l’import local.', 'error');
-      }
-    }
-
-    function importLocalTxtFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const org = getActiveOrg();
-        org.txtRaw = ev.target.result;
-        org.txtFileName = file.name;
-        saveState();
-        renderAdminSettings();
-        refreshGlobalUI();
-        renderLiveResults();
-        if (chronoUnlocked) renderChronoView();
-        showToast(`Fichier "${file.name}" importé et analysé !`, 'success');
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    function loadDemoTxtData() {
-      const org = getActiveOrg();
-      org.txtRaw = DEMO_SIME_TXT;
-      org.txtFileName = 'sime_result.txt (démo)';
-      saveState();
-      renderAdminSettings();
-      refreshGlobalUI();
-      renderLiveResults();
-      showToast('Extrait démo rechargé !', 'success');
     }
 
     function saveGoogleSheetUrl() {
@@ -1787,26 +1880,57 @@
       showToast('Mots de passe mis à jour !', 'success');
     }
 
-    // ==================== CHRONOMÉTRAGE ====================
-    function renderChronoView(forceCourseIdx = null) {
+    // ==================== CHRONOMÉTRAGE (MODIF 2-2, 2-3, 2-5, 2-6) ====================
+    function importLocalTxtFileFromChrono(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const org = getActiveOrg();
+        org.txtRaw = ev.target.result;
+        org.txtFileName = file.name;
+        const all = parseSimeTxt(org.txtRaw);
+        const last = all.length ? all[all.length - 1] : null;
+        if (last) {
+          state.chronoCourseIndex = org.courses.some(c => c.index === last.courseIndex) ? last.courseIndex : org.courses[0].index;
+          chronoSelectedKey = last.key;
+        }
+        autoComputeFinalesIfPossible();
+        saveState();
+        refreshGlobalUI();
+        renderChronoView();
+        renderLiveResults();
+        showToast(`Fichier "${file.name}" importé (${all.length} ligne(s)) ! Finales mises à jour.`, 'success');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function onChronoCourseChange(courseIdx) {
+      state.chronoCourseIndex = courseIdx;
+      chronoSelectedKey = null;
+      saveState();
+      renderChronoView();
+    }
+
+    function renderChronoView() {
       const org = getActiveOrg();
-      const allParsed = parseSimeTxt(org.txtRaw);
-      const last = allParsed.length ? allParsed[allParsed.length - 1] : null;
-      const courseIdx = forceCourseIdx || (last ? last.courseIndex : 1);
+      const courseIdx = org.courses.some(c => c.index === state.chronoCourseIndex) ? state.chronoCourseIndex : org.courses[0].index;
+      state.chronoCourseIndex = courseIdx;
       const validCourse = org.courses.find(c => c.index === courseIdx) || org.courses[0];
       const enriched = getEnrichedResultsForCourse(org, validCourse.index);
 
-      document.getElementById('chrono-detected-course').textContent = `Course détectée : Course ${validCourse.index} (${validCourse.name})`;
+      document.getElementById('chrono-detected-course').textContent = `Course affichée : Course ${validCourse.index} (${validCourse.name})`;
+      const lineCount = (org.txtRaw || '').split(/\r?\n/).filter(Boolean).length;
+      document.getElementById('chrono-file-info').textContent = `${org.txtFileName || 'Aucun fichier'} • ${lineCount} ligne(s)`;
 
       if (!chronoSelectedKey && enriched.length) {
-        chronoSelectedKey = enriched[enriched.length - 1].key;
+        chronoSelectedKey = enriched[0].key;
       }
       const selected = enriched.find(r => r.key === chronoSelectedKey) || enriched[0] || null;
 
-      // Liste déroulante
       filterChronoDropdown(enriched);
 
-      // Cartes & balises
       if (selected) {
         document.getElementById('chrono-card-nom').textContent = selected.nom;
         document.getElementById('chrono-card-prenom').textContent = selected.prenom || '—';
@@ -1834,10 +1958,9 @@
         document.getElementById('chrono-card-prenom').textContent = '—';
         document.getElementById('chrono-card-score').textContent = '—';
         document.getElementById('chrono-card-time').textContent = '—';
-        document.getElementById('chrono-balises-list').innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun résultat.</p>`;
+        document.getElementById('chrono-balises-list').innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun résultat pour cette course.</p>`;
       }
 
-      // 3 Classements en parallèle
       renderRankList('chrono-rank-gen', 'chrono-count-gen', enriched);
       renderRankList('chrono-rank-f', 'chrono-count-f', enriched.filter(r => r.genre === 'Femme'));
       renderRankList('chrono-rank-h', 'chrono-count-h', enriched.filter(r => r.genre === 'Homme'));
@@ -1846,7 +1969,7 @@
     function filterChronoDropdown(preloaded = null) {
       const org = getActiveOrg();
       const q = (document.getElementById('chrono-search-runner').value || '').toLowerCase();
-      const all = preloaded || getEnrichedResultsForCourse(org, org.courses[0].index);
+      const all = preloaded || getEnrichedResultsForCourse(org, state.chronoCourseIndex);
       const filtered = all.filter(r => `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const dd = document.getElementById('chrono-runner-dropdown');
       dd.innerHTML = filtered.map(r =>
@@ -1857,28 +1980,6 @@
     function selectChronoRunner(key) {
       chronoSelectedKey = key;
       renderChronoView();
-    }
-
-    async function refreshLastArriving() {
-      const org = getActiveOrg();
-      if (org.txtUrl) {
-        try {
-          const res = await fetch(org.txtUrl + '?t=' + Date.now());
-          if (res.ok) {
-            org.txtRaw = await res.text();
-            saveState();
-          }
-        } catch {}
-      }
-      const all = parseSimeTxt(org.txtRaw);
-      if (!all.length) {
-        showToast('Aucune ligne dans la base de résultat .txt.', 'warning');
-        return;
-      }
-      const last = all[all.length - 1];
-      chronoSelectedKey = last.key;
-      renderChronoView(last.courseIndex);
-      showToast(`Dernier arrivant chargé : ${last.fullName} (Course ${last.courseIndex})`, 'success');
     }
 
     // ==================== INSCRIPTION PUBLIQUE ====================
@@ -1927,7 +2028,7 @@
       e.target.reset();
     }
 
-    // ==================== RÉSULTATS LIVE (MODIF 2-1) ====================
+    // ==================== RÉSULTATS LIVE (MODIF 2-1 & MODIF 2-4) ====================
     function renderRankList(containerId, countId, list) {
       document.getElementById(countId).textContent = list.length;
       if (!list.length) {
@@ -1953,6 +2054,7 @@
 
     function renderLiveResults() {
       const org = getActiveOrg();
+      autoComputeFinalesIfPossible();
       const isFinalesMode = document.getElementById('live-mode-finales').checked;
       document.getElementById('live-course-wrap').classList.toggle('hidden', isFinalesMode);
       document.getElementById('live-courses-view').classList.toggle('hidden', isFinalesMode);
@@ -1984,6 +2086,7 @@
     // ==================== INITIALISATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      autoComputeFinalesIfPossible();
       refreshGlobalUI();
       if (window.location.hash === '#inscription') {
         switchTab('inscription');
