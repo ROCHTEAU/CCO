@@ -685,6 +685,27 @@
     </div>
   </div>
 
+  <!-- Modale Modifier un qualifié en Finale (échange 1 pour 1) -->
+  <div id="modal-edit-finale-runner" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-ccoBlue flex items-center justify-center text-xl">✏️</div>
+        <div>
+          <h3 class="text-lg font-extrabold text-ccoDark">Modifier le qualifié (1 pour 1)</h3>
+          <p class="text-xs text-slate-500">Remplacer <strong id="edit-finale-current-name" class="text-ccoDark"></strong> par :</p>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nouveau coureur</label>
+        <select id="edit-finale-replacement-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-ccoOrange outline-none"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeEditFinaleModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="confirmEditFinaleRunner()" class="px-5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold shadow">Remplacer</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-ccoDark text-slate-400 text-center text-xs py-3 no-print">
     CCO — Chronométrage Course d'Orientation • Raid Aventure Pays de Vie • Le Poiré-sur-Vie
   </footer>
@@ -755,6 +776,7 @@
     let chronoUnlocked = false;
     let pendingUncheckDossard = null;
     let chronoSelectedKey = null;
+    let pendingFinaleEdit = null;
 
     function createDefaultOrg() {
       return {
@@ -1037,10 +1059,13 @@
       return { score, total: balises.length, details };
     }
 
-    function getEnrichedResultsForCourse(org, courseIndex) {
+    function getEnrichedResultsForCourse(org, courseIndex, excludeFinalesCodes = false) {
       const all = parseSimeTxt(org.txtRaw);
       const course = org.courses.find(c => c.index === courseIndex) || org.courses[0];
-      const filtered = all.filter(r => r.courseIndex === courseIndex || (courseIndex === 1 && r.courseIndex === 5));
+      const filtered = all.filter(r => {
+        if (excludeFinalesCodes && r.courseIndex === 5) return false;
+        return r.courseIndex === courseIndex || (!excludeFinalesCodes && courseIndex === 1 && r.courseIndex === 5);
+      });
 
       const enriched = filtered.map(r => {
         const inscr = org.inscrits.find(ins =>
@@ -1662,12 +1687,61 @@
       showToast(`Qualification mise à jour : ${newName} ↔ ${oldName}`, 'success');
     }
 
+    function openEditFinaleModal(genre, groupIdx, runnerIdx) {
+      const org = getActiveOrg();
+      if (!org.finalesData || !org.finalesData.byGenre || !org.finalesData.byGenre[genre]) return;
+      const groups = org.finalesData.byGenre[genre];
+      const currentName = groups[groupIdx].runners[runnerIdx];
+
+      const allGenreRunners = [];
+      groups.forEach(g => g.runners.forEach(n => {
+        if (!allGenreRunners.includes(n)) allGenreRunners.push(n);
+      }));
+
+      pendingFinaleEdit = { genre, groupIdx, runnerIdx };
+      document.getElementById('edit-finale-current-name').textContent = currentName;
+      document.getElementById('edit-finale-replacement-select').innerHTML = allGenreRunners
+        .map(cand => `<option value="${cand.replace(/"/g, '&quot;')}" ${cand === currentName ? 'selected' : ''}>${cand}</option>`)
+        .join('');
+      document.getElementById('modal-edit-finale-runner').classList.remove('hidden');
+    }
+
+    function closeEditFinaleModal() {
+      pendingFinaleEdit = null;
+      document.getElementById('modal-edit-finale-runner').classList.add('hidden');
+    }
+
+    function confirmEditFinaleRunner() {
+      if (!pendingFinaleEdit) return;
+      const newName = document.getElementById('edit-finale-replacement-select').value;
+      const { genre, groupIdx, runnerIdx } = pendingFinaleEdit;
+      closeEditFinaleModal();
+      swapFinaleRunner(genre, groupIdx, runnerIdx, newName);
+    }
+
+    function toggleFinaleDns(name) {
+      const org = getActiveOrg();
+      if (!org.finalesData) return;
+      if (!Array.isArray(org.finalesData.dnsRunners)) org.finalesData.dnsRunners = [];
+      const key = name.toUpperCase();
+      const idx = org.finalesData.dnsRunners.indexOf(key);
+      if (idx >= 0) {
+        org.finalesData.dnsRunners.splice(idx, 1);
+      } else {
+        org.finalesData.dnsRunners.push(key);
+      }
+      saveState();
+      renderAdminFinalesPreview();
+      renderLiveResults();
+    }
+
     function renderFinalesHtml(finalesData, mode = 'full') {
-      // mode: 'provisional' (noms + listes déroulantes d'édition) | 'analysis' (mode analyse balises + temps) | 'full' (admin)
+      // mode: 'provisional' (noms + DNS + bouton Modifier 1 pour 1) | 'analysis' (mode analyse balises + temps) | 'full' (admin)
       if (!finalesData) return `<p class="text-xs text-slate-500 italic">Importez un fichier .txt pour calculer les finales provisoires.</p>`;
       const org = getActiveOrg();
       const analysisMap = mode === 'analysis' ? getFinalesAnalysisMap(org) : null;
       const isEditable = mode === 'provisional' || mode === 'full';
+      const dnsSet = new Set((finalesData.dnsRunners || []).map(x => x.toUpperCase()));
       let html = '';
 
       ['Femme', 'Homme'].forEach(genre => {
@@ -1677,27 +1751,28 @@
         if (!data.length) {
           html += `<p class="text-xs text-slate-400 italic px-2">Aucun coureur ${genre.toLowerCase()} classé.</p>`;
         } else if (finalesData.type === 'poursuite') {
-          html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${mode === 'provisional' ? '' : '<th class="px-2.5 py-1.5">Balises / Écart</th><th class="px-2.5 py-1.5">Temps</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
+          html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${mode === 'provisional' ? '<th class="px-2.5 py-1.5 text-right">DNS</th>' : '<th class="px-2.5 py-1.5">Balises / Écart</th><th class="px-2.5 py-1.5">Temps</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
           data.forEach(r => {
             const res = analysisMap ? analysisMap.get(r.name.toUpperCase()) : null;
-            html += `<tr><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold">${r.name}</td>${mode === 'provisional' ? '' : `<td class="px-2.5 py-1.5 font-mono text-ccoBlue font-bold">${res ? `${res.score}/${res.totalBalises} bal.` : r.gap}</td><td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : r.temps}</td>`}</tr>`;
+            const isDns = dnsSet.has(r.name.toUpperCase());
+            const escapedName = r.name.replace(/'/g, "\\'");
+            html += `<tr class="${isDns ? 'bg-red-50/50' : ''}"><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold ${isDns ? 'line-through text-slate-400' : ''}">${r.name} ${isDns ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black no-underline inline-block">DNS</span>' : ''}</td>${mode === 'provisional' ? `<td class="px-2.5 py-1.5 text-right"><label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600"><input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${escapedName}')" class="accent-red-600 w-3.5 h-3.5" /> DNS</label></td>` : `<td class="px-2.5 py-1.5 font-mono text-ccoBlue font-bold">${res ? `${res.score}/${res.totalBalises} bal.` : r.gap}</td><td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${res ? res.tempsCourse : r.temps}</td>`}</tr>`;
           });
           html += `</tbody></table></div>`;
         } else {
-          // Liste complète des coureurs du genre pour les listes déroulantes
-          const allGenreRunners = [];
-          data.forEach(g => g.runners.forEach(n => { if (!allGenreRunners.includes(n)) allGenreRunners.push(n); }));
-
           html += `<div class="grid grid-cols-1 ${mode === 'provisional' ? '' : 'sm:grid-cols-2'} gap-2">`;
           data.forEach((g, gIdx) => {
             html += `<div class="border border-slate-200 rounded-xl overflow-hidden"><div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-ccoDark">${g.label}</div><ul class="divide-y divide-slate-100 text-xs">`;
             g.runners.forEach((n, rIdx) => {
               const res = analysisMap ? analysisMap.get(n.toUpperCase()) : null;
+              const isDns = dnsSet.has(n.toUpperCase());
+              const escapedName = n.replace(/'/g, "\\'");
               if (mode === 'analysis') {
-                html += `<li class="px-3 py-2 flex items-center justify-between gap-2">
+                html += `<li class="px-3 py-2 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="font-bold text-slate-400">${rIdx + 1}.</span>
-                    <span class="font-semibold truncate">${n}</span>
+                    <span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>
+                    ${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black shrink-0">DNS</span>' : ''}
                   </div>
                   <div class="text-right shrink-0">
                     <span class="text-xs font-black text-ccoBlue">${res ? `${res.score}/${res.totalBalises} bal.` : '—'}</span>
@@ -1706,17 +1781,25 @@
                 </li>`;
               } else {
                 const safeGenre = genre.replace(/'/g, "\\'");
-                const selectHtml = isEditable
-                  ? `<select onchange="swapFinaleRunner('${safeGenre}', ${gIdx}, ${rIdx}, this.value)" class="max-w-[140px] px-1.5 py-0.5 rounded border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 focus:ring-1 focus:ring-ccoOrange outline-none">
-                      ${allGenreRunners.map(cand => `<option value="${cand.replace(/"/g, '&quot;')}" ${cand === n ? 'selected' : ''}>${cand}</option>`).join('')}
-                    </select>`
+                const actionsHtml = isEditable
+                  ? `<div class="flex items-center gap-2 shrink-0">
+                      <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-600" title="Marquer comme non partant">
+                        <input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${escapedName}')" class="accent-red-600 w-3.5 h-3.5" />
+                        <span>DNS</span>
+                      </label>
+                      <button type="button" onclick="openEditFinaleModal('${safeGenre}', ${gIdx}, ${rIdx})"
+                        class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-ccoDark transition">
+                        Modifier
+                      </button>
+                    </div>`
                   : '';
-                html += `<li class="px-3 py-1.5 flex items-center justify-between gap-2">
+                html += `<li class="px-3 py-1.5 flex items-center justify-between gap-2 ${isDns ? 'bg-red-50/50' : ''}">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="font-bold text-slate-400">${rIdx + 1}.</span>
-                    <span class="font-semibold truncate">${n}</span>
+                    <span class="font-semibold truncate ${isDns ? 'line-through text-slate-400' : ''}">${n}</span>
+                    ${isDns ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black shrink-0">DNS</span>' : ''}
                   </div>
-                  ${selectHtml}
+                  ${actionsHtml}
                 </li>`;
               }
             });
@@ -1940,7 +2023,7 @@
       state.chronoCourseIndex = Number(courseIdx);
       chronoSelectedKey = null;
       const org = getActiveOrg();
-      const enriched = getEnrichedResultsForCourse(org, state.chronoCourseIndex);
+      const enriched = getEnrichedResultsForCourse(org, state.chronoCourseIndex, true);
       if (enriched.length) {
         chronoSelectedKey = enriched[0].key;
       }
@@ -1953,7 +2036,7 @@
       const courseIdx = org.courses.some(c => c.index === state.chronoCourseIndex) ? state.chronoCourseIndex : org.courses[0].index;
       state.chronoCourseIndex = courseIdx;
       const validCourse = org.courses.find(c => c.index === courseIdx) || org.courses[0];
-      const enriched = getEnrichedResultsForCourse(org, validCourse.index);
+      const enriched = getEnrichedResultsForCourse(org, validCourse.index, true);
 
       document.getElementById('chrono-detected-course').textContent = `Course affichée : Course ${validCourse.index} (${validCourse.name})`;
       const lineCount = (org.txtRaw || '').split(/\r?\n/).filter(Boolean).length;
@@ -2004,7 +2087,7 @@
     function filterChronoDropdown(preloaded = null) {
       const org = getActiveOrg();
       const q = (document.getElementById('chrono-search-runner').value || '').toLowerCase();
-      const all = preloaded || getEnrichedResultsForCourse(org, state.chronoCourseIndex);
+      const all = preloaded || getEnrichedResultsForCourse(org, state.chronoCourseIndex, true);
       const filtered = all.filter(r => `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const dd = document.getElementById('chrono-runner-dropdown');
       if (!filtered.length) {
