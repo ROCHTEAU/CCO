@@ -303,6 +303,7 @@
               <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-bold">Paiements validés : <span id="stat-valid-inscrits">0</span></span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveInscritsExplicitly()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow">💾 Sauvegarder les inscrits</button>
               <button onclick="openInscritModal(null)" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow">+ Ajouter un inscrit</button>
               <button onclick="exportFichierCoureur()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">📥 Exporter le fichier coureur</button>
             </div>
@@ -431,7 +432,7 @@
               <p id="chrono-card-score" class="text-lg font-black text-ccoBlue">—</p>
             </div>
             <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
-              <p class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course (D → A)</p>
+              <p class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course</p>
               <p id="chrono-card-time" class="text-lg font-black text-ccoOrange">—</p>
             </div>
           </div>
@@ -942,18 +943,9 @@
           i += 3;
         }
 
-        // MODIF 2-3 : Recalcul exact entre la 1ère balise poinçonnée (D) et la dernière balise poinçonnée (A)
-        const timedPunches = punches.filter(p => p.time && timeRegex.test(p.time));
-        let tempsCourse = rawTempsCourse;
-        let tempsSec = timeToSec(rawTempsCourse);
-        if (timedPunches.length >= 2) {
-          const tD = timeToSec(timedPunches[0].time);
-          const tA = timeToSec(timedPunches[timedPunches.length - 1].time);
-          if (tA >= tD && tD < 999999 && tA < 999999) {
-            tempsSec = tA - tD;
-            tempsCourse = secToTime(tempsSec);
-          }
-        }
+        // Temps de course d'origine directement issu du fichier .txt (colonne 6)
+        const tempsCourse = rawTempsCourse;
+        const tempsSec = timeToSec(rawTempsCourse);
 
         const courseIndex = detectCourseIndexFromPunches(punches);
         results.push({
@@ -1467,6 +1459,15 @@
       saveState();
     }
 
+    function saveInscritsExplicitly() {
+      saveState();
+      if (state.gsheetUrl) {
+        syncToGoogleSheet();
+      } else {
+        showToast('Liste des inscrits sauvegardée localement !', 'success');
+      }
+    }
+
     function handleTogglePayment(dossard, checkbox) {
       const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
       if (!i) return;
@@ -1907,8 +1908,13 @@
     }
 
     function onChronoCourseChange(courseIdx) {
-      state.chronoCourseIndex = courseIdx;
+      state.chronoCourseIndex = Number(courseIdx);
       chronoSelectedKey = null;
+      const org = getActiveOrg();
+      const enriched = getEnrichedResultsForCourse(org, state.chronoCourseIndex);
+      if (enriched.length) {
+        chronoSelectedKey = enriched[0].key;
+      }
       saveState();
       renderChronoView();
     }
@@ -1972,13 +1978,21 @@
       const all = preloaded || getEnrichedResultsForCourse(org, state.chronoCourseIndex);
       const filtered = all.filter(r => `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const dd = document.getElementById('chrono-runner-dropdown');
+      if (!filtered.length) {
+        dd.innerHTML = `<option value="">Aucun coureur trouvé</option>`;
+        return;
+      }
+      if (!filtered.some(r => r.key === chronoSelectedKey)) {
+        chronoSelectedKey = filtered[0].key;
+      }
       dd.innerHTML = filtered.map(r =>
         `<option value="${r.key}" ${r.key === chronoSelectedKey ? 'selected' : ''}>${r.nom} ${r.prenom} (#${r.dossard})</option>`
       ).join('');
     }
 
     function selectChronoRunner(key) {
-      chronoSelectedKey = key;
+      chronoSelectedKey = key || null;
+      saveState();
       renderChronoView();
     }
 
