@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Librairie QRCode -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -22,16 +21,17 @@
             ccoBlue: '#0055c4',
             ccoBlueDark: '#004299',
             ccoDark: '#0b1220',
+            ccoBg: '#f4f6fa'
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0b1220; }
+    body { font-family: 'Inter', sans-serif; background-color: #f4f6fa; color: #0b1220; }
     .tab-active { background: #ff6b00; color: #ffffff; box-shadow: 0 4px 14px rgba(255,107,0,0.35); }
     .tab-inactive { background: rgba(255,255,255,0.08); color: #e2e8f0; }
     .tab-inactive:hover { background: rgba(255,255,255,0.18); color: #ffffff; }
@@ -39,10 +39,16 @@
     .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @page { size: A4 portrait; margin: 12mm; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-only { display: block !important; }
+      .print-page-break { page-break-after: always; }
+      .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl { box-shadow: none !important; }
     }
+    .print-only { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -50,8 +56,8 @@
   <!-- ==================== EN-TÊTE PRINCIPAL ==================== -->
   <header class="bg-ccoDark text-white shadow-lg sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
-      <!-- Logo SVG CCO vectoriel -->
       <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('resultats')">
+        <!-- Logo vectoriel SVG CCO -->
         <svg viewBox="0 0 110 110" class="w-12 h-12 shrink-0 drop-shadow">
           <rect x="44" y="5" width="22" height="11" rx="3" fill="#ffffff" />
           <rect x="47" y="14" width="16" height="5" fill="#0055c4" />
@@ -62,7 +68,6 @@
           <path d="M24 62 Q35 50 45 64" fill="none" stroke="#60a5fa" stroke-width="1.4"/>
           <text x="55" y="37" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="900">N</text>
           <path d="M97 19 L18 96 Q56 105 84 82 Q100 62 97 19 Z" fill="#ff6b00"/>
-          <!-- Coureur blanc stylisé -->
           <g fill="#ffffff" transform="translate(59,56) scale(0.85)">
             <circle cx="14" cy="4" r="3.2"/>
             <path d="M12 8 L8 17 L15 21 L18 29 L21 28 L17 19 L12 16 L15 11 L22 14 L23 11 Z"/>
@@ -80,7 +85,7 @@
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-white bg-ccoDark">
               <span class="w-3.5 h-0.5 bg-ccoOrange -rotate-45 block"></span>
             </span>
-            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-ccoOrange text-white">Live</span>
+            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-ccoOrange text-white">Multi-Orga</span>
           </div>
           <p class="text-[11px] font-extrabold tracking-widest uppercase text-white">CHRONOMÉTRAGE</p>
           <p class="text-[11px] font-bold tracking-wide uppercase text-blue-400">COURSE D'ORIENTATION</p>
@@ -88,41 +93,29 @@
         </div>
       </div>
 
-      <!-- Navigation principale -->
       <nav class="flex flex-wrap justify-center gap-2">
-        <button onclick="switchTab('admin')" id="nav-admin" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
-          <span>⚙️</span> Admin
-        </button>
-        <button onclick="switchTab('chrono')" id="nav-chrono" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
-          <span>⏱️</span> Chronométrage
-        </button>
-        <button onclick="switchTab('inscription')" id="nav-inscription" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
-          <span>📝</span> Inscription
-        </button>
-        <button onclick="switchTab('resultats')" id="nav-resultats" class="tab-active px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
-          <span>🏆</span> Résultats Live
-        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">⚙️ Administration</button>
+        <button onclick="switchTab('chrono')" id="nav-chrono" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">⏱️ Chronométrage</button>
+        <button onclick="switchTab('inscription')" id="nav-inscription" class="tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">📝 Inscriptions</button>
+        <button onclick="switchTab('resultats')" id="nav-resultats" class="tab-active px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">🏆 Résultats Live</button>
       </nav>
     </div>
   </header>
 
-  <!-- Notifications Toast -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <!-- Toast notifications -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
 
-  <!-- Barre de statut Google Sheets -->
+  <!-- Barre de statut globale -->
   <div class="max-w-7xl w-full mx-auto px-4 pt-3 no-print flex flex-wrap items-center justify-between gap-2 text-xs">
-    <div id="sheets-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 shadow-sm">
-      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-      <span>Mode local (localStorage)</span>
-    </div>
-    <div class="text-slate-500 font-medium" id="txt-source-badge"></div>
+    <div id="org-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-sm font-semibold"></div>
+    <div id="txt-source-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 shadow-sm"></div>
   </div>
 
   <!-- ==================== CONTENU PRINCIPAL ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 no-print">
 
     <!-- ==================== 1. ADMINISTRATION (PRIVÉE) ==================== -->
-    <section id="section-admin" class="hidden space-y-6">
+    <section id="section-admin" class="hidden space-y-5">
       <!-- Verrou mot de passe Admin -->
       <div id="admin-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 border border-slate-200 text-center">
         <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoDark text-ccoOrange flex items-center justify-center text-2xl">🔒</div>
@@ -142,82 +135,168 @@
       <div id="admin-content" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div>
-            <h2 class="text-xl font-extrabold text-ccoDark">Administration CCO</h2>
-            <p class="text-xs text-slate-500">Configuration des parcours, validation des inscriptions, base de résultat (.txt) et Google Sheets.</p>
+            <h2 class="text-xl font-extrabold text-ccoDark">Administration CCO Multi-Organisations</h2>
+            <p class="text-xs text-slate-500">Gérez vos organisations, courses, inscriptions, finales de classement et la source .txt.</p>
           </div>
-          <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
-            🔒 Verrouiller
-          </button>
+          <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">🔒 Verrouiller</button>
         </div>
 
         <!-- Sous-onglets Admin -->
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchAdminSub('parcours')" id="sub-btn-parcours" class="px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow">1. Configuration du parcours</button>
+          <button onclick="switchAdminSub('orga')" id="sub-btn-orga" class="px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow">A. Organisation & Sauvegarde</button>
+          <button onclick="switchAdminSub('courses')" id="sub-btn-courses" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">1. Configuration des courses</button>
           <button onclick="switchAdminSub('inscriptions')" id="sub-btn-inscriptions" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">2. Validation des inscriptions</button>
-          <button onclick="switchAdminSub('params')" id="sub-btn-params" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Google Sheets & Sécurité</button>
+          <button onclick="switchAdminSub('settings')" id="sub-btn-settings" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. Google Sheets, .txt & Sécurité</button>
         </div>
 
-        <!-- 1.1 Configuration du parcours -->
-        <div id="admin-sub-parcours" class="space-y-5">
+        <!-- A. ORGANISATION & SAUVEGARDE -->
+        <div id="admin-sub-orga" class="space-y-5">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
-            <!-- Nom du parcours + Chargement / Sauvegarde -->
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-100 pb-4">
-              <div class="flex-1 min-w-[220px]">
-                <label for="parcours-name" class="block text-sm font-bold text-ccoDark mb-1">Nom du parcours</label>
-                <input type="text" id="parcours-name" placeholder="Ex: Circuit Expert 10 Balises"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-semibold focus:ring-2 focus:ring-ccoOrange outline-none" />
-                <p id="parcours-name-error" class="text-xs text-red-600 font-bold mt-1 hidden">Veuillez saisir un nom de parcours avant d'enregistrer.</p>
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex-1 min-w-[240px]">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Organisation active</label>
+                <select id="admin-org-select" onchange="selectOrganization(this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openLoadParcoursModal()" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-sm font-bold transition shadow">
-                  📂 Charger un parcours sauvegardé
-                </button>
-                <button onclick="saveParcours()" class="px-5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition shadow">
-                  💾 Enregistrer le parcours
-                </button>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="createNewOrg()" class="px-3.5 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">+ Nouvelle organisation</button>
+                <button onclick="saveCurrentOrg(true)" class="px-3.5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">💾 Sauvegarder</button>
+                <button onclick="exportOrgJson()" class="px-3.5 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">⬇️ Export JSON</button>
+                <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                  📂 Charger JSON
+                  <input type="file" accept=".json" onchange="importOrgJson(event)" class="hidden" />
+                </label>
+                <button onclick="deleteCurrentOrg()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">🗑 Supprimer</button>
               </div>
             </div>
 
-            <!-- Nombre de balises -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label for="balises-count" class="block text-sm font-bold text-ccoDark mb-1">Nombre de balises à valider (1 à 50 max.)</label>
-                <div class="flex items-center gap-2">
-                  <input type="number" id="balises-count" min="1" max="50" value="10"
-                    class="w-24 px-3 py-2 rounded-xl border border-slate-300 font-bold text-center focus:ring-2 focus:ring-ccoBlue outline-none" />
-                  <button onclick="applyBaliseCount()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-bold transition">
-                    Appliquer
-                  </button>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nom de l'organisation *</label>
+                <input type="text" id="org-name" onchange="updateOrgMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-ccoOrange outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Lieu</label>
+                <input type="text" id="org-location" onchange="updateOrgMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoOrange outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Date</label>
+                <input type="date" id="org-date" onchange="updateOrgMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoOrange outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Club organisateur</label>
+                <input type="text" id="org-club" onchange="updateOrgMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoOrange outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="block text-xs font-extrabold uppercase text-ccoDark">Nombre de courses rattachées</label>
+                <select id="org-course-count" onchange="changeOrgCourseCount(Number(this.value))"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                  <option value="1">1 course (codes 101-199)</option>
+                  <option value="2">2 courses (codes 101-199, 201-299)</option>
+                  <option value="4">4 courses (codes 101-199 à 401-499)</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-xl bg-orange-50/60 border border-orange-200 space-y-3">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" id="org-has-finales" onchange="updateOrgMeta()" class="w-5 h-5 accent-ccoOrange" />
+                  <span class="text-sm font-extrabold text-ccoDark">Activer « Finales de Classement » (codes 501-599)</span>
+                </label>
+                <div id="org-finales-type-wrap" class="flex items-center gap-3">
+                  <label class="text-xs font-bold text-slate-700">Type :</label>
+                  <select id="org-finales-type" onchange="updateOrgMeta()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                    <option value="group4">Groupes de 4 coureurs</option>
+                    <option value="group8">Groupes de 8 coureurs</option>
+                    <option value="poursuite">Poursuite (ordre & écarts de temps)</option>
+                  </select>
                 </div>
               </div>
-              <div class="text-xs text-slate-600 max-w-md bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <strong class="text-ccoOrange">Cadenas fermé 🔒</strong> : liaison obligatoire sans balise intermédiaire. Si la chaîne est rompue, les balises suivantes ne sont pas validées.<br>
-                <strong class="text-emerald-600">Cadenas ouvert 🔓</strong> : aucune obligation d'ordre entre ces 2 balises.
+            </div>
+          </div>
+
+          <!-- Bloc Finales de Classement (calcul & PDF A4) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-ccoDark">Finales de Classement</h3>
+                <p class="text-xs text-slate-500" id="admin-finales-subtitle"></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="proposeFinales()" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow">
+                  🧮 Proposer les finales de classement
+                </button>
+                <button onclick="validateAndPrintFinales()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">
+                  🖨️ Valider & Imprimer PDF A4
+                </button>
+              </div>
+            </div>
+            <div id="admin-finales-preview" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- 1. CONFIGURATION DES COURSES (PARCOURS + QR CODE) -->
+        <div id="admin-sub-courses" class="hidden space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+              <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="min-w-[200px]">
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Course à configurer</label>
+                  <select id="admin-course-select" onchange="selectAdminCourse(Number(this.value))"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-sm bg-white"></select>
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nom du parcours</label>
+                  <input type="text" id="parcours-name" placeholder="Ex: Circuit Sprint"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-semibold text-sm focus:ring-2 focus:ring-ccoOrange outline-none" />
+                  <p id="parcours-name-error" class="text-xs text-red-600 font-bold mt-1 hidden">Erreur : veuillez saisir un nom de parcours avant d'enregistrer.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openLoadParcoursModal()" class="px-3.5 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">📂 Charger un parcours sauvegardé</button>
+                <button onclick="saveCurrentParcours()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">💾 Enregistrer le parcours</button>
               </div>
             </div>
 
-            <!-- Liste des balises (Départ + N balises + Arrivée) -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+              <div class="flex items-end gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-ccoDark mb-1">Nombre de balises (1 à 50)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" id="balises-count" min="1" max="50" value="10"
+                      class="w-24 px-3 py-2 rounded-xl border border-slate-300 font-bold text-center text-sm" />
+                    <button onclick="applyBaliseCount()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold">Appliquer</button>
+                  </div>
+                </div>
+                <span id="course-range-badge" class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-ccoBlue text-xs font-extrabold">Plage : 101-199</span>
+              </div>
+              <div class="text-xs text-slate-600 max-w-md bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <strong class="text-ccoOrange">Cadenas fermé 🔒</strong> : liaison obligatoire sans balise intermédiaire.<br>
+                <strong class="text-emerald-600">Cadenas ouvert 🔓</strong> : ordre libre entre ces 2 balises.
+              </div>
+            </div>
+
+            <!-- Liste des balises (Départ + balises intermédiaires + Arrivée) -->
             <div id="admin-balises-list" class="space-y-2 max-h-[540px] overflow-y-auto custom-scroll pr-2"></div>
           </div>
 
-          <!-- QR Code d'inscription publique (déplacé dans Admin / 1. Configuration du parcours) -->
+          <!-- QR Code d'inscription publique (placé dans cette section) -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row items-center gap-6">
             <div class="inline-flex p-3 bg-white rounded-2xl border-2 border-dashed border-slate-300 shadow-inner shrink-0" id="qrcode-box"></div>
             <div class="space-y-2 text-center sm:text-left flex-1">
               <h3 class="text-lg font-extrabold text-ccoDark">QR Code d'inscription publique</h3>
-              <p class="text-xs text-slate-500">Partagez ou imprimez ce QR Code pour permettre aux coureurs de s'inscrire directement en ligne depuis leur smartphone.</p>
+              <p class="text-xs text-slate-500">Permet aux coureurs de s'inscrire directement à l'organisation active depuis leur mobile.</p>
               <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
                 <input type="text" id="qrcode-url-input" readonly class="flex-1 bg-transparent text-xs text-slate-600 outline-none truncate" />
                 <button onclick="copyInscriptionUrl()" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shrink-0">Copier</button>
               </div>
-              <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">
-                🖨️ Imprimer le QR Code
-              </button>
+              <button onclick="printQRCodeOnly()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">🖨️ Imprimer le QR Code</button>
             </div>
           </div>
         </div>
 
-        <!-- 1.2 Validation des inscriptions -->
+        <!-- 2. VALIDATION DES INSCRIPTIONS -->
         <div id="admin-sub-inscriptions" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -225,18 +304,12 @@
               <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-bold">Paiements validés : <span id="stat-valid-inscrits">0</span></span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openInscritModal(null)" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-sm font-bold transition shadow">
-                + Ajouter un inscrit
-              </button>
-              <button onclick="exportFichierCoureur()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition shadow">
-                📥 Exporter le fichier coureur
-              </button>
+              <button onclick="openInscritModal(null)" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow">+ Ajouter un inscrit</button>
+              <button onclick="exportFichierCoureur()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition shadow">📥 Exporter le fichier coureur</button>
             </div>
           </div>
-
           <input type="text" id="admin-search-inscrits" oninput="renderAdminInscriptions()" placeholder="Rechercher nom, prénom, dossard, puce..."
             class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
-
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-sm text-left">
               <thead class="bg-ccoDark text-white text-xs uppercase tracking-wider">
@@ -257,59 +330,59 @@
           </div>
         </div>
 
-        <!-- 1.3 Google Sheets & Sécurité -->
-        <div id="admin-sub-params" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 3. GOOGLE SHEETS, BASE DE RÉSULTAT (.TXT) & SÉCURITÉ -->
+        <div id="admin-sub-settings" class="hidden space-y-5">
           <!-- Base de résultat .txt -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 lg:col-span-2">
-            <h3 class="text-lg font-extrabold text-ccoDark">Base de résultat (.txt — format sime_result)</h3>
-            <p class="text-xs text-slate-500">Renseignez le lien vers un fichier <code>.txt</code> tiers séparé par <code>;</code> ou importez un fichier local. Un extrait de démonstration <code>sime_result.txt</code> est préchargé.</p>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-extrabold text-ccoDark">Base de Résultat (.txt — format sime_result)</h3>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700" id="admin-txt-filename-badge"></span>
+            </div>
+            <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <strong>Plages automatiques de codes balises :</strong>
+              Course 1 : <code>101-199</code> • Course 2 : <code>201-299</code> • Course 3 : <code>301-399</code> • Course 4 : <code>401-499</code> • Finales : <code>501-599</code>
+            </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="setting-txt-url" placeholder="https://exemple.com/sime_result.txt"
-                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
-              <button onclick="loadResultTxtFromUrl()" class="px-4 py-2.5 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-sm font-bold transition shrink-0">
-                🔄 Charger la base de résultat (.txt)
+              <input type="url" id="txt-source-url" placeholder="https://exemple.com/sime_result.txt"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-ccoBlue" />
+              <button onclick="saveAndLoadTxtUrl()" class="px-4 py-2.5 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition shadow shrink-0">
+                🔄 Enregistrer & Charger URL
               </button>
-              <label class="px-4 py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer text-center shrink-0">
+              <label class="px-4 py-2.5 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer text-center shrink-0">
                 📁 Importer un fichier .txt local
-                <input type="file" accept=".txt,.csv" onchange="importResultTxtLocal(event)" class="hidden" />
+                <input type="file" accept=".txt,.csv" onchange="importLocalTxtFile(event)" class="hidden" />
               </label>
             </div>
-            <div id="txt-load-summary" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></div>
-          </div>
-
-          <!-- Google Sheets -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <h3 class="text-lg font-extrabold text-ccoDark">Google Sheets (Apps Script)</h3>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">URL du Web App Google Apps Script</label>
-              <input type="url" id="setting-sheets-url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white text-sm font-bold transition">Enregistrer l'URL</button>
-              <button onclick="pushToGoogleSheets()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">⬆️ Envoyer vers Sheets</button>
-              <button onclick="syncFromGoogleSheets(true)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">⬇️ Charger depuis Sheets</button>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span id="txt-lines-info">Aucune donnée chargée.</span>
+              <button onclick="loadDemoTxtData()" class="text-ccoOrange font-bold hover:underline">Recharger l'extrait démo sime_result.txt</button>
             </div>
           </div>
 
-          <!-- Mots de passe -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <h3 class="text-lg font-extrabold text-ccoDark">Sécurité & Mots de passe</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe Admin</label>
-                <input type="text" id="setting-admin-pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mot de passe Chronométrage</label>
-                <input type="text" id="setting-chrono-pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <!-- Google Sheets & Mots de passe -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <h3 class="text-lg font-extrabold text-ccoDark">Synchronisation Google Sheets</h3>
+              <p class="text-xs text-slate-500">Collez l'URL de déploiement (<code>/exec</code>) de votre Google Apps Script.</p>
+              <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-ccoOrange" />
+              <div class="flex gap-2">
+                <button onclick="saveGoogleSheetUrl()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">💾 Enregistrer l'URL</button>
+                <button onclick="syncToGoogleSheet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">☁️ Synchroniser</button>
               </div>
             </div>
-            <button onclick="savePasswords()" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition">Mettre à jour les mots de passe</button>
-            <div class="pt-3 border-t border-slate-100">
-              <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-bold transition">
-                🔄 Réinitialiser les données de démo
-              </button>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <h3 class="text-lg font-extrabold text-ccoDark">Sécurité (Mots de passe)</h3>
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-600">Mot de passe Administration</label>
+                <input type="text" id="setting-admin-pass" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-600">Mot de passe Chronométrage</label>
+                <input type="text" id="setting-chrono-pass" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <button onclick="savePasswords()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">🔐 Mettre à jour les mots de passe</button>
             </div>
           </div>
         </div>
@@ -318,472 +391,458 @@
 
     <!-- ==================== 2. CHRONOMÉTRAGE (PRIVÉ) ==================== -->
     <section id="section-chrono" class="hidden space-y-5">
+      <!-- Verrou mot de passe Chrono -->
       <div id="chrono-lock" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 border border-slate-200 text-center">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoBlue text-white flex items-center justify-center text-2xl">⏱️</div>
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-ccoDark text-ccoOrange flex items-center justify-center text-2xl">⏱️</div>
         <h2 class="text-xl font-extrabold text-ccoDark">Espace Chronométrage</h2>
         <p class="text-sm text-slate-500 mt-1 mb-4">Mot de passe par défaut : <code class="font-bold text-ccoBlue">chrono123</code></p>
         <form onsubmit="unlockChrono(event)" class="space-y-3">
           <input type="password" id="chrono-pass-input" placeholder="Mot de passe" required
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoBlue outline-none text-center font-semibold" />
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none text-center font-semibold" />
           <p id="chrono-pass-error" class="text-xs text-red-600 font-semibold hidden">Mot de passe incorrect.</p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-ccoBlue hover:bg-ccoBlueDark text-white font-bold transition shadow">
-            Déverrouiller le Chronométrage
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-bold transition shadow">
+            Accéder au Chronométrage
           </button>
         </form>
       </div>
-      <div id="chrono-content" class="hidden space-y-4">
-        <div id="chrono-view-mount"></div>
+
+      <!-- Contenu Chrono déverrouillé -->
+      <div id="chrono-content" class="hidden space-y-5">
+        <!-- Bandeau supérieur -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="min-w-[220px]">
+                <label class="block text-[10px] font-bold uppercase text-slate-400">Organisation</label>
+                <select id="chrono-org-select" onchange="selectOrganization(this.value)"
+                  class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+              </div>
+              <button onclick="refreshLastArriving()" class="mt-3 sm:mt-4 px-5 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-extrabold transition shadow flex items-center gap-2">
+                🔄 Actualiser le dernier arrivant
+              </button>
+              <span id="chrono-detected-course" class="mt-3 sm:mt-4 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-ccoBlue text-xs font-extrabold"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative w-64">
+                <input type="text" id="chrono-search-runner" oninput="filterChronoDropdown()" placeholder="Rechercher Nom ou Prénom..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ccoBlue outline-none" />
+                <select id="chrono-runner-dropdown" onchange="selectChronoRunner(this.value)"
+                  class="mt-1 w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50"></select>
+              </div>
+              <button onclick="lockChrono()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔒</button>
+            </div>
+          </div>
+
+          <!-- Cartes infos coureur sélectionné -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Nom</p>
+              <p id="chrono-card-nom" class="text-lg font-black text-ccoDark truncate">—</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Prénom</p>
+              <p id="chrono-card-prenom" class="text-lg font-bold text-ccoDark truncate">—</p>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <p class="text-[10px] font-bold uppercase text-ccoBlue">Score (Balises)</p>
+              <p id="chrono-card-score" class="text-lg font-black text-ccoBlue">—</p>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+              <p class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course</p>
+              <p id="chrono-card-time" class="text-lg font-black text-ccoOrange">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grille : Balises à gauche + 3 classements en parallèle -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Récapitulatif vertical des balises -->
+          <div class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-ccoDark text-white px-4 py-3 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider">Récapitulatif des balises</h3>
+              <span class="text-[10px] font-bold text-slate-300">VERT / ROUGE / ORANGE</span>
+            </div>
+            <div id="chrono-balises-list" class="p-3 space-y-2 max-h-[560px] overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- 3 Classements en parallèle -->
+          <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-ccoDark text-white px-3.5 py-2.5 flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase">🏆 Général</h4>
+                <span id="chrono-count-gen" class="text-[10px] font-bold text-ccoOrange">0</span>
+              </div>
+              <div id="chrono-rank-gen" class="divide-y divide-slate-100 max-h-[560px] overflow-y-auto custom-scroll"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-pink-700 text-white px-3.5 py-2.5 flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase">👩 Femme</h4>
+                <span id="chrono-count-f" class="text-[10px] font-bold text-pink-100">0</span>
+              </div>
+              <div id="chrono-rank-f" class="divide-y divide-slate-100 max-h-[560px] overflow-y-auto custom-scroll"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-ccoBlue text-white px-3.5 py-2.5 flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase">👨 Homme</h4>
+                <span id="chrono-count-h" class="text-[10px] font-bold text-blue-100">0</span>
+              </div>
+              <div id="chrono-rank-h" class="divide-y divide-slate-100 max-h-[560px] overflow-y-auto custom-scroll"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ==================== 3. INSCRIPTION PUBLIQUE ==================== -->
     <section id="section-inscription" class="hidden">
-      <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-5">
-        <div>
-          <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-ccoOrange text-xs font-extrabold uppercase tracking-wider mb-2">Inscription en ligne</span>
-          <h2 class="text-2xl font-black text-ccoDark">Rejoindre la course CCO</h2>
-          <p class="text-sm text-slate-500 mt-1">Raid Aventure Pays de Vie • Le Poiré-sur-Vie</p>
+      <div class="max-w-lg mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="bg-ccoDark text-white p-6 text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-ccoOrange" id="insc-org-name"></p>
+          <h2 class="text-2xl font-black mt-1">Inscription en ligne</h2>
+          <p class="text-xs text-slate-300 mt-1">Remplissez tous les champs obligatoires pour obtenir votre dossard.</p>
         </div>
-
-        <form onsubmit="submitInscription(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Nom *</label>
-              <input type="text" id="insc-nom" placeholder="Ex: DUPONT"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none uppercase" />
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Prénom *</label>
-              <input type="text" id="insc-prenom" placeholder="Ex: Lucas"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none" />
-            </div>
+        <form onsubmit="submitPublicInscription(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nom *</label>
+            <input type="text" id="insc-nom" required placeholder="EX: MARTIN"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none uppercase font-semibold" />
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Genre *</label>
-              <select id="insc-genre" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none bg-white font-medium">
-                <option value="">-- Sélectionnez --</option>
-                <option value="Femme">Femme</option>
-                <option value="Homme">Homme</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Téléphone portable *</label>
-              <input type="tel" id="insc-tel" placeholder="Ex: 06 12 34 56 78"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none" />
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Prénom *</label>
+            <input type="text" id="insc-prenom" required placeholder="Ex: Sophie"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none font-semibold" />
           </div>
-
-          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="insc-engagement" class="mt-0.5 w-5 h-5 accent-ccoOrange shrink-0" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Genre *</label>
+            <select id="insc-genre" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none font-semibold bg-white">
+              <option value="">— Sélectionner —</option>
+              <option value="Femme">Femme</option>
+              <option value="Homme">Homme</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone portable *</label>
+            <input type="tel" id="insc-tel" required placeholder="06 00 00 00 00"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ccoOrange outline-none font-semibold" />
+          </div>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-orange-50 border border-orange-200 cursor-pointer">
+            <input type="checkbox" id="insc-engagement" class="w-5 h-5 mt-0.5 accent-ccoOrange shrink-0" />
             <span class="text-xs text-slate-700 leading-relaxed">
               je m’engage en cas de perte du doigt électronique prêter à rembourser à l’association Raid Aventure Pays de Vie les frais de remplacement engendrer à hauteur de 65 €
             </span>
           </label>
-
-          <div id="insc-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold"></div>
-          <div id="insc-success" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"></div>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-base shadow-lg transition">
+          <p id="insc-error" class="text-sm text-red-600 font-bold text-center hidden"></p>
+          <div id="insc-success" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+            <p class="text-sm font-extrabold text-emerald-800">✅ Inscription enregistrée !</p>
+            <p class="text-xs text-emerald-700">Votre numéro de dossard : <span id="insc-dossard-num" class="text-base font-black"></span></p>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-sm transition shadow-lg">
             Valider mon inscription
           </button>
         </form>
       </div>
     </section>
 
-    <!-- ==================== 4. RÉSULTATS EN DIRECT (PUBLIC) ==================== -->
-    <section id="section-resultats" class="space-y-4">
-      <div id="resultats-view-mount"></div>
-    </section>
+    <!-- ==================== 4. RÉSULTATS LIVE (MODIF 2-1) ==================== -->
+    <section id="section-resultats" class="space-y-5">
+      <!-- Bandeau supérieur (sans carte individuelle ni balises) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+          <div class="min-w-[220px] flex-1 sm:flex-none">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Organisation</label>
+            <select id="live-org-select" onchange="selectOrganization(this.value)"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-sm bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
+          </div>
+          <div id="live-course-wrap" class="min-w-[200px] flex-1 sm:flex-none">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Course</label>
+            <select id="live-course-select" onchange="renderLiveResults()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-sm bg-white focus:ring-2 focus:ring-ccoBlue outline-none"></select>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition shrink-0">
+          <input type="checkbox" id="live-mode-finales" onchange="renderLiveResults()" class="w-5 h-5 accent-ccoOrange" />
+          <span class="text-sm font-extrabold text-ccoDark">Afficher les Finales de classement</span>
+        </label>
+      </div>
 
+      <!-- Mode Courses : 3 colonnes (Général | Femme/Homme | Finales provisoires) -->
+      <div id="live-courses-view" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Colonne gauche : Général -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-ccoDark text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider">🏆 Classement Général</h3>
+            <span id="live-count-gen" class="text-[11px] font-bold text-ccoOrange">0</span>
+          </div>
+          <div id="live-rank-gen" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Colonne centre : Par genre (Femme / Homme) -->
+        <div class="space-y-5 flex flex-col">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
+            <div class="bg-pink-700 text-white px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider">👩 Classement Femme</h3>
+              <span id="live-count-f" class="text-[11px] font-bold text-pink-100">0</span>
+            </div>
+            <div id="live-rank-f" class="divide-y divide-slate-100 max-h-[280px] overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
+            <div class="bg-ccoBlue text-white px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider">👨 Classement Homme</h3>
+              <span id="live-count-h" class="text-[11px] font-bold text-blue-100">0</span>
+            </div>
+            <div id="live-rank-h" class="divide-y divide-slate-100 max-h-[280px] overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Finales provisoires (si activées) -->
+        <div id="live-provisional-col" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-ccoOrange text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider">🎯 Finales provisoires</h3>
+            <span id="live-finales-type-badge" class="text-[10px] font-bold uppercase bg-white/20 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <div id="live-provisional-finales" class="p-4 space-y-4 max-h-[600px] overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Mode Finales exclusif -->
+      <div id="live-finales-view" class="hidden space-y-5"></div>
+    </section>
   </main>
 
-  <!-- ==================== MODALE CONFIRMATION (OUI / NON) ==================== -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">⚠️</div>
-        <div>
-          <h3 id="confirm-modal-title" class="text-lg font-extrabold text-ccoDark">Confirmation requise</h3>
-          <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1"></p>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="confirm-modal-no" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">Non</button>
-        <button id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold transition">Oui</button>
+  <!-- ==================== ZONE D'IMPRESSION A4 (FINALES / QR CODE) ==================== -->
+  <div id="print-area" class="print-only p-4"></div>
+
+  <!-- ==================== MODALES ==================== -->
+  <!-- Modale confirmation décocher paiement (Oui / Non) -->
+  <div id="modal-confirm-uncheck" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">⚠️</div>
+      <h3 class="text-lg font-extrabold text-ccoDark">Annuler la validation ?</h3>
+      <p class="text-sm text-slate-600">Voulez-vous vraiment décocher le règlement de <strong id="uncheck-runner-name"></strong> ?</p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="resolveUncheck(false)" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Non</button>
+        <button onclick="resolveUncheck(true)" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Oui</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODALE CHARGER PARCOURS SAUVEGARDÉ ==================== -->
-  <div id="load-parcours-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-ccoDark">Charger un parcours sauvegardé</h3>
-        <button onclick="closeLoadParcoursModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">×</button>
-      </div>
-      <div id="saved-parcours-list" class="space-y-2 max-h-80 overflow-y-auto custom-scroll"></div>
-      <div class="flex justify-end">
-        <button onclick="closeLoadParcoursModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODALE AJOUTER / MODIFIER INSCRIT ==================== -->
-  <div id="inscrit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
-      <div class="flex items-center justify-between">
-        <h3 id="inscrit-modal-title" class="text-lg font-extrabold text-ccoDark">Ajouter un inscrit</h3>
-        <button onclick="closeInscritModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">×</button>
-      </div>
+  <!-- Modale Ajout / Édition d'un inscrit -->
+  <div id="modal-inscrit" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="modal-inscrit-title" class="text-lg font-extrabold text-ccoDark">Ajouter un inscrit</h3>
       <form onsubmit="saveInscritModal(event)" class="space-y-3">
-        <input type="hidden" id="modal-insc-dossard" />
+        <input type="hidden" id="m-insc-dossard" />
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nom *</label>
-            <input type="text" id="modal-insc-nom" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nom *</label>
+            <input type="text" id="m-insc-nom" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Prénom *</label>
-            <input type="text" id="modal-insc-prenom" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">Prénom *</label>
+            <input type="text" id="m-insc-prenom" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Genre *</label>
-            <select id="modal-insc-genre" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="Homme">Homme</option>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Genre *</label>
+            <select id="m-insc-genre" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
               <option value="Femme">Femme</option>
+              <option value="Homme">Homme</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
-            <input type="tel" id="modal-insc-tel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">Téléphone</label>
+            <input type="tel" id="m-insc-tel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Numéro de puce</label>
-          <input type="text" id="modal-insc-puce" placeholder="Ex: 7204004" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Numéro de puce</label>
+          <input type="text" id="m-insc-puce" placeholder="Ex: 7204099" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeInscritModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">Annuler</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold shadow">Enregistrer</button>
+          <button type="button" onclick="closeInscritModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white text-sm font-bold">Enregistrer</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== PIED DE PAGE ==================== -->
-  <footer class="bg-ccoDark text-slate-400 text-xs py-4 mt-8 no-print">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>© 2026 <strong class="text-white">CCO</strong> — Raid Aventure Pays de Vie • Le Poiré-sur-Vie</span>
-      <span>Application Chronométrage Course d'Orientation</span>
+  <!-- Modale Charger un parcours sauvegardé -->
+  <div id="modal-load-parcours" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-extrabold text-ccoDark">Charger un parcours sauvegardé</h3>
+      <div id="saved-parcours-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll"></div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('modal-load-parcours').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Fermer</button>
+      </div>
     </div>
+  </div>
+
+  <footer class="bg-ccoDark text-slate-400 text-center text-xs py-3 no-print">
+    CCO — Chronométrage Course d'Orientation • Raid Aventure Pays de Vie • Le Poiré-sur-Vie
   </footer>
 
   <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
   <script>
-    const STORAGE_KEY = 'cco_app_data_v2';
+    const STORAGE_KEY = 'cco_multi_org_state_v1';
 
-    // Extrait réaliste au format sime_result.txt préchargé en démonstration
-    const DEMO_SIME_TXT = `4;7204004;POIRIER Alban;POIRIER Alban;POIRIER Alban;OPEN;00:12:48;C;10;32:34:08;101;?;32:35:10;102;?;32:36:25;103;?;32:37:40;104;?;32:39:05;105;?;32:40:20;106;?;32:41:55;107;?;32:43:10;108;?;32:44:22;109;?;32:45:40;110;?;32:46:17;32:46:56;
-8;7204009;JOURDAIN Sandrine;JOURDAIN Sandrine;JOURDAIN Sandrine;OPEN;00:12:22;C;10;32:44:34;101;?;32:45:40;102;?;32:47:05;103;?;32:48:18;104;?;32:49:50;105;?;32:51:12;106;?;32:52:20;107;?;32:53:40;108;?;32:54:55;109;?;32:55:50;110;?;32:56:19;32:56:56;
-12;7204013;LUTTIAU David;LUTTIAU David;LUTTIAU David;OPEN;00:15:32;C;10;32:35:31;101;?;32:36:44;103;?;32:38:15;102;?;32:40:03;104;?;32:41:21;105;?;32:42:32;106;?;32:44:20;107;?;32:46:27;108;?;32:48:42;109;?;32:49:55;110;?;32:50:07;32:51:03;
-23;7204024;CHARRIER Anne Marie;CHARRIER Anne Marie;CHARRIER Anne Marie;OPEN;00:16:01;C;9;32:38:07;101;?;32:39:59;102;?;32:41:16;103;?;32:43:17;104;?;32:45:21;105;?;32:47:03;106;?;32:48:16;108;?;32:50:13;109;?;32:51:56;110;?;32:53:24;32:54:08;
-35;7204037;BOUYER Michael;BOUYER Michael;BOUYER Michael;OPEN;00:11:27;C;10;32:57:57;101;?;32:58:55;102;?;32:59:50;103;?;33:01:02;104;?;33:02:20;105;?;33:04:09;106;?;33:05:16;107;?;33:06:17;108;?;33:07:45;109;?;33:08:30;110;?;33:08:49;33:09:24;`;
+    // Extrait réaliste de sime_result.txt pour fonctionnement immédiat
+    const DEMO_SIME_TXT = `35;7204037;bouyer Michael;bouyer Michael;bouyer Michael;OPEN;00:11:27;C;10;32:57:57;107;?;32:57:35;106;?;32:58:45;105;?;32:59:24;104;?;33:01:02;103;?;33:03:20;102;?;33:04:09;101;?;33:05:16;108;?;33:06:17;109;?;33:08:16;110;?;33:08:49;33:09:24;
+9;7204010;Bourrieau Yohann;Bourrieau Yohann;Bourrieau Yohann;OPEN;00:13:17;C;10;32:34:45;105;?;32:37:36;108;?;32:38:45;103;?;32:39:53;102;?;32:41:16;101;?;32:42:18;104;?;32:43:24;109;?;32:45:18;106;?;32:46:12;110;?;32:46:40;107;?;32:47:25;32:48:02;
+4;7204004;POIRIER Alban;POIRIER Alban;POIRIER Alban;OPEN;00:12:48;C;10;32:34:08;110;?;32:33:49;109;?;32:34:25;108;?;32:35:40;103;?;32:36:58;102;?;32:38:14;101;?;32:39:18;104;?;32:41:57;105;?;32:45:27;106;?;32:46:04;107;?;32:46:17;32:46:56;
+8;7204009;Jourdain Sandrine;Jourdain Sandrine;Jourdain Sandrine;OPEN;00:12:22;C;10;32:44:34;107;?;32:44:12;106;?;32:45:27;109;?;32:45:41;105;?;32:46:56;104;?;32:49:50;101;?;32:52:05;102;?;32:52:17;103;?;32:53:50;108;?;32:54:42;110;?;32:56:19;32:56:56;
+5;7204005;Gouas Claire;Gouas Claire;Gouas Claire;OPEN;00:17:50;C;10;32:50:35;110;?;32:50:23;109;?;32:50:57;108;?;32:52:51;103;?;32:54:05;102;?;32:56:01;101;?;32:57:15;104;?;32:59:01;105;?;33:04:55;106;?;33:06:12;107;?;33:07:30;33:08:25;
+34;7204036;Martineau Annabelle;Martineau Annabelle;Martineau Annabelle;OPEN;00:14:21;C;9;32:40:02;110;?;32:41:11;109;?;32:41:42;108;?;32:42:37;102;?;32:44:05;101;?;32:45:13;104;?;32:49:00;105;?;32:52:12;106;?;32:53:20;107;?;32:53:41;32:54:23;
+23;7204024;Charrier Anne Marie;Charrier Anne Marie;Charrier Anne Marie;OPEN;00:16:01;C;9;32:38:07;106;?;32:39:59;105;?;32:41:16;104;?;32:43:17;103;?;32:45:21;102;?;32:47:03;101;?;32:48:16;108;?;32:50:13;109;?;32:51:56;107;?;32:53:24;32:54:08;
+18;7204019;Duvacher Vanessa;Duvacher Vanessa;Duvacher Vanessa;OPEN;00:22:09;C;7;33:03:42;107;?;33:03:22;106;?;33:05:27;105;?;33:06:31;104;?;33:10:45;101;?;33:19:02;102;?;33:19:29;108;?;33:23:26;33:25:51;
+7;7204008;Jourdain Guillaume;Jourdain Guillaume;Jourdain Guillaume;OPEN;00:09:04;C;10;32:44:20;107;?;32:43:54;106;?;32:44:56;105;?;32:45:30;104;?;32:46:55;103;?;32:48:22;102;?;32:49:20;101;?;32:50:30;108;?;32:51:21;109;?;32:52:17;110;?;32:52:44;32:53:24;
+38;7204040;Brisset Thomas;Brisset Thomas;Brisset Thomas;OPEN;00:09:48;C;10;32:45:28;110;?;32:45:04;109;?;32:45:38;108;?;32:46:31;103;?;32:48:18;102;?;32:49:21;101;?;32:50:31;104;?;32:51:39;105;?;32:53:50;106;?;32:54:26;107;?;32:54:34;32:55:16;`;
 
-    function createDemoState() {
-      const defaultBalises = [
-        { num: 0, code: 'DEP', type: 'depart', lockNext: false },
-        { num: 1, code: '101', type: 'normal', lockNext: false },
-        { num: 2, code: '102', type: 'normal', lockNext: true },
-        { num: 3, code: '103', type: 'normal', lockNext: true },
-        { num: 4, code: '104', type: 'normal', lockNext: false },
-        { num: 5, code: '105', type: 'normal', lockNext: false },
-        { num: 6, code: '106', type: 'normal', lockNext: false },
-        { num: 7, code: '107', type: 'normal', lockNext: false },
-        { num: 8, code: '108', type: 'normal', lockNext: false },
-        { num: 9, code: '109', type: 'normal', lockNext: false },
-        { num: 10, code: '110', type: 'normal', lockNext: false },
-        { num: 99, code: 'ARR', type: 'arrivee', lockNext: false }
-      ];
+    function makeDefaultCourse(index) {
+      const base = index * 100;
+      const balises = [];
+      for (let i = 1; i <= 10; i++) {
+        balises.push({ num: String(i), code: String(base + i), lockNext: false });
+      }
       return {
-        settings: {
-          adminPass: 'admin123',
-          chronoPass: 'chrono123',
-          sheetsUrl: '',
-          txtUrl: ''
-        },
-        currentParcoursName: 'Parcours Démo 10 Balises',
-        balises: defaultBalises,
-        savedParcours: [
-          { name: 'Parcours Démo 10 Balises', balises: JSON.parse(JSON.stringify(defaultBalises)) }
-        ],
-        inscrits: [
-          { dossard: 4, nom: 'POIRIER', prenom: 'Alban', genre: 'Homme', telephone: '06 11 22 33 44', puce: '7204004', dateInscription: '18/12/2026 09:10', paiementValide: true },
-          { dossard: 8, nom: 'JOURDAIN', prenom: 'Sandrine', genre: 'Femme', telephone: '06 22 33 44 55', puce: '7204009', dateInscription: '18/12/2026 09:18', paiementValide: true },
-          { dossard: 12, nom: 'LUTTIAU', prenom: 'David', genre: 'Homme', telephone: '06 33 44 55 66', puce: '7204013', dateInscription: '18/12/2026 09:25', paiementValide: true },
-          { dossard: 23, nom: 'CHARRIER', prenom: 'Anne Marie', genre: 'Femme', telephone: '06 44 55 66 77', puce: '7204024', dateInscription: '18/12/2026 09:32', paiementValide: true },
-          { dossard: 35, nom: 'BOUYER', prenom: 'Michael', genre: 'Homme', telephone: '06 55 66 77 88', puce: '7204037', dateInscription: '18/12/2026 09:40', paiementValide: true },
-          { dossard: 36, nom: 'LEROY', prenom: 'Claire', genre: 'Femme', telephone: '06 66 77 88 99', puce: '', dateInscription: '18/12/2026 10:02', paiementValide: false }
-        ],
-        rawResultTxt: DEMO_SIME_TXT,
-        parsedResults: []
+        index,
+        name: `Parcours ${index} (${base + 1}-${base + 99})`,
+        startCode: 'DEP',
+        endCode: 'ARR',
+        balises
       };
     }
 
-    let state = loadState();
-    state.parsedResults = parseSimeResultTxt(state.rawResultTxt || DEMO_SIME_TXT);
+    function createDefaultOrg() {
+      return {
+        id: 'org_' + Date.now(),
+        name: 'Raid Aventure — Le Poiré-sur-Vie 2026',
+        location: 'Le Poiré-sur-Vie',
+        date: '2026-12-19',
+        club: 'Raid Aventure Pays de Vie',
+        courseCount: 1,
+        hasFinales: true,
+        finalesType: 'group4',
+        courses: [makeDefaultCourse(1)],
+        inscrits: [
+          { dossard: 35, nom: 'BOUYER', prenom: 'Michael', genre: 'Homme', tel: '0611223344', puce: '7204037', dateInscription: '2026-12-18 09:10', paiementValide: true },
+          { dossard: 9, nom: 'BOURRIEAU', prenom: 'Yohann', genre: 'Homme', tel: '0611223345', puce: '7204010', dateInscription: '2026-12-18 09:15', paiementValide: true },
+          { dossard: 4, nom: 'POIRIER', prenom: 'Alban', genre: 'Homme', tel: '0611223346', puce: '7204004', dateInscription: '2026-12-18 09:20', paiementValide: true },
+          { dossard: 7, nom: 'JOURDAIN', prenom: 'Guillaume', genre: 'Homme', tel: '0611223347', puce: '7204008', dateInscription: '2026-12-18 09:25', paiementValide: true },
+          { dossard: 38, nom: 'BRISSET', prenom: 'Thomas', genre: 'Homme', tel: '0611223348', puce: '7204040', dateInscription: '2026-12-18 09:30', paiementValide: true },
+          { dossard: 8, nom: 'JOURDAIN', prenom: 'Sandrine', genre: 'Femme', tel: '0611223349', puce: '7204009', dateInscription: '2026-12-18 09:35', paiementValide: true },
+          { dossard: 5, nom: 'GOUAS', prenom: 'Claire', genre: 'Femme', tel: '0611223350', puce: '7204005', dateInscription: '2026-12-18 09:40', paiementValide: true },
+          { dossard: 34, nom: 'MARTINEAU', prenom: 'Annabelle', genre: 'Femme', tel: '0611223351', puce: '7204036', dateInscription: '2026-12-18 09:45', paiementValide: true },
+          { dossard: 23, nom: 'CHARRIER', prenom: 'Anne Marie', genre: 'Femme', tel: '0611223352', puce: '7204024', dateInscription: '2026-12-18 09:50', paiementValide: true },
+          { dossard: 18, nom: 'DUVACHER', prenom: 'Vanessa', genre: 'Femme', tel: '0611223353', puce: '7204019', dateInscription: '2026-12-18 09:55', paiementValide: true }
+        ],
+        txtRaw: DEMO_SIME_TXT,
+        txtUrl: '',
+        txtFileName: 'sime_result.txt (démo)',
+        finalesData: null
+      };
+    }
+
+    let state = {
+      adminPass: 'admin123',
+      chronoPass: 'chrono123',
+      gsheetUrl: '',
+      activeOrgId: '',
+      activeCourseIndex: 1,
+      organizations: [],
+      savedParcours: []
+    };
 
     let adminUnlocked = false;
     let chronoUnlocked = false;
-    let selectedChronoDossard = null;
-    let selectedResultDossard = null;
-    let liveRankFilter = 'general';
-    let activeTab = 'resultats';
+    let pendingUncheckDossard = null;
+    let chronoSelectedKey = null;
+    let qrCodeInstance = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.balises) && Array.isArray(parsed.inscrits)) {
-            if (!Array.isArray(parsed.savedParcours)) parsed.savedParcours = [];
-            if (!parsed.rawResultTxt) parsed.rawResultTxt = DEMO_SIME_TXT;
-            return parsed;
+          if (parsed && Array.isArray(parsed.organizations) && parsed.organizations.length) {
+            state = parsed;
+            return;
           }
         }
-      } catch (e) { console.warn(e); }
-      return createDemoState();
+      } catch (e) {}
+      const org = createDefaultOrg();
+      state.organizations = [org];
+      state.activeOrgId = org.id;
+      saveState();
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) { console.warn(e); }
-      updateBadges();
+      } catch (e) {}
     }
 
-    function updateBadges() {
-      const badge = document.getElementById('sheets-status-badge');
-      if (state.settings.sheetsUrl && state.settings.sheetsUrl.trim() !== '') {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Google Sheets connecté</span>`;
-      } else {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode local (localStorage)</span>`;
-      }
-      const txtBadge = document.getElementById('txt-source-badge');
-      txtBadge.textContent = `Base résultat : ${state.parsedResults.length} coureur(s) analysé(s)`;
+    function getActiveOrg() {
+      return state.organizations.find(o => o.id === state.activeOrgId) || state.organizations[0];
     }
 
-    // ==================== PARSER FORMAT SIME_RESULT.TXT ====================
-    function isTimeToken(tok) {
-      return /^\d{1,2}:\d{2}:\d{2}$/.test((tok || '').trim());
-    }
-
-    function parseSimeResultTxt(txt) {
-      if (!txt) return [];
-      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-      const results = [];
-
-      lines.forEach((line, lineIdx) => {
-        const parts = line.split(';');
-        if (parts.length < 11) return;
-
-        const dossard = parseInt(parts[0], 10);
-        const puce = (parts[1] || '').trim();
-        const fullNameRaw = (parts[2] || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
-        const nameTokens = fullNameRaw.split(' ');
-        const nom = (nameTokens[0] || fullNameRaw).toUpperCase();
-        const prenom = nameTokens.slice(1).join(' ');
-        const tempsCourse = (parts[6] || '').trim();
-        const heureDepart = (parts[9] || '').trim();
-
-        const punches = [];
-        let ordre = 1;
-        let heureArrivee = '';
-        let i = 10;
-
-        while (i < parts.length) {
-          const tok = (parts[i] || '').trim();
-          if (!tok) { i++; continue; }
-
-          // Deux horaires consécutifs indiquent la fin (avant_arrivée ; arrivée)
-          if (isTimeToken(tok)) {
-            if (i + 1 < parts.length && isTimeToken(parts[i + 1])) {
-              heureArrivee = parts[i + 1].trim();
-            } else {
-              heureArrivee = tok;
-            }
-            break;
-          }
-
-          // Sinon : code ; intervalle/ignore ; heure
-          const code = tok.toUpperCase();
-          const heure = (parts[i + 2] || '').trim();
-          if (isTimeToken(heure)) {
-            punches.push({ code, ordre: ordre++, temps: heure });
-            i += 3;
-          } else {
-            i++;
-          }
-        }
-
-        // Recherche du genre depuis la liste des inscrits si disponible
-        const inscrit = state.inscrits.find(r => Number(r.dossard) === dossard || (puce && r.puce === puce));
-        const genre = inscrit ? inscrit.genre : 'Homme';
-
-        results.push({
-          lineIndex: lineIdx,
-          dossard: isNaN(dossard) ? lineIdx + 1 : dossard,
-          puce,
-          nom,
-          prenom,
-          fullName: fullNameRaw,
-          genre,
-          tempsCourse,
-          heureDepart,
-          heureArrivee,
-          poincons: punches
-        });
-      });
-
-      return results;
-    }
-
-    // ==================== ÉVALUATION DES BALISES & CADENAS EN CHAÎNE ====================
-    function evaluateRunner(runner) {
-      const punches = Array.isArray(runner?.poincons) ? runner.poincons : [];
-      const byCode = {};
-      punches.forEach(p => { byCode[p.code.toUpperCase()] = p; });
-
-      // On n'évalue pour le score que les balises intermédiaires (ou toutes sauf Départ/Arrivée si non poinçonnées explicitement)
-      let validCount = 0;
-      let chainBroken = false;
-      const details = state.balises.map((b, i) => {
-        if (b.type === 'depart') {
-          chainBroken = false;
-          return {
-            ...b,
-            status: runner?.heureDepart ? 'green' : 'red',
-            ordre: 'D',
-            temps: runner?.heureDepart || null,
-            note: runner?.heureDepart ? 'Départ validé' : 'Non enregistré'
-          };
-        }
-        if (b.type === 'arrivee') {
-          chainBroken = false;
-          return {
-            ...b,
-            status: runner?.heureArrivee ? 'green' : 'red',
-            ordre: 'A',
-            temps: runner?.heureArrivee || null,
-            note: runner?.heureArrivee ? 'Arrivée validée' : 'Non enregistré'
-          };
-        }
-
-        const punch = byCode[(b.code || '').toUpperCase()];
-        const prevLocked = i > 0 && state.balises[i - 1].type === 'normal' && state.balises[i - 1].lockNext;
-
-        if (!punch) {
-          if (prevLocked) chainBroken = true;
-          else chainBroken = false;
-          return { ...b, status: 'red', ordre: null, temps: null, note: 'Non poinçonnée' };
-        }
-
-        if (prevLocked) {
-          const prevPunch = byCode[(state.balises[i - 1].code || '').toUpperCase()];
-          if (chainBroken || !prevPunch || punch.ordre !== prevPunch.ordre + 1) {
-            chainBroken = true;
-            return { ...b, status: 'orange', ordre: punch.ordre, temps: punch.temps, note: 'Liaison obligatoire rompue' };
-          }
-        } else {
-          chainBroken = false;
-        }
-
-        validCount++;
-        return { ...b, status: 'green', ordre: punch.ordre, temps: punch.temps, note: 'Validée' };
-      });
-
-      const totalNormal = state.balises.filter(b => b.type === 'normal').length;
-      return { details, validCount, total: totalNormal };
-    }
-
-    function timeToSeconds(t) {
-      if (!t || !t.includes(':')) return 999999;
-      const p = t.split(':').map(Number);
-      return (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0);
-    }
-
-    function getRankings(filterGenre = null) {
-      return state.parsedResults
-        .filter(r => !filterGenre || r.genre === filterGenre)
-        .map(r => ({ ...r, score: evaluateRunner(r).validCount }))
-        .sort((a, b) => b.score - a.score || timeToSeconds(a.tempsCourse) - timeToSeconds(b.tempsCourse));
-    }
-
-    // ==================== NOTIFICATIONS & MODALES ====================
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
-      const colors = { success: 'bg-emerald-600', error: 'bg-red-600', warning: 'bg-ccoOrange', info: 'bg-ccoDark' };
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-ccoDark text-white'
+      };
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition ${colors[type] || colors.info}`;
-      el.textContent = message;
+      el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.info} transition`;
+      el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 3200);
-    }
-
-    function openConfirmModal(title, message, onYes, onNo) {
-      const m = document.getElementById('confirm-modal');
-      document.getElementById('confirm-modal-title').textContent = title;
-      document.getElementById('confirm-modal-message').textContent = message;
-      m.classList.remove('hidden'); m.classList.add('flex');
-      const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
-      document.getElementById('confirm-modal-yes').onclick = () => { close(); if (onYes) onYes(); };
-      document.getElementById('confirm-modal-no').onclick = () => { close(); if (onNo) onNo(); };
+      setTimeout(() => el.remove(), 3500);
     }
 
     // ==================== NAVIGATION ====================
     function switchTab(tab) {
-      activeTab = tab;
       ['admin', 'chrono', 'inscription', 'resultats'].forEach(t => {
-        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`nav-${t}`).className = t === tab
+        document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('nav-' + t);
+        btn.className = t === tab
           ? 'tab-active px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5'
           : 'tab-inactive px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5';
       });
-      if (tab === 'chrono' && chronoUnlocked) renderTimingInterface('chrono');
-      if (tab === 'resultats') renderTimingInterface('resultats');
-      if (tab === 'admin' && adminUnlocked) {
-        renderAdminBalises();
-        renderAdminInscriptions();
-        renderQRCode();
-        loadSettingsFields();
-      }
+      refreshGlobalUI();
+      if (tab === 'resultats') renderLiveResults();
+      if (tab === 'chrono' && chronoUnlocked) renderChronoView();
+      if (tab === 'admin' && adminUnlocked) renderAdminAll();
     }
 
     function switchAdminSub(sub) {
-      ['parcours', 'inscriptions', 'params'].forEach(s => {
-        document.getElementById(`admin-sub-${s}`).classList.toggle('hidden', s !== sub);
-        document.getElementById(`sub-btn-${s}`).className = s === sub
+      ['orga', 'courses', 'inscriptions', 'settings'].forEach(s => {
+        document.getElementById('admin-sub-' + s).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById('sub-btn-' + s);
+        btn.className = s === sub
           ? 'px-4 py-2 rounded-xl text-sm font-bold bg-ccoBlue text-white shadow'
           : 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
       });
-      if (sub === 'parcours') renderQRCode();
+      if (sub === 'courses') {
+        renderAdminCourseConfig();
+        generateQRCode();
+      }
+      if (sub === 'inscriptions') renderAdminInscriptions();
+      if (sub === 'orga') renderAdminFinalesPreview();
+      if (sub === 'settings') renderAdminSettings();
     }
 
-    // ==================== VERROUS MOT DE PASSE ====================
+    // ==================== VERROUS MOTS DE PASSE ====================
     function unlockAdmin(e) {
       e.preventDefault();
-      if (document.getElementById('admin-pass-input').value === state.settings.adminPass) {
+      const val = document.getElementById('admin-pass-input').value;
+      if (val === state.adminPass) {
         adminUnlocked = true;
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-content').classList.remove('hidden');
         document.getElementById('admin-pass-error').classList.add('hidden');
-        renderAdminBalises();
-        renderAdminInscriptions();
-        renderQRCode();
-        loadSettingsFields();
+        renderAdminAll();
       } else {
         document.getElementById('admin-pass-error').classList.remove('hidden');
       }
@@ -797,659 +856,1140 @@
 
     function unlockChrono(e) {
       e.preventDefault();
-      if (document.getElementById('chrono-pass-input').value === state.settings.chronoPass) {
+      const val = document.getElementById('chrono-pass-input').value;
+      if (val === state.chronoPass) {
         chronoUnlocked = true;
         document.getElementById('chrono-lock').classList.add('hidden');
         document.getElementById('chrono-content').classList.remove('hidden');
         document.getElementById('chrono-pass-error').classList.add('hidden');
-        renderTimingInterface('chrono');
+        renderChronoView();
       } else {
         document.getElementById('chrono-pass-error').classList.remove('hidden');
       }
     }
-
-    // ==================== 1.1 CONFIGURATION DU PARCOURS ====================
-    function ensureStartEnd() {
-      const normals = state.balises.filter(b => b.type === 'normal');
-      const dep = state.balises.find(b => b.type === 'depart') || { num: 0, code: 'DEP', type: 'depart', lockNext: false };
-      const arr = state.balises.find(b => b.type === 'arrivee') || { num: 99, code: 'ARR', type: 'arrivee', lockNext: false };
-      state.balises = [dep, ...normals, arr];
+    function lockChrono() {
+      chronoUnlocked = false;
+      document.getElementById('chrono-lock').classList.remove('hidden');
+      document.getElementById('chrono-content').classList.add('hidden');
+      document.getElementById('chrono-pass-input').value = '';
     }
 
-    function applyBaliseCount() {
-      let n = parseInt(document.getElementById('balises-count').value, 10);
-      if (isNaN(n) || n < 1) n = 1;
-      if (n > 50) { n = 50; showToast('Maximum autorisé : 50 balises.', 'warning'); }
-      document.getElementById('balises-count').value = n;
-
-      ensureStartEnd();
-      const dep = state.balises[0];
-      const arr = state.balises[state.balises.length - 1];
-      let normals = state.balises.slice(1, -1);
-
-      while (normals.length < n) {
-        const idx = normals.length + 1;
-        normals.push({ num: idx, code: String(100 + idx), type: 'normal', lockNext: false });
-      }
-      if (normals.length > n) normals = normals.slice(0, n);
-      state.balises = [dep, ...normals, arr];
-      renderAdminBalises();
+    // ==================== PARSER SIME_RESULT.TXT ====================
+    function timeToSec(t) {
+      if (!t || !t.includes(':')) return 999999;
+      const p = t.split(':').map(Number);
+      if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+      if (p.length === 2) return p[0] * 60 + p[1];
+      return 999999;
     }
 
-    function renderAdminBalises() {
-      ensureStartEnd();
-      document.getElementById('parcours-name').value = state.currentParcoursName || '';
-      const normalsCount = state.balises.filter(b => b.type === 'normal').length;
-      document.getElementById('balises-count').value = normalsCount;
-
-      const list = document.getElementById('admin-balises-list');
-      list.innerHTML = state.balises.map((b, i) => {
-        const isDep = b.type === 'depart';
-        const isArr = b.type === 'arrivee';
-        const bgClass = isDep ? 'bg-blue-50 border-blue-200' : isArr ? 'bg-orange-50 border-orange-200' : 'bg-slate-50 border-slate-200';
-        const labelText = isDep ? 'BALISE DÉPART' : isArr ? 'BALISE ARRIVÉE' : 'NUMERO DE BALISE';
-        return `
-          <div class="flex flex-col items-stretch">
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-xl border ${bgClass}">
-              <div class="flex-1 min-w-[140px]">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">${labelText}</label>
-                ${isDep || isArr
-                  ? `<div class="px-3 py-1.5 rounded-lg border border-transparent text-sm font-black ${isDep ? 'text-ccoBlue' : 'text-ccoOrange'}">${isDep ? 'Départ' : 'Arrivée'}</div>`
-                  : `<input type="number" value="${b.num}" onchange="updateBalise(${i}, 'num', this.value)"
-                      class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-white" />`
-                }
-              </div>
-              <div class="flex-1 min-w-[140px]">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">CODE BALISE</label>
-                <input type="text" value="${b.code}" onchange="updateBalise(${i}, 'code', this.value)"
-                  class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold uppercase bg-white" />
-              </div>
-            </div>
-            ${i < state.balises.length - 1 && b.type === 'normal' && state.balises[i + 1].type === 'normal' ? `
-              <div class="flex justify-center -my-1.5 z-10">
-                <button type="button" onclick="toggleLock(${i})"
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-sm transition ${
-                    b.lockNext ? 'bg-orange-100 border-ccoOrange text-ccoOrange' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-50'
-                  }">
-                  ${b.lockNext ? '🔒 Liaison obligatoire' : '🔓 Ordre libre'}
-                </button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+    function secToTime(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
     }
 
-    function updateBalise(i, field, value) {
-      if (field === 'num') state.balises[i].num = parseInt(value, 10) || 0;
-      else state.balises[i].code = value.trim().toUpperCase();
+    function detectCourseIndexFromPunches(punches) {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      punches.forEach(p => {
+        const c = Number(p.code);
+        if (c >= 101 && c <= 199) counts[1]++;
+        else if (c >= 201 && c <= 299) counts[2]++;
+        else if (c >= 301 && c <= 399) counts[3]++;
+        else if (c >= 401 && c <= 499) counts[4]++;
+        else if (c >= 501 && c <= 599) counts[5]++;
+      });
+      let best = 1, max = -1;
+      [1, 2, 3, 4, 5].forEach(k => {
+        if (counts[k] > max) { max = counts[k]; best = k; }
+      });
+      return best;
     }
 
-    function toggleLock(i) {
-      state.balises[i].lockNext = !state.balises[i].lockNext;
-      renderAdminBalises();
-    }
+    function parseSimeTxt(rawText) {
+      if (!rawText) return [];
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+      const timeRegex = /^\d{1,2}:\d{2}:\d{2}$/;
 
-    function saveParcours() {
-      const nameInput = document.getElementById('parcours-name');
-      const errEl = document.getElementById('parcours-name-error');
-      const name = nameInput.value.trim();
-      if (!name) {
-        errEl.classList.remove('hidden');
-        nameInput.focus();
-        showToast('Veuillez saisir un nom de parcours !', 'error');
-        return;
-      }
-      errEl.classList.add('hidden');
-      state.currentParcoursName = name;
-      const existingIdx = state.savedParcours.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
-      const copyBalises = JSON.parse(JSON.stringify(state.balises));
-      if (existingIdx >= 0) state.savedParcours[existingIdx].balises = copyBalises;
-      else state.savedParcours.push({ name, balises: copyBalises });
-      saveState();
-      pushToGoogleSheets(true);
-      showToast(`Parcours "${name}" sauvegardé !`, 'success');
-    }
+      lines.forEach((line, idx) => {
+        const cols = line.split(';').map(c => c.trim());
+        if (cols.length < 10) return;
+        const dossard = cols[0];
+        const puce = cols[1];
+        const fullName = cols[2] || cols[3] || `Dossard ${dossard}`;
+        const tempsCourse = cols[6] || '00:00:00';
+        const heureDepart = cols[9] || '';
 
-    function openLoadParcoursModal() {
-      const list = document.getElementById('saved-parcours-list');
-      list.innerHTML = state.savedParcours.length ? state.savedParcours.map((p, idx) => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div>
-            <div class="font-bold text-sm text-ccoDark">${p.name}</div>
-            <div class="text-xs text-slate-500">${p.balises.filter(b => b.type === 'normal').length} balises + Départ/Arrivée</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="loadSavedParcours(${idx})" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold">Charger</button>
-            <button onclick="deleteSavedParcours(${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">🗑</button>
-          </div>
-        </div>
-      `).join('') : `<div class="p-4 text-center text-sm text-slate-400">Aucun parcours sauvegardé.</div>`;
-      const m = document.getElementById('load-parcours-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-    function closeLoadParcoursModal() {
-      const m = document.getElementById('load-parcours-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-    function loadSavedParcours(idx) {
-      const p = state.savedParcours[idx];
-      if (!p) return;
-      state.currentParcoursName = p.name;
-      state.balises = JSON.parse(JSON.stringify(p.balises));
-      saveState();
-      renderAdminBalises();
-      closeLoadParcoursModal();
-      showToast(`Parcours "${p.name}" chargé.`, 'success');
-    }
-    function deleteSavedParcours(idx) {
-      state.savedParcours.splice(idx, 1);
-      saveState();
-      openLoadParcoursModal();
-    }
-
-    function renderQRCode() {
-      const box = document.getElementById('qrcode-box');
-      const input = document.getElementById('qrcode-url-input');
-      if (!box || !input) return;
-      const url = window.location.href.split('#')[0] + '#inscription';
-      box.innerHTML = '';
-      input.value = url;
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(box, { text: url, width: 140, height: 140, colorDark: '#0b1220', colorLight: '#ffffff' });
-      }
-    }
-
-    function copyInscriptionUrl() {
-      const input = document.getElementById('qrcode-url-input');
-      input.select();
-      document.execCommand('copy');
-      showToast('Lien d’inscription copié !', 'success');
-    }
-
-    // ==================== 1.2 VALIDATION DES INSCRIPTIONS ====================
-    function renderAdminInscriptions() {
-      const q = (document.getElementById('admin-search-inscrits').value || '').toLowerCase().trim();
-      document.getElementById('stat-total-inscrits').textContent = state.inscrits.length;
-      document.getElementById('stat-valid-inscrits').textContent = state.inscrits.filter(r => r.paiementValide).length;
-
-      const filtered = state.inscrits.filter(r =>
-        `${r.dossard} ${r.nom} ${r.prenom} ${r.genre} ${r.puce || ''} ${r.telephone || ''}`.toLowerCase().includes(q)
-      );
-
-      document.getElementById('admin-inscriptions-tbody').innerHTML = filtered.map(r => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-3 py-2.5 font-black text-ccoBlue">#${r.dossard}</td>
-          <td class="px-3 py-2.5 font-bold uppercase">${r.nom}</td>
-          <td class="px-3 py-2.5">${r.prenom}</td>
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.genre === 'Femme' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}">${r.genre}</span></td>
-          <td class="px-3 py-2.5 text-xs text-slate-600">${r.telephone || '-'}</td>
-          <td class="px-3 py-2.5">
-            <input type="text" value="${r.puce || ''}" placeholder="Saisir puce"
-              onchange="updatePuce(${r.dossard}, this.value)"
-              class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono font-bold bg-white" />
-          </td>
-          <td class="px-3 py-2.5 text-xs text-slate-500">${r.dateInscription || '-'}</td>
-          <td class="px-3 py-2.5 text-center">
-            <input type="checkbox" ${r.paiementValide ? 'checked' : ''}
-              onclick="handlePaymentToggle(event, ${r.dossard})"
-              class="w-5 h-5 accent-emerald-600 cursor-pointer" />
-          </td>
-          <td class="px-3 py-2.5 text-center">
-            <button onclick="openInscritModal(${r.dossard})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Modifier</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">Aucun inscrit trouvé.</td></tr>`;
-    }
-
-    function updatePuce(dossard, val) {
-      const r = state.inscrits.find(x => x.dossard === dossard);
-      if (!r) return;
-      r.puce = val.trim();
-      saveState();
-      pushToGoogleSheets(true);
-    }
-
-    function handlePaymentToggle(event, dossard) {
-      const runner = state.inscrits.find(r => r.dossard === dossard);
-      if (!runner) return;
-      const checkbox = event.target;
-
-      if (!runner.paiementValide) {
-        if (!runner.puce || !runner.puce.trim()) {
-          checkbox.checked = false;
-          showToast('Impossible de valider le paiement sans numéro de puce.', 'error');
-          return;
-        }
-        runner.paiementValide = true;
-        saveState();
-        pushToGoogleSheets(true);
-        renderAdminInscriptions();
-        showToast(`Paiement validé pour ${runner.prenom} ${runner.nom}.`, 'success');
-      } else {
-        checkbox.checked = true;
-        openConfirmModal(
-          'Annuler la validation du paiement ?',
-          `Voulez-vous vraiment décocher le paiement de ${runner.prenom} ${runner.nom} (Dossard #${runner.dossard}) ?`,
-          () => {
-            runner.paiementValide = false;
-            saveState();
-            pushToGoogleSheets(true);
-            renderAdminInscriptions();
+        const punches = [];
+        let heureArrivee = '';
+        let i = 10;
+        while (i < cols.length) {
+          const val = cols[i];
+          if (!val) { i++; continue; }
+          if (timeRegex.test(val) && i + 1 < cols.length && timeRegex.test(cols[i + 1])) {
+            heureArrivee = cols[i + 1];
+            break;
           }
-        );
-      }
+          const code = val;
+          const heure = cols[i + 2] && timeRegex.test(cols[i + 2]) ? cols[i + 2] : '';
+          if (code && !timeRegex.test(code)) {
+            punches.push({ order: punches.length + 1, code, time: heure });
+          }
+          i += 3;
+        }
+
+        const courseIndex = detectCourseIndexFromPunches(punches);
+        results.push({
+          key: `${dossard}_${puce}_${idx}`,
+          lineIndex: idx,
+          dossard,
+          puce,
+          fullName,
+          tempsCourse,
+          tempsSec: timeToSec(tempsCourse),
+          heureDepart,
+          heureArrivee,
+          punches,
+          courseIndex
+        });
+      });
+      return results;
     }
 
-    function openInscritModal(dossard) {
-      const m = document.getElementById('inscrit-modal');
-      if (dossard) {
-        const r = state.inscrits.find(x => x.dossard === dossard);
-        document.getElementById('inscrit-modal-title').textContent = `Modifier l'inscrit #${dossard}`;
-        document.getElementById('modal-insc-dossard').value = r.dossard;
-        document.getElementById('modal-insc-nom').value = r.nom;
-        document.getElementById('modal-insc-prenom').value = r.prenom;
-        document.getElementById('modal-insc-genre').value = r.genre;
-        document.getElementById('modal-insc-tel').value = r.telephone || '';
-        document.getElementById('modal-insc-puce').value = r.puce || '';
-      } else {
-        document.getElementById('inscrit-modal-title').textContent = 'Ajouter un inscrit';
-        document.getElementById('modal-insc-dossard').value = '';
-        document.getElementById('modal-insc-nom').value = '';
-        document.getElementById('modal-insc-prenom').value = '';
-        document.getElementById('modal-insc-genre').value = 'Homme';
-        document.getElementById('modal-insc-tel').value = '';
-        document.getElementById('modal-insc-puce').value = '';
-      }
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-    function closeInscritModal() {
-      const m = document.getElementById('inscrit-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-    function saveInscritModal(e) {
-      e.preventDefault();
-      const dosStr = document.getElementById('modal-insc-dossard').value;
-      const nom = document.getElementById('modal-insc-nom').value.trim().toUpperCase();
-      const prenom = document.getElementById('modal-insc-prenom').value.trim();
-      const genre = document.getElementById('modal-insc-genre').value;
-      const telephone = document.getElementById('modal-insc-tel').value.trim();
-      const puce = document.getElementById('modal-insc-puce').value.trim();
+    // Évaluation stricte des balises & cadenas obligatoires
+    function evaluateRunnerOnCourse(runner, course) {
+      if (!course) return { score: 0, total: 0, details: [] };
+      const balises = course.balises || [];
+      const punchMap = new Map();
+      runner.punches.forEach(p => {
+        if (!punchMap.has(p.code)) punchMap.set(p.code, p);
+      });
 
-      if (dosStr) {
-        const r = state.inscrits.find(x => x.dossard === Number(dosStr));
-        if (r) { r.nom = nom; r.prenom = prenom; r.genre = genre; r.telephone = telephone; r.puce = puce; }
-      } else {
-        const maxD = state.inscrits.reduce((m, r) => Math.max(m, Number(r.dossard) || 0), 0);
-        state.inscrits.push({
-          dossard: maxD + 1, nom, prenom, genre, telephone, puce,
-          dateInscription: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
-          paiementValide: false
+      const details = [];
+      let score = 0;
+      let chainBroken = false;
+
+      for (let i = 0; i < balises.length; i++) {
+        const b = balises[i];
+        const prev = i > 0 ? balises[i - 1] : null;
+        const punch = punchMap.get(b.code);
+
+        let status = 'missing'; // valid | broken | missing
+        if (punch) {
+          if (prev && prev.lockNext) {
+            const prevPunch = punchMap.get(prev.code);
+            if (!chainBroken && prevPunch && punch.order === prevPunch.order + 1) {
+              status = 'valid';
+              score++;
+            } else {
+              status = 'broken';
+              chainBroken = true;
+            }
+          } else {
+            chainBroken = false;
+            status = 'valid';
+            score++;
+          }
+        } else {
+          if (prev && prev.lockNext) chainBroken = true;
+        }
+
+        details.push({
+          num: b.num,
+          code: b.code,
+          status,
+          order: punch ? punch.order : null,
+          time: punch ? punch.time : ''
         });
       }
-      saveState();
-      pushToGoogleSheets(true);
-      renderAdminInscriptions();
-      closeInscritModal();
-      showToast('Inscrit enregistré !', 'success');
+
+      return { score, total: balises.length, details };
     }
 
-    // Export CSV au format exact "Fichier Coureur"
-    function exportFichierCoureur() {
-      const rows = state.inscrits.map(r => {
-        const np = `${r.nom} ${r.prenom}`;
-        const g = r.genre === 'Femme' ? 'F' : 'H';
-        return [r.dossard, r.puce || '', np, np, np, g, '17:00:00'].join(';');
+    function getEnrichedResultsForCourse(org, courseIndex) {
+      const all = parseSimeTxt(org.txtRaw);
+      const course = org.courses.find(c => c.index === courseIndex) || org.courses[0];
+      const filtered = all.filter(r => r.courseIndex === courseIndex || (courseIndex === 1 && r.courseIndex === 5));
+
+      const enriched = filtered.map(r => {
+        const inscr = org.inscrits.find(ins =>
+          String(ins.dossard) === String(r.dossard) || (ins.puce && String(ins.puce) === String(r.puce))
+        );
+        const evalRes = evaluateRunnerOnCourse(r, course);
+        const parts = r.fullName.trim().split(/\s+/);
+        const nom = inscr ? inscr.nom : (parts[0] || r.fullName).toUpperCase();
+        const prenom = inscr ? inscr.prenom : parts.slice(1).join(' ');
+        const genre = inscr ? inscr.genre : 'Homme';
+        return {
+          ...r,
+          nom,
+          prenom,
+          genre,
+          score: evalRes.score,
+          totalBalises: evalRes.total,
+          details: evalRes.details
+        };
       });
-      const csv = '\uFEFF' + rows.join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'fichier_coureur_cco.csv';
-      a.click();
-      showToast('Fichier coureur CSV exporté.', 'success');
+
+      enriched.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.tempsSec - b.tempsSec;
+      });
+      return enriched;
     }
 
-    // ==================== 1.3 PARAMÈTRES & BASE .TXT ====================
-    function loadSettingsFields() {
-      document.getElementById('setting-sheets-url').value = state.settings.sheetsUrl || '';
-      document.getElementById('setting-txt-url').value = state.settings.txtUrl || '';
-      document.getElementById('setting-admin-pass').value = state.settings.adminPass || 'admin123';
-      document.getElementById('setting-chrono-pass').value = state.settings.chronoPass || 'chrono123';
-      document.getElementById('txt-load-summary').textContent = `Base active : ${state.parsedResults.length} coureur(s) analysé(s) depuis la base de résultat (.txt).`;
-    }
+    // ==================== ORGANISATIONS ====================
+    function refreshGlobalUI() {
+      const org = getActiveOrg();
+      if (!org) return;
 
-    function saveSettings() {
-      state.settings.sheetsUrl = document.getElementById('setting-sheets-url').value.trim();
-      saveState();
-      showToast('URL Google Sheets enregistrée.', 'success');
-    }
+      document.getElementById('org-status-badge').textContent = `📍 ${org.name} • ${org.date || 'Date non définie'}`;
+      document.getElementById('txt-source-badge').textContent = org.txtFileName ? `📄 Source : ${org.txtFileName}` : '📄 Aucune source .txt';
+      document.getElementById('insc-org-name').textContent = org.name;
 
-    function savePasswords() {
-      const a = document.getElementById('setting-admin-pass').value.trim();
-      const c = document.getElementById('setting-chrono-pass').value.trim();
-      if (!a || !c) { showToast('Les mots de passe ne peuvent pas être vides.', 'error'); return; }
-      state.settings.adminPass = a;
-      state.settings.chronoPass = c;
-      saveState();
-      showToast('Mots de passe mis à jour.', 'success');
-    }
+      ['admin-org-select', 'chrono-org-select', 'live-org-select'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = state.organizations.map(o =>
+          `<option value="${o.id}" ${o.id === org.id ? 'selected' : ''}>${o.name}</option>`
+        ).join('');
+      });
 
-    async function loadResultTxtFromUrl() {
-      const url = document.getElementById('setting-txt-url').value.trim();
-      if (!url) { showToast('Veuillez saisir une URL vers le fichier .txt.', 'warning'); return; }
-      state.settings.txtUrl = url;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        applyNewResultTxt(text);
-        showToast('Base de résultat (.txt) chargée depuis l’URL !', 'success');
-      } catch (err) {
-        showToast('Impossible de lire l’URL (CORS ou lien invalide). Utilisez l’import local.', 'error');
+      // Sélecteur de courses Live
+      const liveCourseSel = document.getElementById('live-course-select');
+      if (liveCourseSel) {
+        const current = Number(liveCourseSel.value) || 1;
+        liveCourseSel.innerHTML = org.courses.map(c =>
+          `<option value="${c.index}" ${c.index === current ? 'selected' : ''}>Course ${c.index} — ${c.name}</option>`
+        ).join('');
       }
     }
 
-    function importResultTxtLocal(e) {
+    function selectOrganization(id) {
+      state.activeOrgId = id;
+      state.activeCourseIndex = 1;
+      saveState();
+      refreshGlobalUI();
+      if (adminUnlocked) renderAdminAll();
+      if (chronoUnlocked) renderChronoView();
+      renderLiveResults();
+    }
+
+    function createNewOrg() {
+      const org = createDefaultOrg();
+      org.name = `Nouvelle Organisation ${state.organizations.length + 1}`;
+      org.inscrits = [];
+      org.txtRaw = '';
+      org.txtFileName = '';
+      org.finalesData = null;
+      state.organizations.push(org);
+      state.activeOrgId = org.id;
+      saveState();
+      renderAdminAll();
+      refreshGlobalUI();
+      showToast('Nouvelle organisation créée !', 'success');
+    }
+
+    function updateOrgMeta() {
+      const org = getActiveOrg();
+      org.name = document.getElementById('org-name').value.trim() || org.name;
+      org.location = document.getElementById('org-location').value.trim();
+      org.date = document.getElementById('org-date').value;
+      org.club = document.getElementById('org-club').value.trim();
+      org.hasFinales = document.getElementById('org-has-finales').checked;
+      org.finalesType = document.getElementById('org-finales-type').value;
+      document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
+      saveState();
+      refreshGlobalUI();
+      renderAdminFinalesPreview();
+    }
+
+    function saveCurrentOrg(toast = false) {
+      saveState();
+      if (toast) showToast('Organisation sauvegardée localement !', 'success');
+    }
+
+    function deleteCurrentOrg() {
+      if (state.organizations.length <= 1) {
+        showToast('Impossible de supprimer la dernière organisation.', 'error');
+        return;
+      }
+      state.organizations = state.organizations.filter(o => o.id !== state.activeOrgId);
+      state.activeOrgId = state.organizations[0].id;
+      saveState();
+      renderAdminAll();
+      refreshGlobalUI();
+      showToast('Organisation supprimée.', 'info');
+    }
+
+    function changeOrgCourseCount(n) {
+      const org = getActiveOrg();
+      org.courseCount = n;
+      while (org.courses.length < n) {
+        org.courses.push(makeDefaultCourse(org.courses.length + 1));
+      }
+      if (org.courses.length > n) {
+        org.courses = org.courses.slice(0, n);
+      }
+      state.activeCourseIndex = 1;
+      saveState();
+      renderAdminAll();
+      refreshGlobalUI();
+    }
+
+    function exportOrgJson() {
+      const org = getActiveOrg();
+      const blob = new Blob([JSON.stringify(org, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `CCO_${org.name.replace(/\W+/g, '_')}.json`;
+      a.click();
+      showToast('Export JSON généré !', 'success');
+    }
+
+    function importOrgJson(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        applyNewResultTxt(ev.target.result);
-        showToast(`Fichier "${file.name}" importé et analysé !`, 'success');
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    function applyNewResultTxt(text) {
-      state.rawResultTxt = text;
-      state.parsedResults = parseSimeResultTxt(text);
-      saveState();
-      loadSettingsFields();
-      if (activeTab === 'chrono' && chronoUnlocked) renderTimingInterface('chrono');
-      if (activeTab === 'resultats') renderTimingInterface('resultats');
-    }
-
-    function confirmResetDemo() {
-      openConfirmModal(
-        'Réinitialiser les données de démo ?',
-        'Toutes les modifications locales seront remplacées par le jeu de démonstration initial.',
-        () => {
-          state = createDemoState();
-          state.parsedResults = parseSimeResultTxt(state.rawResultTxt);
+        try {
+          const org = JSON.parse(ev.target.result);
+          if (!org || !org.name || !Array.isArray(org.courses)) throw new Error();
+          org.id = 'org_' + Date.now();
+          state.organizations.push(org);
+          state.activeOrgId = org.id;
           saveState();
-          renderAdminBalises();
-          renderAdminInscriptions();
-          loadSettingsFields();
-          showToast('Données de démonstration réinitialisées.', 'info');
+          renderAdminAll();
+          refreshGlobalUI();
+          showToast(`Organisation "${org.name}" chargée !`, 'success');
+        } catch {
+          showToast('Fichier JSON invalide.', 'error');
         }
-      );
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     }
 
-    // ==================== 2 & 4. CHRONOMÉTRAGE & RÉSULTATS LIVE ====================
-    function renderTimingInterface(mode) {
-      const isChrono = mode === 'chrono';
-      const mount = document.getElementById(isChrono ? 'chrono-view-mount' : 'resultats-view-mount');
-      let dossard = isChrono ? selectedChronoDossard : selectedResultDossard;
-      if (!dossard && state.parsedResults.length) {
-        dossard = state.parsedResults[state.parsedResults.length - 1].dossard;
-        if (isChrono) selectedChronoDossard = dossard; else selectedResultDossard = dossard;
-      }
+    // ==================== ADMIN RENDER ====================
+    function renderAdminAll() {
+      const org = getActiveOrg();
+      document.getElementById('org-name').value = org.name || '';
+      document.getElementById('org-location').value = org.location || '';
+      document.getElementById('org-date').value = org.date || '';
+      document.getElementById('org-club').value = org.club || '';
+      document.getElementById('org-course-count').value = String(org.courseCount || org.courses.length);
+      document.getElementById('org-has-finales').checked = !!org.hasFinales;
+      document.getElementById('org-finales-type').value = org.finalesType || 'group4';
+      document.getElementById('org-finales-type-wrap').classList.toggle('opacity-40', !org.hasFinales);
 
-      const runner = state.parsedResults.find(r => r.dossard === dossard) || null;
-      const evalData = evaluateRunner(runner);
+      renderAdminFinalesPreview();
+      renderAdminCourseConfig();
+      renderAdminInscriptions();
+      renderAdminSettings();
+      generateQRCode();
+    }
 
-      const rankGen = getRankings();
-      const rankF = getRankings('Femme');
-      const rankH = getRankings('Homme');
-
-      const renderRankTable = (title, icon, list) => `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 bg-ccoDark text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
-            <span>${icon} ${title}</span>
-            <span class="text-slate-400">${list.length} coureur(s)</span>
-          </div>
-          <div class="max-h-52 overflow-y-auto custom-scroll divide-y divide-slate-100">
-            ${list.length ? list.map((r, idx) => `
-              <button onclick="selectRunner('${mode}', ${r.dossard})" class="w-full px-3.5 py-2 flex items-center justify-between text-left hover:bg-orange-50 transition ${runner && runner.dossard === r.dossard ? 'bg-orange-50 border-l-4 border-ccoOrange' : ''}">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 shrink-0 rounded-full text-[11px] font-black flex items-center justify-center ${idx === 0 ? 'bg-ccoOrange text-white' : idx === 1 ? 'bg-slate-300 text-ccoDark' : idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span>
-                  <div class="truncate">
-                    <div class="text-xs font-extrabold text-ccoDark truncate">${r.nom} ${r.prenom}</div>
-                    <div class="text-[10px] text-slate-400">Dossard #${r.dossard}</div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0 ml-2">
-                  <div class="text-xs font-black text-ccoBlue">${r.score}/${evalData.total} bal.</div>
-                  <div class="text-[11px] font-mono text-slate-600">${r.tempsCourse}</div>
-                </div>
-              </button>
-            `).join('') : `<div class="p-4 text-center text-xs text-slate-400">Aucun résultat disponible.</div>`}
-          </div>
-        </div>
-      `;
-
-      const optionsHtml = state.parsedResults.map(r =>
-        `<option value="${r.dossard}" ${runner && runner.dossard === r.dossard ? 'selected' : ''}>${r.nom} ${r.prenom} (#${r.dossard})</option>`
+    // ==================== 1. CONFIGURATION DES COURSES ====================
+    function renderAdminCourseConfig() {
+      const org = getActiveOrg();
+      const sel = document.getElementById('admin-course-select');
+      sel.innerHTML = org.courses.map(c =>
+        `<option value="${c.index}" ${c.index === state.activeCourseIndex ? 'selected' : ''}>Course ${c.index}</option>`
       ).join('');
 
-      mount.innerHTML = `
-        <div class="space-y-4">
-          ${!isChrono ? `
-            <!-- Sélecteur de classement disponible (Résultats Live) -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-              <div class="font-extrabold text-sm text-ccoDark">Choisir un classement :</div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="setLiveRankFilter('general')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${liveRankFilter === 'general' ? 'bg-ccoOrange text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">🏆 Général</button>
-                <button onclick="setLiveRankFilter('femme')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${liveRankFilter === 'femme' ? 'bg-ccoOrange text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">👩 Femme</button>
-                <button onclick="setLiveRankFilter('homme')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${liveRankFilter === 'homme' ? 'bg-ccoOrange text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">👨 Homme</button>
-              </div>
-            </div>
-          ` : ''}
+      const course = org.courses.find(c => c.index === state.activeCourseIndex) || org.courses[0];
+      state.activeCourseIndex = course.index;
+      document.getElementById('parcours-name').value = course.name || '';
+      document.getElementById('parcours-name-error').classList.add('hidden');
+      document.getElementById('balises-count').value = course.balises.length;
+      const base = course.index * 100;
+      document.getElementById('course-range-badge').textContent = `Plage : ${base + 1}-${base + 99}`;
 
-          <!-- Bandeau horizontal supérieur -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2.5">
-                ${isChrono ? `
-                  <button onclick="refreshLastArrival()" class="px-4 py-2.5 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-sm shadow transition">
-                    🔄 Actualiser le dernier arrivant
-                  </button>
-                ` : ''}
-                <select onchange="selectRunner('${mode}', Number(this.value))"
-                  class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-ccoBlue outline-none min-w-[240px]">
-                  <option value="">-- Sélectionner Nom / Prénom --</option>
-                  ${optionsHtml}
-                </select>
-              </div>
-            </div>
-
-            ${runner ? `
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-[10px] font-bold uppercase text-slate-400">Nom</div>
-                  <div class="text-base font-black text-ccoDark truncate">${runner.nom}</div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-[10px] font-bold uppercase text-slate-400">Prénom</div>
-                  <div class="text-base font-black text-ccoDark truncate">${runner.prenom}</div>
-                </div>
-                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                  <div class="text-[10px] font-bold uppercase text-ccoBlue">Score (balises)</div>
-                  <div class="text-base font-black text-ccoBlue">${evalData.validCount} / ${evalData.total}</div>
-                </div>
-                <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
-                  <div class="text-[10px] font-bold uppercase text-ccoOrange">Temps de course</div>
-                  <div class="text-base font-black font-mono text-ccoOrange">${runner.tempsCourse || 'En cours'}</div>
-                </div>
-              </div>
-            ` : ''}
+      const list = document.getElementById('admin-balises-list');
+      let html = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">Balise Départ</label>
+            <input type="text" value="Départ" disabled class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white/70 text-sm font-bold text-emerald-800" />
           </div>
-
-          <!-- Affichage en parallèle : Balises (gauche) / Classements (droite) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <!-- Récapitulatif vertical des balises -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="px-4 py-3 bg-ccoDark text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
-                <span>Récapitulatif des balises</span>
-                <span class="text-slate-300 font-normal">Vert / Rouge / Orange</span>
-              </div>
-              <div class="p-3 space-y-2 max-h-[620px] overflow-y-auto custom-scroll">
-                ${evalData.details.map(b => {
-                  const style = b.status === 'green'
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                    : b.status === 'orange'
-                    ? 'bg-orange-50 border-ccoOrange text-orange-900'
-                    : 'bg-red-50 border-red-200 text-red-900';
-                  const dot = b.status === 'green' ? 'bg-emerald-600' : b.status === 'orange' ? 'bg-ccoOrange' : 'bg-red-600';
-                  const title = b.type === 'depart' ? 'Départ' : b.type === 'arrivee' ? 'Arrivée' : b.num;
-                  return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${style}">
-                      <div class="flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full ${dot} shrink-0"></span>
-                        <span class="font-extrabold text-sm">${title} <span class="font-mono font-semibold opacity-80">(${b.code})</span></span>
-                      </div>
-                      <div class="text-right text-xs">
-                        ${b.status === 'green'
-                          ? `<span class="font-bold">Ordre #${b.ordre}</span> • <span class="font-mono">${b.temps}</span>`
-                          : b.status === 'orange'
-                          ? `<span class="font-extrabold text-ccoOrange">Liaison rompue</span><div class="font-mono text-[10px]">#${b.ordre} • ${b.temps}</div>`
-                          : `<span class="font-bold opacity-75">Non poinçonnée</span>`
-                        }
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <!-- Classements en parallèle -->
-            <div class="lg:col-span-7 space-y-4">
-              ${isChrono || liveRankFilter === 'general' ? renderRankTable('Classement Général', '🏆', rankGen) : ''}
-              ${isChrono || liveRankFilter === 'femme' ? renderRankTable('Classement Femme', '👩', rankF) : ''}
-              ${isChrono || liveRankFilter === 'homme' ? renderRankTable('Classement Homme', '👨', rankH) : ''}
-            </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">CODE BALISE</label>
+            <input type="text" value="${course.startCode || ''}" onchange="updateStartEndCode('start', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-sm font-bold" />
           </div>
         </div>
       `;
+
+      course.balises.forEach((b, i) => {
+        html += `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">NUMERO DE BALISE</label>
+              <input type="text" value="${b.num}" onchange="updateBalise(${i}, 'num', this.value)"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CODE BALISE</label>
+              <input type="text" value="${b.code}" onchange="updateBalise(${i}, 'code', this.value)"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold" />
+            </div>
+          </div>
+        `;
+        if (i < course.balises.length - 1) {
+          const locked = b.lockNext;
+          html += `
+            <div class="flex justify-center -my-1">
+              <button type="button" onclick="toggleBaliseLock(${i})"
+                class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${locked ? 'bg-orange-100 border-ccoOrange text-ccoOrange' : 'bg-white border-slate-300 text-emerald-700 hover:bg-slate-50'}">
+                ${locked ? '🔒 Liaison obligatoire' : '🔓 Liaison libre'}
+              </button>
+            </div>
+          `;
+        }
+      });
+
+      html += `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-blue-50 border border-blue-200">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">Balise Arrivée</label>
+            <input type="text" value="Arrivée" disabled class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white/70 text-sm font-bold text-ccoBlue" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-ccoBlue mb-1">CODE BALISE</label>
+            <input type="text" value="${course.endCode || ''}" onchange="updateStartEndCode('end', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg border border-blue-300 bg-white text-sm font-bold" />
+          </div>
+        </div>
+      `;
+      list.innerHTML = html;
     }
 
-    function setLiveRankFilter(filter) {
-      liveRankFilter = filter;
-      renderTimingInterface('resultats');
+    function selectAdminCourse(idx) {
+      state.activeCourseIndex = idx;
+      renderAdminCourseConfig();
     }
 
-    function selectRunner(mode, dossard) {
-      if (!dossard) return;
-      if (mode === 'chrono') selectedChronoDossard = dossard;
-      else selectedResultDossard = dossard;
-      renderTimingInterface(mode);
-    }
-
-    function refreshLastArrival() {
-      if (!state.parsedResults.length) { showToast('Aucune ligne dans la base de résultat (.txt).', 'warning'); return; }
-      const last = state.parsedResults[state.parsedResults.length - 1];
-      selectedChronoDossard = last.dossard;
-      renderTimingInterface('chrono');
-      showToast(`Dernier arrivant chargé : ${last.nom} ${last.prenom}`, 'success');
-    }
-
-    // ==================== 3. INSCRIPTION PUBLIQUE ====================
-    function submitInscription(e) {
-      e.preventDefault();
-      const nom = document.getElementById('insc-nom').value.trim().toUpperCase();
-      const prenom = document.getElementById('insc-prenom').value.trim();
-      const genre = document.getElementById('insc-genre').value;
-      const telephone = document.getElementById('insc-tel').value.trim();
-      const engaged = document.getElementById('insc-engagement').checked;
-
-      const errBox = document.getElementById('insc-error');
-      const okBox = document.getElementById('insc-success');
-      errBox.classList.add('hidden');
-      okBox.classList.add('hidden');
-
-      if (!nom || !prenom || !genre || !telephone) {
-        errBox.textContent = 'Tous les champs (Nom, Prénom, Genre, Téléphone portable) sont obligatoires.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      if (!engaged) {
-        errBox.textContent = 'Veuillez cocher la case d’engagement concernant le doigt électronique (65 €) pour valider votre inscription.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const norm = s => s.toLowerCase().replace(/\s+/g, '');
-      const exists = state.inscrits.some(r =>
-        norm(r.nom) === norm(nom) && norm(r.prenom) === norm(prenom) && norm(r.genre) === norm(genre)
-      );
-      if (exists) {
-        errBox.textContent = 'Personne déjà inscrite';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const maxD = state.inscrits.reduce((m, r) => Math.max(m, Number(r.dossard) || 0), 0);
-      const newRunner = {
-        dossard: maxD + 1,
-        nom, prenom, genre, telephone, puce: '',
-        dateInscription: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
-        paiementValide: false
-      };
-      state.inscrits.push(newRunner);
+    function updateStartEndCode(type, val) {
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      if (type === 'start') course.startCode = val.trim();
+      else course.endCode = val.trim();
       saveState();
-      pushToGoogleSheets(true);
-
-      okBox.innerHTML = `<strong>Inscription confirmée !</strong><br>Bienvenue <b>${prenom} ${nom}</b>. Votre numéro de dossard est le <span class="font-black text-ccoBlue text-base">#${newRunner.dossard}</span>.`;
-      okBox.classList.remove('hidden');
-      e.target.reset();
-      showToast(`Nouvelle inscription : #${newRunner.dossard}`, 'success');
     }
 
-    // ==================== SYNCHRONISATION GOOGLE SHEETS ====================
-    async function pushToGoogleSheets(silent = false) {
-      if (!state.settings.sheetsUrl) {
-        if (!silent) showToast('Veuillez d’abord configurer l’URL Google Apps Script.', 'warning');
+    function updateBalise(i, field, val) {
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      course.balises[i][field] = val.trim();
+      saveState();
+    }
+
+    function toggleBaliseLock(i) {
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      course.balises[i].lockNext = !course.balises[i].lockNext;
+      saveState();
+      renderAdminCourseConfig();
+    }
+
+    function applyBaliseCount() {
+      let count = Number(document.getElementById('balises-count').value);
+      count = Math.max(1, Math.min(50, count || 1));
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      const base = course.index * 100;
+      while (course.balises.length < count) {
+        const n = course.balises.length + 1;
+        course.balises.push({ num: String(n), code: String(base + n), lockNext: false });
+      }
+      if (course.balises.length > count) course.balises = course.balises.slice(0, count);
+      saveState();
+      renderAdminCourseConfig();
+    }
+
+    function saveCurrentParcours() {
+      const name = document.getElementById('parcours-name').value.trim();
+      const err = document.getElementById('parcours-name-error');
+      if (!name) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      course.name = name;
+      const snapshot = {
+        id: 'p_' + Date.now(),
+        name,
+        startCode: course.startCode,
+        endCode: course.endCode,
+        balises: JSON.parse(JSON.stringify(course.balises))
+      };
+      const existingIdx = state.savedParcours.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) state.savedParcours[existingIdx] = snapshot;
+      else state.savedParcours.push(snapshot);
+      saveState();
+      refreshGlobalUI();
+      showToast(`Parcours "${name}" enregistré !`, 'success');
+    }
+
+    function openLoadParcoursModal() {
+      const list = document.getElementById('saved-parcours-list');
+      if (!state.savedParcours.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">Aucun parcours sauvegardé pour l'instant.</p>`;
+      } else {
+        list.innerHTML = state.savedParcours.map(p => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <p class="text-sm font-bold text-ccoDark">${p.name}</p>
+              <p class="text-xs text-slate-500">${p.balises.length} balises</p>
+            </div>
+            <button onclick="loadSavedParcours('${p.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue text-white text-xs font-bold">Charger</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-load-parcours').classList.remove('hidden');
+    }
+
+    function loadSavedParcours(id) {
+      const p = state.savedParcours.find(x => x.id === id);
+      if (!p) return;
+      const course = getActiveOrg().courses.find(c => c.index === state.activeCourseIndex);
+      course.name = p.name;
+      course.startCode = p.startCode;
+      course.endCode = p.endCode;
+      course.balises = JSON.parse(JSON.stringify(p.balises));
+      saveState();
+      document.getElementById('modal-load-parcours').classList.add('hidden');
+      renderAdminCourseConfig();
+      showToast(`Parcours "${p.name}" chargé !`, 'success');
+    }
+
+    // QR Code
+    function generateQRCode() {
+      const box = document.getElementById('qrcode-box');
+      if (!box) return;
+      const url = window.location.href.split('#')[0] + '#inscription';
+      document.getElementById('qrcode-url-input').value = url;
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        qrCodeInstance = new QRCode(box, { text: url, width: 136, height: 136, colorDark: '#0b1220', colorLight: '#ffffff' });
+      }
+    }
+
+    function copyInscriptionUrl() {
+      const inp = document.getElementById('qrcode-url-input');
+      inp.select();
+      document.execCommand('copy');
+      showToast('Lien d’inscription copié !', 'success');
+    }
+
+    function printQRCodeOnly() {
+      const org = getActiveOrg();
+      const box = document.getElementById('qrcode-box').innerHTML;
+      document.getElementById('print-area').innerHTML = `
+        <div class="text-center p-10 space-y-6">
+          <h1 class="text-3xl font-black">${org.name}</h1>
+          <p class="text-lg text-slate-600">Scannez ce QR Code pour vous inscrire en ligne</p>
+          <div class="inline-block p-6 border-4 border-black rounded-3xl">${box}</div>
+          <p class="text-sm text-slate-500">${org.club || 'Raid Aventure Pays de Vie'}</p>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ==================== 2. VALIDATION DES INSCRIPTIONS ====================
+    function renderAdminInscriptions() {
+      const org = getActiveOrg();
+      const q = (document.getElementById('admin-search-inscrits').value || '').toLowerCase();
+      document.getElementById('stat-total-inscrits').textContent = org.inscrits.length;
+      document.getElementById('stat-valid-inscrits').textContent = org.inscrits.filter(i => i.paiementValide).length;
+
+      const filtered = org.inscrits.filter(i =>
+        `${i.dossard} ${i.nom} ${i.prenom} ${i.puce || ''}`.toLowerCase().includes(q)
+      );
+
+      document.getElementById('admin-inscriptions-tbody').innerHTML = filtered.map(i => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-black text-ccoBlue">#${i.dossard}</td>
+          <td class="px-3 py-2.5 font-bold">${i.nom}</td>
+          <td class="px-3 py-2.5">${i.prenom}</td>
+          <td class="px-3 py-2.5">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${i.genre === 'Femme' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}">${i.genre}</span>
+          </td>
+          <td class="px-3 py-2.5 text-xs text-slate-600">${i.tel || '—'}</td>
+          <td class="px-3 py-2.5">
+            <input type="text" value="${i.puce || ''}" placeholder="N° puce" onchange="updateInscritPuce(${i.dossard}, this.value)"
+              class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs font-semibold" />
+          </td>
+          <td class="px-3 py-2.5 text-xs text-slate-500">${i.dateInscription || ''}</td>
+          <td class="px-3 py-2.5 text-center">
+            <input type="checkbox" ${i.paiementValide ? 'checked' : ''} onchange="handleTogglePayment(${i.dossard}, this)"
+              class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+          </td>
+          <td class="px-3 py-2.5 text-center">
+            <button onclick="openInscritModal(${i.dossard})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Modifier</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateInscritPuce(dossard, val) {
+      const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
+      if (!i) return;
+      i.puce = val.trim();
+      saveState();
+    }
+
+    function handleTogglePayment(dossard, checkbox) {
+      const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
+      if (!i) return;
+      if (checkbox.checked) {
+        if (!i.puce || !i.puce.trim()) {
+          checkbox.checked = false;
+          showToast('Saisissez un numéro de puce avant de valider le paiement.', 'error');
+          return;
+        }
+        i.paiementValide = true;
+        saveState();
+        renderAdminInscriptions();
+      } else {
+        checkbox.checked = true;
+        pendingUncheckDossard = dossard;
+        document.getElementById('uncheck-runner-name').textContent = `${i.nom} ${i.prenom}`;
+        document.getElementById('modal-confirm-uncheck').classList.remove('hidden');
+      }
+    }
+
+    function resolveUncheck(confirmed) {
+      document.getElementById('modal-confirm-uncheck').classList.add('hidden');
+      if (confirmed && pendingUncheckDossard !== null) {
+        const i = getActiveOrg().inscrits.find(x => x.dossard === pendingUncheckDossard);
+        if (i) i.paiementValide = false;
+        saveState();
+      }
+      pendingUncheckDossard = null;
+      renderAdminInscriptions();
+    }
+
+    function openInscritModal(dossard) {
+      document.getElementById('m-insc-dossard').value = dossard ?? '';
+      if (dossard !== null) {
+        const i = getActiveOrg().inscrits.find(x => x.dossard === dossard);
+        document.getElementById('modal-inscrit-title').textContent = `Modifier #${dossard}`;
+        document.getElementById('m-insc-nom').value = i.nom;
+        document.getElementById('m-insc-prenom').value = i.prenom;
+        document.getElementById('m-insc-genre').value = i.genre;
+        document.getElementById('m-insc-tel').value = i.tel || '';
+        document.getElementById('m-insc-puce').value = i.puce || '';
+      } else {
+        document.getElementById('modal-inscrit-title').textContent = 'Ajouter un inscrit';
+        ['m-insc-nom', 'm-insc-prenom', 'm-insc-tel', 'm-insc-puce'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('m-insc-genre').value = 'Femme';
+      }
+      document.getElementById('modal-inscrit').classList.remove('hidden');
+    }
+
+    function closeInscritModal() {
+      document.getElementById('modal-inscrit').classList.add('hidden');
+    }
+
+    function saveInscritModal(e) {
+      e.preventDefault();
+      const org = getActiveOrg();
+      const dStr = document.getElementById('m-insc-dossard').value;
+      const nom = document.getElementById('m-insc-nom').value.trim().toUpperCase();
+      const prenom = document.getElementById('m-insc-prenom').value.trim();
+      const genre = document.getElementById('m-insc-genre').value;
+      const tel = document.getElementById('m-insc-tel').value.trim();
+      const puce = document.getElementById('m-insc-puce').value.trim();
+
+      if (dStr) {
+        const i = org.inscrits.find(x => x.dossard === Number(dStr));
+        Object.assign(i, { nom, prenom, genre, tel, puce });
+      } else {
+        const nextDossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard))) + 1 : 1;
+        org.inscrits.push({
+          dossard: nextDossard,
+          nom, prenom, genre, tel, puce,
+          dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          paiementValide: false
+        });
+      }
+      saveState();
+      closeInscritModal();
+      renderAdminInscriptions();
+      showToast('Inscrit enregistré !', 'success');
+    }
+
+    function exportFichierCoureur() {
+      const org = getActiveOrg();
+      const lines = org.inscrits.map(i => {
+        const full = `${i.nom} ${i.prenom}`;
+        const g = i.genre === 'Femme' ? 'F' : 'H';
+        return [i.dossard, i.puce || '', full, full, full, g, '17:00:00'].join(';');
+      });
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Fichier_Coureur_${org.name.replace(/\W+/g, '_')}.csv`;
+      a.click();
+      showToast('Fichier coureur CSV exporté !', 'success');
+    }
+
+    // ==================== FINALES DE CLASSEMENT ====================
+    function proposeFinales() {
+      const org = getActiveOrg();
+      if (!org.hasFinales) {
+        showToast('Activez d’abord l’option Finales de Classement.', 'warning');
+        return;
+      }
+      const type = org.finalesType || 'group4';
+      const genres = ['Femme', 'Homme'];
+      const result = { type, generatedAt: new Date().toLocaleString('fr-FR'), byGenre: {} };
+
+      const courseRankings = org.courses.map(c => getEnrichedResultsForCourse(org, c.index));
+      const numCourses = org.courses.length;
+
+      genres.forEach(genre => {
+        if (type === 'poursuite') {
+          const list = (courseRankings[0] || []).filter(r => r.genre === genre);
+          const leaderSec = list.length ? list[0].tempsSec : 0;
+          result.byGenre[genre] = list.map((r, idx) => ({
+            rank: idx + 1,
+            name: `${r.nom} ${r.prenom}`,
+            score: r.score,
+            temps: r.tempsCourse,
+            gap: idx === 0 ? '00:00:00' : '+' + secToTime(r.tempsSec - leaderSec)
+          }));
+        } else {
+          const groupSize = type === 'group8' ? 8 : 4;
+          const byCourseGenre = courseRankings.map(list => list.filter(r => r.genre === genre));
+
+          if (numCourses === 1) {
+            const list = byCourseGenre[0] || [];
+            const groups = [];
+            for (let i = 0; i < list.length; i += groupSize) {
+              const letter = String.fromCharCode(65 + groups.length);
+              groups.push({
+                label: `Finale ${letter}`,
+                runners: list.slice(i, i + groupSize).map(r => `${r.nom} ${r.prenom}`)
+              });
+            }
+            result.byGenre[genre] = groups;
+          } else {
+            // 2+ courses : calcul total des places & total des temps pour départage
+            const stats = new Map();
+            byCourseGenre.forEach(list => {
+              list.forEach((r, idx) => {
+                const id = `${r.nom} ${r.prenom}`;
+                if (!stats.has(id)) stats.set(id, { id, places: [], totalTime: 0 });
+                const s = stats.get(id);
+                s.places.push(idx + 1);
+                s.totalTime += r.tempsSec;
+              });
+            });
+            stats.forEach(s => {
+              const missing = numCourses - s.places.length;
+              s.points = s.places.reduce((a, b) => a + b, 0) + missing * numCourses;
+            });
+
+            const perCourseTake = Math.max(1, Math.floor(groupSize / Math.min(2, numCourses)));
+            const assigned = new Set();
+            const groups = [];
+            let round = 0;
+            const totalUnique = stats.size;
+
+            while (assigned.size < totalUnique && round < 20) {
+              const letter = String.fromCharCode(65 + round);
+              const candidates = [];
+              byCourseGenre.forEach(list => {
+                const start = round * perCourseTake;
+                for (let k = start; k < list.length && candidates.filter(c => !assigned.has(c.id)).length < groupSize; k++) {
+                  const id = `${list[k].nom} ${list[k].prenom}`;
+                  if (!assigned.has(id) && !candidates.some(c => c.id === id)) {
+                    candidates.push(stats.get(id));
+                  }
+                }
+              });
+              // Repêchage si groupe incomplet
+              if (candidates.length < groupSize) {
+                Array.from(stats.values())
+                  .filter(s => !assigned.has(s.id) && !candidates.some(c => c.id === s.id))
+                  .sort((a, b) => a.points - b.points || a.totalTime - b.totalTime)
+                  .forEach(s => {
+                    if (candidates.length < groupSize) candidates.push(s);
+                  });
+              }
+              if (!candidates.length) break;
+              candidates.forEach(c => assigned.add(c.id));
+              groups.push({ label: `Finale ${letter}`, runners: candidates.map(c => c.id) });
+              round++;
+            }
+            result.byGenre[genre] = groups;
+          }
+        }
+      });
+
+      org.finalesData = result;
+      saveState();
+      renderAdminFinalesPreview();
+      renderLiveResults();
+      showToast('Finales de classement calculées !', 'success');
+    }
+
+    function renderFinalesHtml(finalesData, namesOnly = false) {
+      if (!finalesData) return `<p class="text-xs text-slate-500 italic">Aucune finale générée pour l'instant.</p>`;
+      let html = '';
+      ['Femme', 'Homme'].forEach(genre => {
+        const data = finalesData.byGenre[genre] || [];
+        const badgeColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-ccoBlue';
+        html += `<div class="space-y-2"><div class="${badgeColor} text-white px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase">${genre}</div>`;
+        if (finalesData.type === 'poursuite') {
+          html += `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="px-2.5 py-1.5">#</th><th class="px-2.5 py-1.5">Coureur</th>${namesOnly ? '' : '<th class="px-2.5 py-1.5">Écart départ</th><th class="px-2.5 py-1.5">Temps réf.</th>'}</tr></thead><tbody class="divide-y divide-slate-100">`;
+          data.forEach(r => {
+            html += `<tr><td class="px-2.5 py-1.5 font-bold">${r.rank}</td><td class="px-2.5 py-1.5 font-semibold">${r.name}</td>${namesOnly ? '' : `<td class="px-2.5 py-1.5 font-mono text-ccoOrange font-bold">${r.gap}</td><td class="px-2.5 py-1.5 font-mono">${r.temps}</td>`}</tr>`;
+          });
+          html += `</tbody></table></div>`;
+        } else {
+          html += `<div class="grid grid-cols-1 ${namesOnly ? '' : 'sm:grid-cols-2'} gap-2">`;
+          data.forEach(g => {
+            html += `<div class="border border-slate-200 rounded-xl overflow-hidden"><div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-ccoDark">${g.label}</div><ul class="divide-y divide-slate-100 text-xs">${g.runners.map((n, i) => `<li class="px-3 py-1.5 flex items-center gap-2"><span class="font-bold text-slate-400">${i + 1}.</span><span class="font-semibold">${n}</span></li>`).join('')}</ul></div>`;
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+      });
+      return html;
+    }
+
+    function renderAdminFinalesPreview() {
+      const org = getActiveOrg();
+      const labels = { group4: 'Groupes de 4', group8: 'Groupes de 8', poursuite: 'Poursuite' };
+      document.getElementById('admin-finales-subtitle').textContent = org.hasFinales
+        ? `Mode actif : ${labels[org.finalesType || 'group4']} (${org.courses.length} course(s) source)`
+        : 'Option désactivée pour cette organisation.';
+      document.getElementById('admin-finales-preview').innerHTML = org.hasFinales
+        ? renderFinalesHtml(org.finalesData, false)
+        : `<p class="text-xs text-slate-500 italic">Cochez « Activer Finales de Classement » ci-dessus pour utiliser ce module.</p>`;
+    }
+
+    function validateAndPrintFinales() {
+      const org = getActiveOrg();
+      if (!org.finalesData) {
+        showToast('Générez d’abord les finales avant d’imprimer.', 'warning');
+        return;
+      }
+      document.getElementById('print-area').innerHTML = `
+        <div class="space-y-4">
+          <div class="border-b-2 border-black pb-3 flex justify-between items-end">
+            <div>
+              <h1 class="text-2xl font-black">${org.name}</h1>
+              <p class="text-sm font-bold">FINALÉS DE CLASSEMENT — ${org.club || ''}</p>
+            </div>
+            <p class="text-xs">${org.date || ''}</p>
+          </div>
+          ${renderFinalesHtml(org.finalesData, false)}
+        </div>
+      `;
+      window.print();
+    }
+
+    // ==================== 3. SOURCE .TXT & SÉCURITÉ ====================
+    function renderAdminSettings() {
+      const org = getActiveOrg();
+      document.getElementById('txt-source-url').value = org.txtUrl || '';
+      document.getElementById('admin-txt-filename-badge').textContent = org.txtFileName || 'Aucun fichier';
+      const lines = (org.txtRaw || '').split(/\r?\n/).filter(Boolean).length;
+      document.getElementById('txt-lines-info').textContent = `${lines} ligne(s) de résultat actuellement en mémoire.`;
+      document.getElementById('gsheet-url-input').value = state.gsheetUrl || '';
+      document.getElementById('setting-admin-pass').value = state.adminPass;
+      document.getElementById('setting-chrono-pass').value = state.chronoPass;
+    }
+
+    async function saveAndLoadTxtUrl() {
+      const org = getActiveOrg();
+      const url = document.getElementById('txt-source-url').value.trim();
+      org.txtUrl = url;
+      if (!url) { saveState(); return; }
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        org.txtRaw = await res.text();
+        org.txtFileName = url.split('/').pop() || 'base_resultat.txt';
+        saveState();
+        renderAdminSettings();
+        refreshGlobalUI();
+        renderLiveResults();
+        showToast('Fichier .txt chargé depuis l’URL !', 'success');
+      } catch (err) {
+        showToast('Impossible de charger l’URL (vérifiez CORS) — utilisez l’import local.', 'error');
+      }
+    }
+
+    function importLocalTxtFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const org = getActiveOrg();
+        org.txtRaw = ev.target.result;
+        org.txtFileName = file.name;
+        saveState();
+        renderAdminSettings();
+        refreshGlobalUI();
+        renderLiveResults();
+        if (chronoUnlocked) renderChronoView();
+        showToast(`Fichier "${file.name}" importé et analysé !`, 'success');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function loadDemoTxtData() {
+      const org = getActiveOrg();
+      org.txtRaw = DEMO_SIME_TXT;
+      org.txtFileName = 'sime_result.txt (démo)';
+      saveState();
+      renderAdminSettings();
+      refreshGlobalUI();
+      renderLiveResults();
+      showToast('Extrait démo rechargé !', 'success');
+    }
+
+    function saveGoogleSheetUrl() {
+      state.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
+      saveState();
+      showToast('URL Google Apps Script enregistrée.', 'success');
+    }
+
+    async function syncToGoogleSheet() {
+      if (!state.gsheetUrl) {
+        showToast('Renseignez d’abord l’URL Google Apps Script.', 'warning');
         return;
       }
       try {
-        await fetch(state.settings.sheetsUrl, {
+        const org = getActiveOrg();
+        await fetch(state.gsheetUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'syncAll', payload: { balises: state.balises, inscrits: state.inscrits } })
+          body: JSON.stringify({ action: 'syncAll', payload: { balises: org.courses[0].balises, inscrits: org.inscrits } })
         });
-        if (!silent) showToast('Données envoyées vers Google Sheets !', 'success');
-      } catch (err) {
-        if (!silent) showToast('Erreur lors de l’envoi vers Google Sheets.', 'error');
+        showToast('Synchronisation envoyée à Google Sheets !', 'success');
+      } catch {
+        showToast('Erreur de synchronisation.', 'error');
       }
     }
 
-    async function syncFromGoogleSheets(notify = false) {
-      if (!state.settings.sheetsUrl) return;
-      try {
-        const res = await fetch(`${state.settings.sheetsUrl}?action=getAll`);
-        const data = await res.json();
-        if (data && Array.isArray(data.balises) && Array.isArray(data.inscrits)) {
-          state.balises = data.balises;
-          state.inscrits = data.inscrits;
-          saveState();
-          if (activeTab === 'resultats') renderTimingInterface('resultats');
-          if (activeTab === 'chrono' && chronoUnlocked) renderTimingInterface('chrono');
-          if (activeTab === 'admin' && adminUnlocked) { renderAdminBalises(); renderAdminInscriptions(); }
-          if (notify) showToast('Données synchronisées depuis Google Sheets.', 'success');
-        }
-      } catch (err) {
-        if (notify) showToast('Impossible de charger depuis Google Sheets.', 'error');
+    function savePasswords() {
+      state.adminPass = document.getElementById('setting-admin-pass').value.trim() || 'admin123';
+      state.chronoPass = document.getElementById('setting-chrono-pass').value.trim() || 'chrono123';
+      saveState();
+      showToast('Mots de passe mis à jour !', 'success');
+    }
+
+    // ==================== CHRONOMÉTRAGE ====================
+    function renderChronoView(forceCourseIdx = null) {
+      const org = getActiveOrg();
+      const allParsed = parseSimeTxt(org.txtRaw);
+      const last = allParsed.length ? allParsed[allParsed.length - 1] : null;
+      const courseIdx = forceCourseIdx || (last ? last.courseIndex : 1);
+      const validCourse = org.courses.find(c => c.index === courseIdx) || org.courses[0];
+      const enriched = getEnrichedResultsForCourse(org, validCourse.index);
+
+      document.getElementById('chrono-detected-course').textContent = `Course détectée : Course ${validCourse.index} (${validCourse.name})`;
+
+      if (!chronoSelectedKey && enriched.length) {
+        chronoSelectedKey = enriched[enriched.length - 1].key;
+      }
+      const selected = enriched.find(r => r.key === chronoSelectedKey) || enriched[0] || null;
+
+      // Liste déroulante
+      filterChronoDropdown(enriched);
+
+      // Cartes & balises
+      if (selected) {
+        document.getElementById('chrono-card-nom').textContent = selected.nom;
+        document.getElementById('chrono-card-prenom').textContent = selected.prenom || '—';
+        document.getElementById('chrono-card-score').textContent = `${selected.score} / ${selected.totalBalises}`;
+        document.getElementById('chrono-card-time').textContent = selected.tempsCourse;
+        document.getElementById('chrono-balises-list').innerHTML = selected.details.map(d => {
+          const cls = d.status === 'valid'
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            : d.status === 'broken'
+              ? 'bg-orange-50 border-ccoOrange text-orange-800'
+              : 'bg-red-50 border-red-200 text-red-700';
+          const dot = d.status === 'valid' ? '🟢' : d.status === 'broken' ? '🟠' : '🔴';
+          const info = d.status === 'valid'
+            ? `Ordre #${d.order} • ${d.time}`
+            : d.status === 'broken'
+              ? `Liaison rompue (#${d.order})`
+              : 'Non poinçonnée';
+          return `<div class="p-2.5 rounded-xl border flex items-center justify-between text-xs font-bold ${cls}">
+            <span>${dot} ${d.num} (${d.code})</span>
+            <span class="font-mono text-[11px]">${info}</span>
+          </div>`;
+        }).join('');
+      } else {
+        document.getElementById('chrono-card-nom').textContent = '—';
+        document.getElementById('chrono-card-prenom').textContent = '—';
+        document.getElementById('chrono-card-score').textContent = '—';
+        document.getElementById('chrono-card-time').textContent = '—';
+        document.getElementById('chrono-balises-list').innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun résultat.</p>`;
+      }
+
+      // 3 Classements en parallèle
+      renderRankList('chrono-rank-gen', 'chrono-count-gen', enriched);
+      renderRankList('chrono-rank-f', 'chrono-count-f', enriched.filter(r => r.genre === 'Femme'));
+      renderRankList('chrono-rank-h', 'chrono-count-h', enriched.filter(r => r.genre === 'Homme'));
+    }
+
+    function filterChronoDropdown(preloaded = null) {
+      const org = getActiveOrg();
+      const q = (document.getElementById('chrono-search-runner').value || '').toLowerCase();
+      const all = preloaded || getEnrichedResultsForCourse(org, org.courses[0].index);
+      const filtered = all.filter(r => `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
+      const dd = document.getElementById('chrono-runner-dropdown');
+      dd.innerHTML = filtered.map(r =>
+        `<option value="${r.key}" ${r.key === chronoSelectedKey ? 'selected' : ''}>${r.nom} ${r.prenom} (#${r.dossard})</option>`
+      ).join('');
+    }
+
+    function selectChronoRunner(key) {
+      chronoSelectedKey = key;
+      renderChronoView();
+    }
+
+    async function refreshLastArriving() {
+      const org = getActiveOrg();
+      if (org.txtUrl) {
+        try {
+          const res = await fetch(org.txtUrl + '?t=' + Date.now());
+          if (res.ok) {
+            org.txtRaw = await res.text();
+            saveState();
+          }
+        } catch {}
+      }
+      const all = parseSimeTxt(org.txtRaw);
+      if (!all.length) {
+        showToast('Aucune ligne dans la base de résultat .txt.', 'warning');
+        return;
+      }
+      const last = all[all.length - 1];
+      chronoSelectedKey = last.key;
+      renderChronoView(last.courseIndex);
+      showToast(`Dernier arrivant chargé : ${last.fullName} (Course ${last.courseIndex})`, 'success');
+    }
+
+    // ==================== INSCRIPTION PUBLIQUE ====================
+    function submitPublicInscription(e) {
+      e.preventDefault();
+      const org = getActiveOrg();
+      const nom = document.getElementById('insc-nom').value.trim().toUpperCase();
+      const prenom = document.getElementById('insc-prenom').value.trim();
+      const genre = document.getElementById('insc-genre').value;
+      const tel = document.getElementById('insc-tel').value.trim();
+      const engaged = document.getElementById('insc-engagement').checked;
+      const err = document.getElementById('insc-error');
+      const ok = document.getElementById('insc-success');
+      err.classList.add('hidden');
+      ok.classList.add('hidden');
+
+      if (!nom || !prenom || !genre || !tel) {
+        err.textContent = 'Veuillez renseigner tous les champs obligatoires.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!engaged) {
+        err.textContent = 'Vous devez cocher la case d’engagement (65 €) pour valider votre inscription.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const exists = org.inscrits.some(i =>
+        i.nom.toLowerCase() === nom.toLowerCase() &&
+        i.prenom.toLowerCase() === prenom.toLowerCase() &&
+        i.genre === genre
+      );
+      if (exists) {
+        err.textContent = 'Personne déjà inscrite';
+        err.classList.remove('hidden');
+        return;
+      }
+      const dossard = org.inscrits.length ? Math.max(...org.inscrits.map(x => Number(x.dossard))) + 1 : 1;
+      org.inscrits.push({
+        dossard, nom, prenom, genre, tel, puce: '',
+        dateInscription: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        paiementValide: false
+      });
+      saveState();
+      document.getElementById('insc-dossard-num').textContent = '#' + dossard;
+      ok.classList.remove('hidden');
+      e.target.reset();
+    }
+
+    // ==================== RÉSULTATS LIVE (MODIF 2-1) ====================
+    function renderRankList(containerId, countId, list) {
+      document.getElementById(countId).textContent = list.length;
+      if (!list.length) {
+        document.getElementById(containerId).innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucun coureur classé.</p>`;
+        return;
+      }
+      document.getElementById(containerId).innerHTML = list.map((r, i) => `
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${i === 0 ? 'bg-ccoOrange text-white' : i === 1 ? 'bg-slate-300 text-ccoDark' : i === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'}">${i + 1}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-ccoDark truncate">${r.nom} ${r.prenom}</p>
+              <p class="text-[10px] text-slate-400">Dossard #${r.dossard}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-black text-ccoBlue">${r.score}/${r.totalBalises} bal.</p>
+            <p class="text-[10px] font-mono text-slate-500">${r.tempsCourse}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLiveResults() {
+      const org = getActiveOrg();
+      const isFinalesMode = document.getElementById('live-mode-finales').checked;
+      document.getElementById('live-course-wrap').classList.toggle('hidden', isFinalesMode);
+      document.getElementById('live-courses-view').classList.toggle('hidden', isFinalesMode);
+      document.getElementById('live-finales-view').classList.toggle('hidden', !isFinalesMode);
+
+      if (isFinalesMode) {
+        const container = document.getElementById('live-finales-view');
+        container.innerHTML = org.hasFinales
+          ? `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">${renderFinalesHtml(org.finalesData, false)}</div>`
+          : `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center text-sm text-slate-500">Cette organisation ne comporte pas de finales de classement.</div>`;
+        return;
+      }
+
+      const courseIdx = Number(document.getElementById('live-course-select').value) || 1;
+      const list = getEnrichedResultsForCourse(org, courseIdx);
+      renderRankList('live-rank-gen', 'live-count-gen', list);
+      renderRankList('live-rank-f', 'live-count-f', list.filter(r => r.genre === 'Femme'));
+      renderRankList('live-rank-h', 'live-count-h', list.filter(r => r.genre === 'Homme'));
+
+      const provCol = document.getElementById('live-provisional-col');
+      provCol.classList.toggle('hidden', !org.hasFinales);
+      if (org.hasFinales) {
+        const labels = { group4: 'Groupes de 4', group8: 'Groupes de 8', poursuite: 'Poursuite' };
+        document.getElementById('live-finales-type-badge').textContent = labels[org.finalesType || 'group4'];
+        document.getElementById('live-provisional-finales').innerHTML = renderFinalesHtml(org.finalesData, true);
       }
     }
 
     // ==================== INITIALISATION ====================
     window.addEventListener('DOMContentLoaded', () => {
-      updateBadges();
-      if (window.location.hash === '#inscription') switchTab('inscription');
-      else switchTab('resultats');
+      loadState();
+      refreshGlobalUI();
+      if (window.location.hash === '#inscription') {
+        switchTab('inscription');
+      } else {
+        switchTab('resultats');
+      }
     });
   </script>
 </body>
