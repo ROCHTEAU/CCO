@@ -101,7 +101,11 @@
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status-label" class="text-slate-500">Source : sime_result.txt</span>
-        <span id="autosync-indicator" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Synchro auto 1 min</span>
+        <button type="button" id="autosync-indicator" onclick="manualGlobalSync()" title="Cliquer pour synchroniser immédiatement avec Google Sheets"
+          class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-full transition cursor-pointer">
+          <span>🔄</span>
+          <span>Synchro auto 2 min</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1454,7 +1458,19 @@
         if (state.gsheetUrl) {
           syncAllAppDataToGoogleSheet(true);
         }
-      }, 60000);
+      }, 120000);
+    }
+
+    async function manualGlobalSync() {
+      if (!state.gsheetUrl) {
+        showToast('Renseignez d’abord l’URL Google Apps Script dans Administration.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('autosync-indicator');
+      if (btn) btn.classList.add('opacity-60');
+      await syncAllAppDataToGoogleSheet(false);
+      await importMissingInscritsFromSheetSilent();
+      if (btn) btn.classList.remove('opacity-60');
     }
 
     async function syncToGoogleSheet() {
@@ -2104,6 +2120,7 @@
             <p class="text-[11px] text-slate-500">${org.date || 'Date non définie'} • ${org.location || 'Lieu non défini'}</p>
             <div id="qr-org-${org.id}" class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex"></div>
             <div class="flex flex-wrap justify-center gap-2 w-full">
+              <button type="button" onclick="regenerateOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">↻ Régénérer</button>
               <button type="button" onclick="copyOrgInscriptionUrl('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">Copier le lien</button>
               <button type="button" onclick="printSingleOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">Imprimer</button>
             </div>
@@ -2120,6 +2137,19 @@
           }
         });
       }
+    }
+
+    function regenerateOrgQRCode(orgId) {
+      const org = state.organizations.find(o => o.id === orgId) || getActiveOrg();
+      const target = document.getElementById(`qr-org-${org.id}`);
+      if (!target) return;
+      if (typeof QRCode === 'undefined') {
+        showToast('Librairie QR Code non chargée, vérifiez votre connexion.', 'warning');
+        return;
+      }
+      target.innerHTML = '';
+      new QRCode(target, { text: buildOrgInscriptionUrl(org), width: 120, height: 120, colorDark: '#0b1220', colorLight: '#ffffff' });
+      showToast(`QR Code régénéré pour "${org.name}".`, 'success');
     }
 
     function copyOrgInscriptionUrl(orgId) {
