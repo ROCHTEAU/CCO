@@ -444,7 +444,7 @@
           <label class="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
             <input type="checkbox" id="insc-accept" required class="mt-1 w-4 h-4 accent-ccoOrange" />
             <span class="text-xs text-slate-700 leading-relaxed">
-              Je confirme mon inscription et m'engage à respecter le règlement de la course.
+              Je confirme mon inscription et m'engage à respecter l'esprit conviviale de l'organisation et à rembourser l'association Raid Aventure Pays de vie de 65 € en cas de perte ou de non restitution du doigt électronique prêté
             </span>
           </label>
           <button type="submit" class="w-full py-3 rounded-xl bg-ccoOrange hover:bg-ccoOrangeHover text-white font-extrabold text-sm transition shadow-lg">
@@ -455,16 +455,16 @@
         <div id="inscription-confirmation" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-1"></div>
       </div>
 
-      <!-- Pied de la page Inscription : QR Codes par organisation -->
-      <div class="max-w-5xl mx-auto mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <!-- Pied de la page Inscription : QR Code de l'organisation active -->
+      <div class="max-w-xl mx-auto mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h3 class="text-lg font-extrabold text-ccoDark">QR Codes d'inscription par organisation</h3>
-            <p class="text-xs text-slate-500">Chaque organisation dispose de son propre QR Code d'inscription en ligne.</p>
+            <h3 class="text-lg font-extrabold text-ccoDark">QR Code d'inscription de l'organisation active</h3>
+            <p class="text-xs text-slate-500">Seule l'organisation en cours d'utilisation dans l'Administration est ouverte aux inscriptions.</p>
           </div>
-          <button type="button" onclick="printAllOrgsQRCodes()" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition self-start sm:self-auto">🖨️ Imprimer les QR Codes</button>
+          <button type="button" onclick="printSingleOrgQRCode(state.activeOrgId)" class="px-4 py-2 rounded-xl bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition self-start sm:self-auto">🖨️ Imprimer le QR Code</button>
         </div>
-        <div id="inscription-qrcodes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="inscription-qrcodes-grid" class="flex justify-center"></div>
       </div>
     </section>
 
@@ -523,6 +523,16 @@
           <div class="bg-ccoOrange text-white px-4 py-3 flex items-center justify-between">
             <span id="live-finals-header-title" class="text-xs font-extrabold uppercase tracking-wider">⚡ Finales Provisoires</span>
             <span id="live-finals-size-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/20">GROUPES DE 4</span>
+          </div>
+          <div id="live-finals-txt-bar" class="hidden px-4 py-3 bg-orange-50/70 border-b border-orange-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-bold text-slate-700">
+              Analyse balises <span class="text-ccoOrange">501–599</span>
+              <span id="live-finals-txt-status" class="block text-[10px] font-semibold text-slate-500">Aucun fichier chargé</span>
+            </div>
+            <button type="button" onclick="document.getElementById('live-finals-txt-input').click()" class="px-3 py-1.5 rounded-lg bg-ccoDark hover:bg-slate-800 text-white text-[11px] font-bold transition shadow">
+              📁 Charger .txt (Finales)
+            </button>
+            <input type="file" id="live-finals-txt-input" accept=".txt" class="hidden" onchange="handleFinalsTxtUpload(event)" />
           </div>
           <div id="live-finals-container" class="p-4 space-y-4"></div>
         </div>
@@ -629,6 +639,7 @@
     let activeChronoCourseId = null;
     let activeChronoRunnerKey = null;
     let activeLiveCourseId = null;
+    let finalsRawTxt = '';
     let pendingFinaleEdit = null;
     let inscriptionsPollTimer = null;
     let autoSyncEveryMinuteTimer = null;
@@ -1898,9 +1909,12 @@
       const finalsContainer = document.getElementById('live-finals-container');
       const finalsBadge = document.getElementById('live-finals-size-badge');
       const finalsHeader = document.getElementById('live-finals-header-title');
+      const finalsTxtBar = document.getElementById('live-finals-txt-bar');
+      const showResults = Boolean(document.getElementById('live-show-finals-results')?.checked);
       if (!finalsContainer) return;
 
       if (finalsToggleWrap) finalsToggleWrap.classList.toggle('hidden', !org.finalsEnabled);
+      if (finalsTxtBar) finalsTxtBar.classList.toggle('hidden', !org.finalsEnabled || !showResults);
       if (finalsBadge) {
         finalsBadge.textContent = org.finalsGroupSize === 'poursuite'
           ? 'POURSUITE'
@@ -1914,8 +1928,25 @@
       }
 
       if (finalsHeader) {
-        const showResults = Boolean(document.getElementById('live-show-finals-results')?.checked);
         finalsHeader.textContent = showResults ? '⚡ Finales de Classement' : '⚡ Finales Provisoires';
+      }
+
+      // En mode "Afficher les Finales de Classement", on analyse les coureurs 501–599 du fichier .txt chargé
+      const finalsSourceTxt = finalsRawTxt || state.rawTxt;
+      const finalsRunnersMap = {};
+      if (showResults) {
+        parseSimeTxt(finalsSourceTxt)
+          .filter(r => isFinalsMajorityRunner(r))
+          .forEach(r => {
+            const count501 = r.punches.filter(p => {
+              const c = Number(p.code);
+              return c >= 501 && c <= 599;
+            }).length;
+            const entry = { score: count501, tempsCourse: r.tempsCourse, tempsSec: r.tempsSec };
+            finalsRunnersMap[`d:${r.dossard}`] = entry;
+            finalsRunnersMap[`n:${r.nom}|${r.prenom}`] = entry;
+            if (r.puce) finalsRunnersMap[`p:${r.puce}`] = entry;
+          });
       }
 
       const finales = computeFinalesData();
@@ -1925,28 +1956,58 @@
         if (!groups.length) return;
         const headerColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-blue-700';
         groups.forEach((g, gIdx) => {
+          let members = g.members.map(m => {
+            const isDns = Boolean(org.finalsDns?.[genre]?.[m.key]);
+            if (!showResults) return { ...m, isDns, fRes: null };
+            const fRes = (m.puce && finalsRunnersMap[`p:${m.puce}`])
+              || finalsRunnersMap[`d:${m.dossard}`]
+              || finalsRunnersMap[`n:${m.nom}|${m.prenom}`]
+              || null;
+            return { ...m, isDns, fRes };
+          });
+
+          if (showResults) {
+            members.sort((a, b) => {
+              if (a.fRes && !b.fRes) return -1;
+              if (!a.fRes && b.fRes) return 1;
+              if (!a.fRes && !b.fRes) return 0;
+              return b.fRes.score - a.fRes.score || a.fRes.tempsSec - b.fRes.tempsSec;
+            });
+          }
+
           blocks.push(`
             <div class="rounded-xl border border-slate-200 overflow-hidden">
               <div class="${headerColor} text-white px-3 py-2 flex items-center justify-between text-xs font-extrabold">
                 <span>${genre} — ${g.name}</span>
-                <span>${g.members.length}</span>
+                <span>${members.length}</span>
               </div>
               <div class="divide-y divide-slate-100 bg-white">
-                ${g.members.map((m, mIdx) => {
-                  const isDns = Boolean(org.finalsDns?.[genre]?.[m.key]);
+                ${members.map((m, mIdx) => {
+                  const isDnf = showResults && !m.isDns && !m.fRes;
+                  const rowCls = m.isDns
+                    ? 'bg-slate-50 opacity-60 line-through'
+                    : (isDnf ? 'bg-rose-50/70' : '');
                   return `
-                    <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs ${isDns ? 'bg-slate-50 opacity-60 line-through' : ''}">
+                    <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs ${rowCls}">
                       <div class="min-w-0">
                         <span class="font-black text-ccoDark mr-1">${mIdx + 1}.</span>
-                        <span class="font-bold text-slate-800">${m.nom} ${m.prenom}</span>
+                        <span class="font-bold ${isDnf ? 'text-rose-700' : 'text-slate-800'}">${m.nom} ${m.prenom}</span>
                         <span class="text-[10px] text-slate-500 ml-1">(#${m.dossard})</span>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
-                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer">
-                          <input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${genre}', '${m.key.replace(/'/g, "\\'")}', this.checked)" class="accent-rose-600" />
-                          <span>DNS</span>
-                        </label>
-                        <button type="button" onclick="openFinaleReplaceModal('${genre}', ${gIdx}, ${mIdx}, '${m.key.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">⇄</button>
+                        ${showResults ? (
+                          m.fRes
+                            ? `<span class="text-[11px] font-black text-ccoBlue">${m.fRes.score} bal. <span class="text-slate-500 font-mono font-semibold">${m.fRes.tempsCourse}</span></span>`
+                            : (m.isDns
+                              ? `<span class="text-[10px] font-black text-slate-500">DNS</span>`
+                              : `<span class="text-[10px] font-black text-rose-600 px-1.5 py-0.5 rounded bg-rose-100">DNF</span>`)
+                        ) : `
+                          <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer">
+                            <input type="checkbox" ${m.isDns ? 'checked' : ''} onchange="toggleFinaleDns('${genre}', '${m.key.replace(/'/g, "\\'")}', this.checked)" class="accent-rose-600" />
+                            <span>DNS</span>
+                          </label>
+                          <button type="button" onclick="openFinaleReplaceModal('${genre}', ${gIdx}, ${mIdx}, '${m.key.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">⇄</button>
+                        `}
                       </div>
                     </div>
                   `;
@@ -1960,6 +2021,23 @@
       finalsContainer.innerHTML = blocks.length
         ? blocks.join('')
         : '<p class="text-xs text-slate-400 italic text-center py-6">Aucun qualifié pour les finales.</p>';
+    }
+
+    function handleFinalsTxtUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        finalsRawTxt = String(reader.result || '');
+        const count = parseSimeTxt(finalsRawTxt).filter(r => isFinalsMajorityRunner(r)).length;
+        const statusEl = document.getElementById('live-finals-txt-status');
+        if (statusEl) {
+          statusEl.textContent = `${file.name} — ${count} coureur(s) 501–599`;
+        }
+        renderLiveResults();
+        showToast(`Finales mises à jour depuis "${file.name}" (${count} coureur(s) 501–599).`, 'success');
+      };
+      reader.readAsText(file);
     }
 
     function toggleFinaleDns(genre, runnerKey, checked) {
@@ -2154,6 +2232,7 @@
       const base = window.location.href.split('#')[0].split('?')[0];
       const params = new URLSearchParams();
       params.set('orgId', targetOrg.id);
+      params.set('orgName', targetOrg.name);
       if (state.gsheetUrl) params.set('gsheet', state.gsheetUrl);
       return `${base}?${params.toString()}#inscription`;
     }
@@ -2181,29 +2260,24 @@
     function renderAllOrgsQRCodes() {
       const grid = document.getElementById('inscription-qrcodes-grid');
       if (!grid) return;
-      const activeOrg = getActiveOrg();
-      grid.innerHTML = state.organizations.map(org => {
-        const isCurrent = org.id === activeOrg.id;
-        return `
-          <div class="p-4 rounded-2xl border ${isCurrent ? 'border-ccoOrange bg-orange-50/30' : 'border-slate-200 bg-slate-50/60'} flex flex-col items-center text-center gap-3">
-            <div class="w-full flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-ccoDark truncate">${org.name}</span>
-              ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-ccoOrange text-white text-[10px] font-bold shrink-0">Active</span>' : ''}
-            </div>
-            <p class="text-[11px] text-slate-500">${org.date || 'Date non définie'} • ${org.location || 'Lieu non défini'}</p>
-            <div id="qr-org-${org.id}" class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[140px] min-h-[140px]"></div>
-            <div class="flex flex-wrap justify-center gap-2 w-full">
-              <button type="button" onclick="regenerateOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">↻ Régénérer</button>
-              <button type="button" onclick="copyOrgInscriptionUrl('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">Copier le lien</button>
-              <button type="button" onclick="printSingleOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">Imprimer</button>
-            </div>
+      const org = getActiveOrg();
+      grid.innerHTML = `
+        <div class="p-5 rounded-2xl border border-ccoOrange bg-orange-50/30 flex flex-col items-center text-center gap-3 w-full max-w-sm">
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-ccoDark truncate">${org.name}</span>
+            <span class="px-2 py-0.5 rounded-full bg-ccoOrange text-white text-[10px] font-bold shrink-0">Active</span>
           </div>
-        `;
-      }).join('');
+          <p class="text-[11px] text-slate-500">${org.date || 'Date non définie'} • ${org.location || 'Lieu non défini'}</p>
+          <div id="qr-org-${org.id}" class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[140px] min-h-[140px]"></div>
+          <div class="flex flex-wrap justify-center gap-2 w-full">
+            <button type="button" onclick="regenerateOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">↻ Régénérer</button>
+            <button type="button" onclick="copyOrgInscriptionUrl('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">Copier le lien</button>
+            <button type="button" onclick="printSingleOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoDark hover:bg-slate-800 text-white text-xs font-bold transition">Imprimer</button>
+          </div>
+        </div>
+      `;
 
-      state.organizations.forEach(org => {
-        renderQRCodeInto(document.getElementById(`qr-org-${org.id}`), buildOrgInscriptionUrl(org), false);
-      });
+      renderQRCodeInto(document.getElementById(`qr-org-${org.id}`), buildOrgInscriptionUrl(org), false);
     }
 
     function regenerateOrgQRCode(orgId) {
