@@ -1297,18 +1297,19 @@
 
     function exportFichierCoureur() {
       const org = getActiveOrg();
-      const lines = ['Dossard;Nom;Prenom;Genre;Telephone;Puce;PaiementValide'];
-      (org.inscrits || []).forEach(r => {
-        lines.push(`${r.dossard};${r.nom};${r.prenom};${r.genre};${r.tel || ''};${r.puce || ''};${r.paiementValide ? 'OUI' : 'NON'}`);
+      const lines = (org.inscrits || []).map(r => {
+        const nomPrenom = `${(r.nom || '').trim()} ${(r.prenom || '').trim()}`.trim();
+        const genreCode = r.genre === 'Femme' ? 'F' : 'H';
+        return `${r.dossard};${r.puce || ''};${nomPrenom};${nomPrenom};${nomPrenom};${genreCode};17:00:00`;
       });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `fichier_coureur_${org.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Fichier coureur exporté.', 'success');
+      showToast('Fichier coureur exporté au format CCO.', 'success');
     }
 
     /* ---------------- GOOGLE SHEETS & SYNCHRO ---------------- */
@@ -2096,13 +2097,24 @@
       if (adminUnlocked) renderAdminInscriptions();
       showToast(`Inscription validée (Dossard #${assignedDossard}).`, 'success');
     }
-
-    function buildOrgInscriptionUrl(org) {
-      const params = new URLSearchParams();
-      params.set('orgId', org.id);
-      if (state.gsheetUrl) params.set('gsheet', state.gsheetUrl);
-      const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      return `${baseUrl}?${params.toString()}#inscription`;
+    function renderQRCodeInto(target, url, forceFallback = false) {
+      if (!target) return;
+      target.innerHTML = '';
+      if (!forceFallback && typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(target, { text: url, width: 120, height: 120, colorDark: '#0b1220', colorLight: '#ffffff' });
+          setTimeout(() => {
+            const hasVisible = target.querySelector('canvas, img');
+            if (!hasVisible || (hasVisible.tagName === 'IMG' && (!hasVisible.complete || hasVisible.naturalWidth === 0))) {
+              target.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}" width="120" height="120" alt="QR Code d'inscription" class="block rounded" />`;
+            }
+          }, 150);
+          return;
+        } catch {
+          // Repli image directe ci-dessous
+        }
+      }
+      target.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}&_=${Date.now()}" width="120" height="120" alt="QR Code d'inscription" class="block rounded" />`;
     }
 
     function renderAllOrgsQRCodes() {
@@ -2118,7 +2130,7 @@
               ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-ccoOrange text-white text-[10px] font-bold shrink-0">Active</span>' : ''}
             </div>
             <p class="text-[11px] text-slate-500">${org.date || 'Date non définie'} • ${org.location || 'Lieu non défini'}</p>
-            <div id="qr-org-${org.id}" class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex"></div>
+            <div id="qr-org-${org.id}" class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[140px] min-h-[140px]"></div>
             <div class="flex flex-wrap justify-center gap-2 w-full">
               <button type="button" onclick="regenerateOrgQRCode('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoOrange hover:bg-ccoOrangeHover text-white text-xs font-bold transition">↻ Régénérer</button>
               <button type="button" onclick="copyOrgInscriptionUrl('${org.id}')" class="px-3 py-1.5 rounded-lg bg-ccoBlue hover:bg-ccoBlueDark text-white text-xs font-bold transition">Copier le lien</button>
@@ -2128,27 +2140,16 @@
         `;
       }).join('');
 
-      if (typeof QRCode !== 'undefined') {
-        state.organizations.forEach(org => {
-          const target = document.getElementById(`qr-org-${org.id}`);
-          if (target) {
-            target.innerHTML = '';
-            new QRCode(target, { text: buildOrgInscriptionUrl(org), width: 120, height: 120, colorDark: '#0b1220', colorLight: '#ffffff' });
-          }
-        });
-      }
+      state.organizations.forEach(org => {
+        renderQRCodeInto(document.getElementById(`qr-org-${org.id}`), buildOrgInscriptionUrl(org), false);
+      });
     }
 
     function regenerateOrgQRCode(orgId) {
       const org = state.organizations.find(o => o.id === orgId) || getActiveOrg();
       const target = document.getElementById(`qr-org-${org.id}`);
       if (!target) return;
-      if (typeof QRCode === 'undefined') {
-        showToast('Librairie QR Code non chargée, vérifiez votre connexion.', 'warning');
-        return;
-      }
-      target.innerHTML = '';
-      new QRCode(target, { text: buildOrgInscriptionUrl(org), width: 120, height: 120, colorDark: '#0b1220', colorLight: '#ffffff' });
+      renderQRCodeInto(target, buildOrgInscriptionUrl(org), true);
       showToast(`QR Code régénéré pour "${org.name}".`, 'success');
     }
 
