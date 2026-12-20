@@ -324,8 +324,8 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
             <div class="lg:col-span-3">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Organisation</label>
-              <select id="chrono-org-select" onchange="onChronoOrgChange(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-slate-50"></select>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Organisation active</label>
+              <div id="chrono-org-fixed" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-slate-100 text-ccoDark truncate">—</div>
             </div>
             <div class="lg:col-span-3">
               <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Course</label>
@@ -346,8 +346,8 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <span id="chrono-detected-course" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold"></span>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <span id="chrono-loaded-count" class="hidden px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mr-auto"></span>
             <button type="button" onclick="reloadDemoTxt()" class="text-xs font-bold text-ccoOrange hover:underline">Recharger l'extrait démo sime_result.txt</button>
           </div>
 
@@ -1483,6 +1483,7 @@
       const payload = {
         action: 'syncAll',
         orgId: org.id,
+        orgName: org.name,
         payload: {
           balises: org.courses[0]?.balises || [],
           inscrits: org.inscrits || []
@@ -1565,11 +1566,23 @@
       renderChronoDetailsAndRanks();
     }
 
+    function filterRunnersForActiveOrg(runners) {
+      const org = getActiveOrg();
+      const validated = (org.inscrits || []).filter(ins => Boolean(ins.paiementValide));
+      return runners.filter(r => validated.some(ins => {
+        const samePuce = ins.puce && r.puce && String(ins.puce).trim() === String(r.puce).trim();
+        const sameDossard = ins.dossard && Number(ins.dossard) === Number(r.dossard);
+        const sameName = String(ins.nom || '').trim().toLowerCase() === String(r.nom || '').trim().toLowerCase() &&
+          String(ins.prenom || '').trim().toLowerCase() === String(r.prenom || '').trim().toLowerCase();
+        return samePuce || sameDossard || sameName;
+      }));
+    }
+
     function renderChronoRunnerSelect() {
       const org = getActiveOrg();
       const course = org.courses.find(c => c.id === activeChronoCourseId) || org.courses[0];
       const q = (document.getElementById('chrono-search-runner')?.value || '').trim().toLowerCase();
-      const runners = parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r));
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)));
       const filtered = runners.filter(r => !q || `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const sel = document.getElementById('chrono-runner-select');
       if (!filtered.length) {
@@ -1588,8 +1601,8 @@
 
     function renderChronoView() {
       const org = getActiveOrg();
-      const orgSel = document.getElementById('chrono-org-select');
-      orgSel.innerHTML = state.organizations.map(o => `<option value="${o.id}" ${o.id === org.id ? 'selected' : ''}>${o.name}</option>`).join('');
+      const orgFixed = document.getElementById('chrono-org-fixed');
+      if (orgFixed) orgFixed.textContent = org.name;
 
       if (!activeChronoCourseId || !org.courses.some(c => c.id === activeChronoCourseId)) {
         activeChronoCourseId = org.activeCourseId || org.courses[0]?.id;
@@ -1597,8 +1610,6 @@
       const courseSel = document.getElementById('chrono-course-select');
       courseSel.innerHTML = org.courses.map(c => `<option value="${c.id}" ${c.id === activeChronoCourseId ? 'selected' : ''}>${c.name} — ${c.parcours}</option>`).join('');
 
-      const course = org.courses.find(c => c.id === activeChronoCourseId) || org.courses[0];
-      document.getElementById('chrono-detected-course').textContent = `Course détectée : ${course.name} (${course.parcours})`;
       renderChronoRunnerSelect();
       renderChronoDetailsAndRanks();
     }
@@ -1606,7 +1617,7 @@
     function renderChronoDetailsAndRanks() {
       const org = getActiveOrg();
       const course = org.courses.find(c => c.id === activeChronoCourseId) || org.courses[0];
-      const runners = parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r));
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)));
       const runner = runners.find(r => r.key === activeChronoRunnerKey) || runners[0];
 
       if (!runner) {
@@ -1660,12 +1671,35 @@
       reader.onload = () => {
         state.rawTxt = String(reader.result || '');
         saveState();
+        const org = getActiveOrg();
+        const loadedCount = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r))).length;
+        const badge = document.getElementById('chrono-loaded-count');
+        if (badge) {
+          badge.textContent = `${loadedCount} coureur(s) validé(s) chargé(s) pour ${org.name}`;
+          badge.classList.remove('hidden');
+        }
         document.getElementById('sync-status-label').textContent = `Source : ${file.name}`;
         renderChronoView();
         renderLiveResults();
-        showToast(`Fichier "${file.name}" chargé.`, 'success');
+        showToast(`Fichier "${file.name}" chargé : ${loadedCount} coureur(s) validé(s) pour ${org.name}.`, 'success');
       };
       reader.readAsText(file);
+    }
+
+    function reloadDemoTxt() {
+      state.rawTxt = DEMO_SIME_TXT;
+      saveState();
+      const org = getActiveOrg();
+      const loadedCount = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r))).length;
+      const badge = document.getElementById('chrono-loaded-count');
+      if (badge) {
+        badge.textContent = `${loadedCount} coureur(s) validé(s) chargé(s) pour ${org.name}`;
+        badge.classList.remove('hidden');
+      }
+      document.getElementById('sync-status-label').textContent = 'Source : sime_result.txt';
+      renderChronoView();
+      renderLiveResults();
+      showToast(`Extrait démo rechargé : ${loadedCount} coureur(s) validé(s).`, 'info');
     }
 
     function reloadDemoTxt() {
@@ -2062,6 +2096,7 @@
           const q = new URLSearchParams({
             action: 'register',
             orgId: org.id,
+            orgName: org.name,
             nom, prenom, genre, tel,
             minDossard: String(maxLocal)
           });
