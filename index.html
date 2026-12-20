@@ -722,23 +722,81 @@
       return 999999;
     }
 
+    function isTimeStr(str) {
+      return /^\d{1,2}:\d{2}(?::\d{2})?$/.test(String(str || '').trim());
+    }
+
     function parseSimeTxt(txt) {
       const lines = String(txt || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const runners = [];
       lines.forEach((line, idx) => {
-        const cols = line.split(';');
+        const cols = line.split(';').map(c => c.trim());
         if (cols.length < 6) return;
-        const dossard = Number(cols[0]) || idx + 1;
-        const nom = String(cols[1] || '').trim().toUpperCase();
-        const prenom = String(cols[2] || '').trim();
-        const genre = cols[3] === 'Femme' ? 'Femme' : 'Homme';
-        const puce = String(cols[4] || '').trim();
-        const tempsCourse = String(cols[5] || '00:00:00').trim();
-        const punches = [];
-        for (let i = 6; i < cols.length; i++) {
-          const [code, time] = cols[i].split('@');
-          if (code) punches.push({ code: code.trim(), time: (time || '').trim(), order: i - 5 });
+
+        // Détection du format démo simplifié (présence de code@heure)
+        const hasAtFormat = cols.some(c => c.includes('@'));
+        if (hasAtFormat) {
+          const dossard = Number(cols[0]) || idx + 1;
+          const nom = String(cols[1] || '').trim().toUpperCase();
+          const prenom = String(cols[2] || '').trim();
+          const genre = cols[3] === 'Femme' ? 'Femme' : 'Homme';
+          const puce = String(cols[4] || '').trim();
+          const tempsCourse = String(cols[5] || '00:00:00').trim();
+          const punches = [];
+          for (let i = 6; i < cols.length; i++) {
+            const [code, time] = cols[i].split('@');
+            if (code) punches.push({ code: code.trim(), time: (time || '').trim(), order: punches.length + 1 });
+          }
+          runners.push({
+            key: `${dossard}_${nom}_${prenom}_${puce}`,
+            dossard, nom, prenom, genre, puce, tempsCourse,
+            tempsSec: parseTimeToSec(tempsCourse),
+            punches
+          });
+          return;
         }
+
+        // Format réel sime_result.txt :
+        // dossard ; puce ; nom ; ... ; temps de course ; ... ; heure de départ ; code1 ; ? ; heure1 ; code2 ; ? ; heure2 ; ... ; heure arrivée
+        const dossard = Number(cols[0]) || idx + 1;
+        const puce = String(cols[1] || '').trim();
+        const rawNom = String(cols[2] || '').trim();
+        const nameParts = rawNom.split(/\s+/).filter(Boolean);
+        const nom = (nameParts[0] || '').toUpperCase();
+        const prenom = nameParts.slice(1).join(' ');
+
+        // Détection du genre si présent dans les colonnes d'en-tête
+        const genre = cols.slice(0, 12).some(c => /^F(emme)?$/i.test(c)) ? 'Femme' : 'Homme';
+
+        // Recherche des colonnes horaires pour identifier temps de course et heure de départ
+        const timeIndices = [];
+        for (let i = 3; i < cols.length; i++) {
+          if (isTimeStr(cols[i])) timeIndices.push(i);
+        }
+
+        const tempsCourse = timeIndices.length > 0 ? cols[timeIndices[0]] : '00:00:00';
+        const punches = [];
+
+        // On parcourt les triplets (code balise ; ? ; heure passage) après l'heure de départ
+        let startIdx = timeIndices.length > 1 ? timeIndices[1] + 1 : (timeIndices.length > 0 ? timeIndices[0] + 1 : 6);
+        for (let i = startIdx; i < cols.length; i++) {
+          const val = cols[i];
+          const next1 = cols[i + 1];
+          const next2 = cols[i + 2];
+
+          // Deux heures consécutives => fin de la liste des balises (dernier temps + heure d'arrivée)
+          if (isTimeStr(val) && isTimeStr(next1)) break;
+
+          // Triplet : code balise numérique ; ? ; heure de passage
+          if (/^\d{2,4}$/.test(val) && next2 && isTimeStr(next2)) {
+            punches.push({ code: val, time: next2, order: punches.length + 1 });
+            i += 2;
+          } else if (/^\d{2,4}$/.test(val) && next1 && isTimeStr(next1)) {
+            punches.push({ code: val, time: next1, order: punches.length + 1 });
+            i += 1;
+          }
+        }
+
         runners.push({
           key: `${dossard}_${nom}_${prenom}_${puce}`,
           dossard, nom, prenom, genre, puce, tempsCourse,
@@ -747,6 +805,18 @@
         });
       });
       return runners;
+    }
+
+    function isRunnerMajorityOnCourse(runner, course) {
+      if (!runner.punches || !runner.punches.length || !course) return false;
+      const courseCodes = new Set((course.balises || []).map(b => String(b.code)));
+      const matches = runner.punches.filter(p => {
+        const c = String(p.code);
+        const cn = Number(c);
+        if (courseCodes.has(c)) return true;
+        return !isNaN(cn) && cn >= Number(course.rangeMin) && cn <= Number(course.rangeMax);
+      }).length;
+      return matches > runner.punches.length / 2;
     }
 
     function isFinalsMajorityRunner(runner) {
@@ -1582,7 +1652,8 @@
       const org = getActiveOrg();
       const course = org.courses.find(c => c.id === activeChronoCourseId) || org.courses[0];
       const q = (document.getElementById('chrono-search-runner')?.value || '').trim().toLowerCase();
-      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)));
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)))
+        .filter(r => isRunnerMajorityOnCourse(r, course));
       const filtered = runners.filter(r => !q || `${r.nom} ${r.prenom} ${r.dossard}`.toLowerCase().includes(q));
       const sel = document.getElementById('chrono-runner-select');
       if (!filtered.length) {
@@ -1617,7 +1688,8 @@
     function renderChronoDetailsAndRanks() {
       const org = getActiveOrg();
       const course = org.courses.find(c => c.id === activeChronoCourseId) || org.courses[0];
-      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)));
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)))
+        .filter(r => isRunnerMajorityOnCourse(r, course));
       const runner = runners.find(r => r.key === activeChronoRunnerKey) || runners[0];
 
       if (!runner) {
