@@ -836,7 +836,7 @@
         const prev = i > 0 ? balises[i - 1] : null;
         const isLocked = Boolean(prev && prev.lockNext);
         const prevMatch = prev ? runner.punches.find(p => String(p.code) === String(prev.code)) : null;
-        const linkOk = !isLocked || (match && prevMatch && match.order > prevMatch.order);
+        const linkOk = !isLocked || (match && prevMatch && match.order === prevMatch.order + 1);
 
         if (match && linkOk) {
           score++;
@@ -1639,13 +1639,22 @@
     function filterRunnersForActiveOrg(runners) {
       const org = getActiveOrg();
       const validated = (org.inscrits || []).filter(ins => Boolean(ins.paiementValide));
-      return runners.filter(r => validated.some(ins => {
-        const samePuce = ins.puce && r.puce && String(ins.puce).trim() === String(r.puce).trim();
-        const sameDossard = ins.dossard && Number(ins.dossard) === Number(r.dossard);
-        const sameName = String(ins.nom || '').trim().toLowerCase() === String(r.nom || '').trim().toLowerCase() &&
-          String(ins.prenom || '').trim().toLowerCase() === String(r.prenom || '').trim().toLowerCase();
-        return samePuce || sameDossard || sameName;
-      }));
+      return runners.reduce((acc, r) => {
+        const matchedIns = validated.find(ins => {
+          const samePuce = ins.puce && r.puce && String(ins.puce).trim() === String(r.puce).trim();
+          const sameDossard = ins.dossard && Number(ins.dossard) === Number(r.dossard);
+          const sameName = String(ins.nom || '').trim().toLowerCase() === String(r.nom || '').trim().toLowerCase() &&
+            String(ins.prenom || '').trim().toLowerCase() === String(r.prenom || '').trim().toLowerCase();
+          return samePuce || sameDossard || sameName;
+        });
+        if (matchedIns) {
+          acc.push({
+            ...r,
+            genre: matchedIns.genre === 'Femme' ? 'Femme' : (matchedIns.genre === 'Homme' ? 'Homme' : r.genre)
+          });
+        }
+        return acc;
+      }, []);
     }
 
     function renderChronoRunnerSelect() {
@@ -1791,8 +1800,13 @@
         box.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-6">Aucun coureur classé.</p>';
         return;
       }
-      box.innerHTML = list.map((r, i) => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+      const isGeneral = containerId.includes('-rank-gen');
+      box.innerHTML = list.map((r, i) => {
+        const tintClass = isGeneral
+          ? (r.genre === 'Femme' ? 'border-pink-200 bg-pink-50/70' : 'border-blue-200 bg-blue-50/70')
+          : 'border-slate-200 bg-slate-50/60';
+        return `
+        <div class="p-3 rounded-xl border ${tintClass} flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0">
             <span class="w-7 h-7 rounded-full ${i === 0 ? 'bg-ccoOrange text-white' : 'bg-slate-200 text-slate-700'} text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
             <div class="min-w-0">
@@ -1805,122 +1819,8 @@
             <div class="text-[11px] text-slate-500 font-mono">${r.tempsCourse}</div>
           </div>
         </div>
-      `).join('');
-    }
-
-    function computeFinalesData() {
-      const org = getActiveOrg();
-      const isPoursuite = org.finalsGroupSize === 'poursuite';
-      const groupSize = isPoursuite ? 4 : Number(org.finalsGroupSize || 4);
-      const waveSize = groupSize === 8 ? 4 : 2;
-      const allRunners = parseSimeTxt(state.rawTxt);
-      const courseRunners = allRunners.filter(r => !isFinalsMajorityRunner(r));
-      const finalsRunnersMap = new Map();
-      allRunners.filter(r => isFinalsMajorityRunner(r)).forEach(r => {
-        finalsRunnersMap.set(`${r.nom}|${r.prenom}|${r.genre}`, r);
-      });
-
-      const result = { Femme: [], Homme: [] };
-
-      ['Femme', 'Homme'].forEach(genre => {
-        const courseBuckets = org.courses.map(course =>
-          courseRunners
-            .filter(r => r.genre === genre)
-            .map(r => ({ ...r, ev: evaluateRunnerOnCourse(r, course) }))
-            .sort((a, b) => b.ev.score - a.ev.score || a.tempsSec - b.tempsSec)
-        );
-
-        const maxLen = Math.max(0, ...courseBuckets.map(b => b.length));
-        const wavesCount = Math.ceil(maxLen / waveSize);
-        const seenKeys = new Set();
-        const groups = [];
-
-        for (let w = 0; w < wavesCount; w++) {
-          const members = [];
-          for (let c = 0; c < courseBuckets.length; c++) {
-            const bucket = courseBuckets[c];
-            for (let k = 0; k < waveSize; k++) {
-              const cand = bucket[w * waveSize + k];
-              if (!cand) continue;
-              const uniqueKey = `${cand.nom}|${cand.prenom}|${cand.genre}`;
-              if (seenKeys.has(uniqueKey)) continue;
-              seenKeys.add(uniqueKey);
-              const fRun = finalsRunnersMap.get(uniqueKey);
-              members.push({
-                key: uniqueKey,
-                nom: cand.nom,
-                prenom: cand.prenom,
-                genre: cand.genre,
-                dossard: cand.dossard,
-                balisesCount: fRun ? fRun.punches.length : cand.ev.score,
-                balisesTotal: fRun ? fRun.punches.length : cand.ev.total,
-                tempsCourse: fRun ? fRun.tempsCourse : cand.tempsCourse,
-                tempsSec: fRun ? fRun.tempsSec : cand.tempsSec
-              });
-            }
-          }
-          if (members.length) {
-            const letter = String.fromCharCode(65 + groups.length);
-            groups.push({ name: `Finale ${letter}`, members });
-          }
-        }
-
-        const manualMap = org.finalsManual?.[genre] || {};
-        Object.entries(manualMap).forEach(([slotId, replacementKey]) => {
-          const [gIdxStr, mIdxStr] = slotId.split('_');
-          const gIdx = Number(gIdxStr);
-          const mIdx = Number(mIdxStr);
-          const targetGroup = groups[gIdx];
-          if (!targetGroup || !targetGroup.members[mIdx]) return;
-          const currentMember = targetGroup.members[mIdx];
-          if (currentMember.key === replacementKey) return;
-
-          const candidate = courseRunners.find(r => `${r.nom}|${r.prenom}|${r.genre}` === replacementKey);
-          if (!candidate) return;
-
-          for (let gi = 0; gi < groups.length; gi++) {
-            for (let mi = 0; mi < groups[gi].members.length; mi++) {
-              if (groups[gi].members[mi].key === replacementKey) {
-                const fRun = finalsRunnersMap.get(currentMember.key);
-                groups[gi].members[mi] = {
-                  key: currentMember.key,
-                  nom: currentMember.nom,
-                  prenom: currentMember.prenom,
-                  genre: currentMember.genre,
-                  dossard: currentMember.dossard,
-                  balisesCount: fRun ? fRun.punches.length : 0,
-                  balisesTotal: fRun ? fRun.punches.length : 0,
-                  tempsCourse: fRun ? fRun.tempsCourse : '00:00:00',
-                  tempsSec: fRun ? fRun.tempsSec : 999999
-                };
-              }
-            }
-          }
-
-          const fRun = finalsRunnersMap.get(replacementKey);
-          targetGroup.members[mIdx] = {
-            key: replacementKey,
-            nom: candidate.nom,
-            prenom: candidate.prenom,
-            genre: candidate.genre,
-            dossard: candidate.dossard,
-            balisesCount: fRun ? fRun.punches.length : 0,
-            balisesTotal: fRun ? fRun.punches.length : 0,
-            tempsCourse: fRun ? fRun.tempsCourse : '00:00:00',
-            tempsSec: fRun ? fRun.tempsSec : 999999
-          };
-        });
-
-        result[genre] = groups;
-      });
-
-      return result;
-    }
-
-    function autoComputeFinalesIfPossible() {
-      const org = getActiveOrg();
-      if (!org.finalsManual) org.finalsManual = { Femme: {}, Homme: {} };
-      if (!org.finalsDns) org.finalsDns = { Femme: {}, Homme: {} };
+      `;
+      }).join('');
     }
 
     function onLiveOrgChange(orgId) {
@@ -1936,87 +1836,130 @@
       renderLiveResults();
     }
 
+    function computeFinalesData() {
+      const org = getActiveOrg();
+      const course = org.courses.find(c => c.id === activeLiveCourseId) || org.courses[0];
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)))
+        .filter(r => !course || isRunnerMajorityOnCourse(r, course))
+        .map(r => ({ ...r, ev: evaluateRunnerOnCourse(r, course) }))
+        .sort((a, b) => b.ev.score - a.ev.score || a.tempsSec - b.tempsSec);
+
+      const isPoursuite = org.finalsGroupSize === 'poursuite';
+      const groupSize = isPoursuite ? Math.max(1, runners.length) : (Number(org.finalsGroupSize) || 4);
+      const result = { Femme: [], Homme: [] };
+
+      ['Femme', 'Homme'].forEach(genre => {
+        const list = runners.filter(r => r.genre === genre).map(r => ({
+          ...r,
+          key: `${r.nom}|${r.prenom}|${r.genre}`
+        }));
+        const allByKey = Object.fromEntries(list.map(r => [r.key, r]));
+        const totalGroups = isPoursuite ? (list.length ? 1 : 0) : Math.ceil(list.length / groupSize);
+
+        for (let gIdx = 0; gIdx < totalGroups; gIdx++) {
+          const baseMembers = isPoursuite ? list : list.slice(gIdx * groupSize, (gIdx + 1) * groupSize);
+          const members = baseMembers.map((m, mIdx) => {
+            const overrideKey = org.finalsManual?.[genre]?.[`${gIdx}_${mIdx}`];
+            return (overrideKey && allByKey[overrideKey]) ? allByKey[overrideKey] : m;
+          });
+          result[genre].push({
+            name: isPoursuite ? 'Poursuite' : `Finale ${String.fromCharCode(65 + gIdx)}`,
+            members
+          });
+        }
+      });
+      return result;
+    }
+
     function renderLiveResults() {
-      autoComputeFinalesIfPossible();
       const org = getActiveOrg();
       const orgSel = document.getElementById('live-org-select');
-      orgSel.innerHTML = state.organizations.map(o => `<option value="${o.id}" ${o.id === org.id ? 'selected' : ''}>${o.name}</option>`).join('');
-
+      if (orgSel) {
+        orgSel.innerHTML = state.organizations.map(o => `<option value="${o.id}" ${o.id === state.activeOrgId ? 'selected' : ''}>${o.name}</option>`).join('');
+      }
       if (!activeLiveCourseId || !org.courses.some(c => c.id === activeLiveCourseId)) {
         activeLiveCourseId = org.activeCourseId || org.courses[0]?.id;
       }
       const courseSel = document.getElementById('live-course-select');
-      courseSel.innerHTML = org.courses.map(c => `<option value="${c.id}" ${c.id === activeLiveCourseId ? 'selected' : ''}>${c.name} — ${c.parcours}</option>`).join('');
-
+      if (courseSel) {
+        courseSel.innerHTML = org.courses.map(c => `<option value="${c.id}" ${c.id === activeLiveCourseId ? 'selected' : ''}>${c.name} — ${c.parcours}</option>`).join('');
+      }
       const course = org.courses.find(c => c.id === activeLiveCourseId) || org.courses[0];
-      const showFinalsResults = document.getElementById('live-show-finals-results').checked;
-      document.getElementById('live-finals-toggle-wrap').classList.toggle('hidden', !org.finalsEnabled);
-      document.getElementById('live-finals-size-badge').textContent = org.finalsGroupSize === 'poursuite' ? 'POURSUITE' : `GROUPES DE ${org.finalsGroupSize || 4}`;
-      document.getElementById('live-finals-header-title').textContent = showFinalsResults ? '🏅 Finales — Analyse Résultats' : (org.finalsGroupSize === 'poursuite' ? '⚡ Finales — Poursuite' : '⚡ Finales Provisoires');
-
-      const runners = parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r));
+      const runners = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)))
+        .filter(r => !course || isRunnerMajorityOnCourse(r, course));
       const ranked = runners.map(r => ({ ...r, ev: evaluateRunnerOnCourse(r, course) }))
         .sort((a, b) => b.ev.score - a.ev.score || a.tempsSec - b.tempsSec);
+
       renderRankBox('live-rank-gen', 'live-count-gen', ranked);
       renderRankBox('live-rank-fem', 'live-count-fem', ranked.filter(r => r.genre === 'Femme'));
       renderRankBox('live-rank-hom', 'live-count-hom', ranked.filter(r => r.genre === 'Homme'));
 
-      const container = document.getElementById('live-finals-container');
-      if (!org.finalsEnabled) {
-        container.innerHTML = '<p class="text-xs text-slate-400 italic">Finales désactivées pour cette organisation.</p>';
+      const finalsToggleWrap = document.getElementById('live-finals-toggle-wrap');
+      const finalsContainer = document.getElementById('live-finals-container');
+      const finalsBadge = document.getElementById('live-finals-size-badge');
+      const finalsHeader = document.getElementById('live-finals-header-title');
+      if (!finalsContainer) return;
+
+      if (finalsToggleWrap) finalsToggleWrap.classList.toggle('hidden', !org.finalsEnabled);
+      if (finalsBadge) {
+        finalsBadge.textContent = org.finalsGroupSize === 'poursuite'
+          ? 'POURSUITE'
+          : `GROUPES DE ${Number(org.finalsGroupSize) || 4}`;
+      }
+      const showFinals = Boolean(org.finalsEnabled);
+      if (!showFinals) {
+        if (finalsHeader) finalsHeader.textContent = '⚡ Finales désactivées';
+        finalsContainer.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-6">Activez les finales dans l’Administration pour les afficher.</p>';
         return;
       }
 
-      const finales = computeFinalesData();
-      container.innerHTML = ['Femme', 'Homme'].map(genre => {
-        const groups = finales[genre] || [];
-        const headerBg = genre === 'Femme' ? 'bg-pink-700' : 'bg-blue-700';
-        return `
-          <div class="space-y-3">
-            <div class="${headerBg} text-white px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase">${genre}</div>
-            ${groups.map((g, gIdx) => {
-              const members = showFinalsResults
-                ? [...g.members].sort((a, b) => {
-                    const dnsA = Boolean(org.finalsDns?.[genre]?.[a.key]);
-                    const dnsB = Boolean(org.finalsDns?.[genre]?.[b.key]);
-                    if (dnsA !== dnsB) return dnsA ? 1 : -1;
-                    return (b.balisesCount || 0) - (a.balisesCount || 0) || (a.tempsSec || 999999) - (b.tempsSec || 999999);
-                  })
-                : g.members;
+      if (finalsHeader) {
+        const showResults = Boolean(document.getElementById('live-show-finals-results')?.checked);
+        finalsHeader.textContent = showResults ? '⚡ Finales de Classement' : '⚡ Finales Provisoires';
+      }
 
-              return `
-                <div class="rounded-xl border border-slate-200 overflow-hidden">
-                  <div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-ccoDark">${g.name}</div>
-                  <div class="divide-y divide-slate-100">
-                    ${members.map((m, mIdx) => {
-                      const isDns = Boolean(org.finalsDns?.[genre]?.[m.key]);
-                      return `
-                        <div class="p-2.5 flex items-center justify-between gap-2 text-xs ${isDns ? 'bg-rose-50/60' : 'bg-white'}">
-                          <div class="min-w-0">
-                            <div class="font-bold text-ccoDark flex items-center gap-1.5 flex-wrap">
-                              <span>${mIdx + 1}.</span>
-                              <span class="${isDns ? 'line-through text-rose-600' : ''}">${m.nom} ${m.prenom}</span>
-                              ${isDns ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black">DNS</span>' : ''}
-                            </div>
-                            ${showFinalsResults ? `<div class="text-[10px] text-slate-500 font-mono">${m.balisesCount || 0} bal. • ${m.tempsCourse || '00:00:00'}</div>` : ''}
-                          </div>
-                          <div class="flex items-center gap-2 shrink-0">
-                            <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
-                              <input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${genre}', '${m.key}', this.checked)" class="w-3.5 h-3.5 accent-rose-600" />
-                              DNS
-                            </label>
-                            <button type="button" onclick="openFinaleReplaceModal('${genre}', ${gIdx}, ${mIdx}, '${m.key}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-ccoDark">Modifier</button>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }).join('');
+      const finales = computeFinalesData();
+      const blocks = [];
+      ['Femme', 'Homme'].forEach(genre => {
+        const groups = finales[genre] || [];
+        if (!groups.length) return;
+        const headerColor = genre === 'Femme' ? 'bg-pink-700' : 'bg-blue-700';
+        groups.forEach((g, gIdx) => {
+          blocks.push(`
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div class="${headerColor} text-white px-3 py-2 flex items-center justify-between text-xs font-extrabold">
+                <span>${genre} — ${g.name}</span>
+                <span>${g.members.length}</span>
+              </div>
+              <div class="divide-y divide-slate-100 bg-white">
+                ${g.members.map((m, mIdx) => {
+                  const isDns = Boolean(org.finalsDns?.[genre]?.[m.key]);
+                  return `
+                    <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs ${isDns ? 'bg-slate-50 opacity-60 line-through' : ''}">
+                      <div class="min-w-0">
+                        <span class="font-black text-ccoDark mr-1">${mIdx + 1}.</span>
+                        <span class="font-bold text-slate-800">${m.nom} ${m.prenom}</span>
+                        <span class="text-[10px] text-slate-500 ml-1">(#${m.dossard})</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer">
+                          <input type="checkbox" ${isDns ? 'checked' : ''} onchange="toggleFinaleDns('${genre}', '${m.key.replace(/'/g, "\\'")}', this.checked)" class="accent-rose-600" />
+                          <span>DNS</span>
+                        </label>
+                        <button type="button" onclick="openFinaleReplaceModal('${genre}', ${gIdx}, ${mIdx}, '${m.key.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">⇄</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      finalsContainer.innerHTML = blocks.length
+        ? blocks.join('')
+        : '<p class="text-xs text-slate-400 italic text-center py-6">Aucun qualifié pour les finales.</p>';
     }
 
     function toggleFinaleDns(genre, runnerKey, checked) {
@@ -2198,12 +2141,23 @@
       if (state.gsheetUrl) syncAllAppDataToGoogleSheet(true);
 
       const conf = document.getElementById('inscription-confirmation');
-      conf.classList.remove('hidden');
-      conf.innerHTML = `<strong>Inscription enregistrée !</strong> Dossard attribué : <strong>#${assignedDossard}</strong> pour ${prenom} ${nom}.`;
+      if (conf) {
+        conf.innerHTML = `<strong>Inscription confirmée !</strong><br>Dossard attribué : <strong>#${assignedDossard}</strong> — ${nom} ${prenom} (${genre}).`;
+        conf.classList.remove('hidden');
+      }
       e.target.reset();
-      if (adminUnlocked) renderAdminInscriptions();
-      showToast(`Inscription validée (Dossard #${assignedDossard}).`, 'success');
+      showToast(`Inscription enregistrée (#${assignedDossard}).`, 'success');
     }
+
+    function buildOrgInscriptionUrl(org) {
+      const targetOrg = org || getActiveOrg();
+      const base = window.location.href.split('#')[0].split('?')[0];
+      const params = new URLSearchParams();
+      params.set('orgId', targetOrg.id);
+      if (state.gsheetUrl) params.set('gsheet', state.gsheetUrl);
+      return `${base}?${params.toString()}#inscription`;
+    }
+
     function renderQRCodeInto(target, url, forceFallback = false) {
       if (!target) return;
       target.innerHTML = '';
