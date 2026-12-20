@@ -473,8 +473,8 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-400">Organisation</label>
-            <select id="live-org-select" onchange="onLiveOrgChange(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50"></select>
+            <label class="block text-[10px] font-bold uppercase text-slate-400">Organisation active</label>
+            <div id="live-org-fixed" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-100 text-ccoDark min-w-[200px] truncate">—</div>
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-400">Course</label>
@@ -1421,7 +1421,8 @@
       const org = getActiveOrg();
       try {
         const sep = state.gsheetUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${state.gsheetUrl}${sep}orgId=${encodeURIComponent(org.id)}&_=${Date.now()}`);
+        const q = new URLSearchParams({ orgId: org.id, orgName: org.name, _: String(Date.now()) });
+        const resp = await fetch(`${state.gsheetUrl}${sep}${q.toString()}`);
         if (!resp.ok) return;
         const data = await resp.json();
         const remoteList = Array.isArray(data?.inscrits) ? data.inscrits : [];
@@ -1466,7 +1467,8 @@
       const org = getActiveOrg();
       try {
         const sep = state.gsheetUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${state.gsheetUrl}${sep}orgId=${encodeURIComponent(org.id)}&_=${Date.now()}`);
+        const q = new URLSearchParams({ orgId: org.id, orgName: org.name, _: String(Date.now()) });
+        const resp = await fetch(`${state.gsheetUrl}${sep}${q.toString()}`);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         const remoteList = Array.isArray(data?.inscrits) ? data.inscrits : [];
@@ -1884,10 +1886,8 @@
 
     function renderLiveResults() {
       const org = getActiveOrg();
-      const orgSel = document.getElementById('live-org-select');
-      if (orgSel) {
-        orgSel.innerHTML = state.organizations.map(o => `<option value="${o.id}" ${o.id === state.activeOrgId ? 'selected' : ''}>${o.name}</option>`).join('');
-      }
+      const orgFixed = document.getElementById('live-org-fixed');
+      if (orgFixed) orgFixed.textContent = org.name;
       if (!activeLiveCourseId || !org.courses.some(c => c.id === activeLiveCourseId)) {
         activeLiveCourseId = org.activeCourseId || org.courses[0]?.id;
       }
@@ -2050,14 +2050,19 @@
     }
 
     function openFinaleReplaceModal(genre, gIdx, mIdx, currentKey) {
-      const candidates = parseSimeTxt(state.rawTxt)
-        .filter(r => !isFinalsMajorityRunner(r) && r.genre === genre)
-        .map(r => ({ key: `${r.nom}|${r.prenom}|${r.genre}`, label: `${r.nom} ${r.prenom} (#${r.dossard})` }));
-      pendingFinaleEdit = { genre, gIdx, mIdx };
+      const org = getActiveOrg();
+      const course = org.courses.find(c => c.id === activeLiveCourseId) || org.courses[0];
+      const candidates = filterRunnersForActiveOrg(parseSimeTxt(state.rawTxt).filter(r => !isFinalsMajorityRunner(r)))
+        .filter(r => r.genre === genre && (!course || isRunnerMajorityOnCourse(r, course)))
+        .map(r => ({
+          key: `${r.nom}|${r.prenom}|${r.genre}`,
+          label: `${r.nom} ${r.prenom} (#${r.dossard})${org.finalsDns?.[genre]?.[`${r.nom}|${r.prenom}|${r.genre}`] ? ' [DNS]' : ''}`
+        }));
+      pendingFinaleEdit = { genre, gIdx, mIdx, currentKey };
 
       openModal(`
         <h3 class="text-lg font-extrabold text-ccoDark">Remplacer un qualifié (1 pour 1)</h3>
-        <p class="text-xs text-slate-500">Catégorie ${genre} — si le coureur choisi est déjà dans une autre finale, un échange 1 pour 1 est effectué.</p>
+        <p class="text-xs text-slate-500">Organisation : <strong>${org.name}</strong> — Catégorie ${genre}. Si le coureur choisi est déjà dans une finale (y compris DNS), un échange 1 pour 1 est effectué.</p>
         <select id="finale-replace-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
           ${candidates.map(c => `<option value="${c.key}" ${c.key === currentKey ? 'selected' : ''}>${c.label}</option>`).join('')}
         </select>
@@ -2066,6 +2071,40 @@
           <button onclick="confirmFinaleReplace()" class="px-4 py-2 rounded-xl bg-ccoOrange text-white text-xs font-bold">Valider l'échange</button>
         </div>
       `);
+    }
+
+    function confirmFinaleReplace() {
+      if (!pendingFinaleEdit) return;
+      const { genre, gIdx, mIdx, currentKey } = pendingFinaleEdit;
+      const replacementKey = document.getElementById('finale-replace-select').value;
+      if (!replacementKey || replacementKey === currentKey) {
+        closeModal();
+        return;
+      }
+      const org = getActiveOrg();
+      if (!org.finalsManual) org.finalsManual = { Femme: {}, Homme: {} };
+      if (!org.finalsManual[genre]) org.finalsManual[genre] = {};
+
+      // Recherche la position actuelle du remplaçant dans les finales pour faire un échange 1 pour 1
+      const finales = computeFinalesData();
+      let foundPos = null;
+      (finales[genre] || []).forEach((g, otherGIdx) => {
+        (g.members || []).forEach((m, otherMIdx) => {
+          if (m.key === replacementKey && !(otherGIdx === gIdx && otherMIdx === mIdx)) {
+            foundPos = { gIdx: otherGIdx, mIdx: otherMIdx };
+          }
+        });
+      });
+
+      org.finalsManual[genre][`${gIdx}_${mIdx}`] = replacementKey;
+      if (foundPos) {
+        org.finalsManual[genre][`${foundPos.gIdx}_${foundPos.mIdx}`] = currentKey;
+      }
+
+      saveState();
+      closeModal();
+      renderLiveResults();
+      showToast(foundPos ? 'Échange 1 pour 1 effectué entre les deux finales.' : 'Qualification mise à jour.', 'success');
     }
 
     function confirmFinaleReplace() {
@@ -2348,6 +2387,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const paramOrgId = urlParams.get('orgId');
+      const paramOrgName = urlParams.get('orgName');
       const paramGsheet = urlParams.get('gsheet');
       if (paramGsheet) {
         state.gsheetUrl = paramGsheet;
@@ -2356,6 +2396,12 @@
       if (paramOrgId && state.organizations.some(o => o.id === paramOrgId)) {
         state.activeOrgId = paramOrgId;
         saveState();
+      } else if (paramOrgName) {
+        const byName = state.organizations.find(o => o.name.toLowerCase() === paramOrgName.toLowerCase());
+        if (byName) {
+          state.activeOrgId = byName.id;
+          saveState();
+        }
       }
 
       refreshGlobalUI();
