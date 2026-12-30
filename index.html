@@ -406,8 +406,12 @@
       <!-- Gestion des raids -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
-          <button onclick="createNewRaid()" class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
+          <div>
+            <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
+            <p class="text-xs text-slate-500">Le raid actif détermine les sections, PC et bénévoles affichés dans l'application.</p>
+          </div>
+          <button onclick="openRaidModal()"
+            class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
             + Nouveau raid
           </button>
         </div>
@@ -416,6 +420,30 @@
     </section>
 
   </main>
+
+  <!-- MODALE RAID (CRÉATION / MODIFICATION) -->
+  <div id="raid-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="raid-modal-title" class="text-lg font-black text-vr-navy">Nouveau raid</h3>
+      <input type="hidden" id="raid-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nom du raid *</label>
+          <input id="raid-name" type="text" placeholder="Ex : Vendée Raid 2027"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Date du raid *</label>
+          <input id="raid-date" type="date"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeRaidModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="saveRaidForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition">Enregistrer</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODALE SECTION -->
   <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
@@ -1913,16 +1941,117 @@
       document.getElementById('admin-code-admin').value = (state.codes && state.codes.admin) || 'admin2026';
       document.getElementById('admin-sheet-url').value = state.sheetUrl || '';
       const list = document.getElementById('admin-raids-list');
-      list.innerHTML = state.raids.map(r => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+      list.innerHTML = state.raids.map(r => {
+        const isActive = r.id === state.activeRaidId;
+        const canDelete = state.raids.length > 1;
+        return `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border ${isActive ? 'border-vr-navy bg-vr-light/60' : 'border-slate-200 bg-slate-50'}">
           <div>
-            <p class="font-black text-sm text-vr-navy">${r.name}</p>
-            <p class="text-xs text-slate-500">${r.date || 'Sans date'} • ${(r.items || []).length} éléments</p>
+            <div class="flex items-center gap-2">
+              <p class="font-black text-sm text-vr-navy">${r.name}</p>
+              ${isActive ? '<span class="px-2 py-0.5 rounded-full bg-vr-navy text-white text-[10px] font-bold">Actif</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-500">${r.date || 'Sans date'} • ${(r.items || []).filter(i => i.kind !== 'pc').length} section(s) • ${(r.items || []).filter(i => i.kind === 'pc').length} PC</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="selectRaid('${r.id}')" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">Activer</button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectRaid('${r.id}'); renderAdmin();"
+              ${isActive ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-lg ${isActive ? 'bg-slate-200 text-slate-500 cursor-default' : 'bg-emerald-700 text-white hover:bg-emerald-600'} text-xs font-bold transition">
+              ${isActive ? 'Actif' : 'Rendre actif'}
+            </button>
+            <button onclick="openRaidModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-vr-navy hover:bg-slate-100 text-xs font-bold transition">Modifier</button>
+            <button onclick="deleteRaid('${r.id}')"
+              ${!canDelete ? 'disabled title="Impossible de supprimer le dernier raid"' : ''}
+              class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 disabled:opacity-40 text-xs font-bold transition">Supprimer</button>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
+    }
+
+    function saveAdminCodes() {
+      state.codes = {
+        gestion: document.getElementById('admin-code-gestion').value.trim() || '1234',
+        admin: document.getElementById('admin-code-admin').value.trim() || 'admin2026'
+      };
+      saveState();
+      showToast("Codes d'accès enregistrés", 'success');
+    }
+
+    function saveSheetUrl() {
+      state.sheetUrl = document.getElementById('admin-sheet-url').value.trim();
+      saveState();
+      showToast('URL Google Sheets sauvegardée', 'success');
+    }
+
+    function openRaidModal(id = null) {
+      const raid = id ? state.raids.find(r => r.id === id) : null;
+      document.getElementById('raid-modal-title').textContent = raid ? 'Modifier le raid' : 'Nouveau raid';
+      document.getElementById('raid-id').value = raid ? raid.id : '';
+      document.getElementById('raid-name').value = raid ? (raid.name || '') : '';
+      document.getElementById('raid-date').value = raid ? (raid.date || '') : new Date().toISOString().slice(0, 10);
+      const m = document.getElementById('raid-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeRaidModal() {
+      const m = document.getElementById('raid-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveRaidForm() {
+      const id = document.getElementById('raid-id').value;
+      const name = document.getElementById('raid-name').value.trim();
+      const date = document.getElementById('raid-date').value;
+      if (!name) {
+        showToast('Le nom du raid est obligatoire.', 'error');
+        return;
+      }
+      if (id) {
+        const existing = state.raids.find(r => r.id === id);
+        if (!existing) return;
+        existing.name = name;
+        existing.date = date;
+        showToast('Raid modifié', 'success');
+      } else {
+        const newId = 'raid-' + Date.now();
+        state.raids.push({
+          id: newId,
+          name,
+          date,
+          config: { startTime: '08:00', endTime: '' },
+          items: [], teams: [], volunteers: [], volunteerGroups: [], timingLogs: [], sponsors: []
+        });
+        state.activeRaidId = newId;
+        showToast(`${name} créé et défini comme raid actif`, 'success');
+      }
+      saveState();
+      closeRaidModal();
+      renderAdmin();
+      renderAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+    }
+
+    function deleteRaid(id) {
+      if (state.raids.length <= 1) {
+        showToast('Impossible de supprimer le dernier raid.', 'error');
+        return;
+      }
+      const target = state.raids.find(r => r.id === id);
+      state.raids = state.raids.filter(r => r.id !== id);
+      if (state.activeRaidId === id) {
+        state.activeRaidId = state.raids[0].id;
+      }
+      saveState();
+      renderAdmin();
+      renderAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+      showToast(`Raid "${target ? target.name : ''}" supprimé`, 'info');
+    }
+
+    function createNewRaid() {
+      openRaidModal();
     }
 
     function saveAdminCodes() {
